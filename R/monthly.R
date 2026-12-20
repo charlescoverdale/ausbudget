@@ -195,8 +195,9 @@ ab_parse_mfs_sheet <- function(m, year) {
     if (all(is.na(v))) {
       # Workbooks that stack two tables repeat a title row; keep the
       # part after "... general government sector - ".
-      section <- ab_strip_footnotes(
-        sub("^.*general government sector\\s*-\\s*", "", lab, ignore.case = TRUE))
+      section <- sub("^.*general government sector\\s*-\\s*", "", lab, ignore.case = TRUE)
+      section <- sub("^(tax\\s+)?note\\s+\\d+\\s*-\\s*", "", section, ignore.case = TRUE)
+      section <- ab_strip_footnotes(section)
       next
     }
     clean <- ab_strip_footnotes(lab)

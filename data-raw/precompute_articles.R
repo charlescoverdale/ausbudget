@@ -1,15 +1,15 @@
 # Knit the pkgdown showcase article from its .Rmd.orig source.
 #
-# The article downloads from data.gov.au, so it is precomputed here and
-# never built on CRAN or in CI. Run from the package root after
-# installing the current version:
+# The articles use the Lato font and ragg, which the CI runners lack,
+# so they are knitted here and the figures committed. Run from the
+# package root after installing the current version (they read the
+# bundled data, so no internet is needed):
 #
 #   Rscript -e 'devtools::install(quick = TRUE, upgrade = FALSE)'
 #   Rscript data-raw/precompute_articles.R
 #
 # Needs ggplot2, ragg, htmltools and the Lato font.
 
-options(ausbudget.cache_dir = file.path(tempdir(), "ausbudget-articles"))
 origs <- list.files("vignettes/articles", pattern = "\\.Rmd\\.orig$",
                     full.names = TRUE)
 for (orig in origs) {
@@ -19,3 +19,7 @@ for (orig in origs) {
     knitr::knit(basename(orig), sub("\\.orig$", "", basename(orig)))
   })
 }
+
+# The README leads with the forecast-vintages chart from the showcase.
+file.copy("vignettes/articles/figures/budget-vintages-1.png",
+          "man/figures/README-hero.png", overwrite = TRUE)

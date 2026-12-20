@@ -6,9 +6,11 @@
 
 ## Notes for the reviewer
 
-* Examples and the vignette download from data.gov.au, so examples are
-  wrapped in `\donttest{}` and the vignette code is not evaluated.
-  Downloads are cached under `tools::R_user_dir("ausbudget", "cache")`;
-  tests redirect the cache to a temporary directory.
-* Tests that need the network skip on CRAN and when data.gov.au is
-  unreachable.
+* The data are bundled in `R/sysdata.rda` (about 0.7 MB, xz-compressed),
+  so examples, tests and the vignette run offline and make no network
+  calls. The data are rebuilt from data.gov.au by a script in the
+  GitHub repository, not at runtime.
+* 'httr2', 'jsonlite' and 'readxl' are in Suggests because only that
+  rebuild script needs them. Tests of the rebuild code use mocked
+  responses; the few tests that read data.gov.au skip on CRAN and when
+  it is unreachable.

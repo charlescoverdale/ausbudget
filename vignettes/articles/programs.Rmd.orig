@@ -1,0 +1,205 @@
+---
+title: "Following the money: programs in the Portfolio Budget Statements"
+---
+
+```{r setup, include = FALSE}
+source("_setup.R")
+showcase_setup("programs")
+short <- function(x) sub("^Program\\s*[0-9.]+\\s*[:\u2013-]?\\s*", "", x)
+```
+
+Every Commonwealth entity's Portfolio Budget Statements set out its
+spending by outcome and program, for the budget year and three
+forward years. The Department of Finance compiles the line items into
+one table each budget, and `ab_pbs()` returns them in long form, so a
+line agency can compare its programs with everyone else's, and an
+analyst can follow one program across budgets.
+
+Two cautions before adding anything up. Administered payments to
+another Commonwealth entity reappear as that entity's revenue, and
+Treasury's credit to the Medicare Guarantee Fund reappears as Health's
+spending on medical and pharmaceutical benefits. The analysis below
+works with administered expenses at program level and leaves the
+Medicare Guarantee Fund credit out.
+
+```{r data}
+library(ausbudget)
+
+pbs <- ab_pbs("latest")
+budget <- pbs$budget[1]
+admin <- subset(pbs, expense_type == "Administered expenses" &
+                  !(entity == "Department of the Treasury" &
+                      grepl("Medicare Guarantee Fund", appropriation_type)))
+```
+
+## 1. One program across budgets
+
+```{r ndis-facts, include = FALSE}
+bs <- ab_budgets()
+all_pbs <- do.call(rbind, lapply(bs$budget[bs$pbs], ab_pbs))
+ndis <- subset(all_pbs, expense_type == "Administered expenses" &
+                 grepl("National Disability Insurance Scheme$", short(program)))
+ndis <- aggregate(value ~ budget + year, data = ndis, FUN = sum)
+ndis$value <- ndis$value / 1e6
+ndis <- merge(ndis, bs[, c("budget", "released")], by = "budget")
+ndis <- ndis[order(ndis$released, ndis$year), ]
+order_b <- unique(ndis$budget)
+prev <- order_b[length(order_b) - 1]
+fy <- function(y) sprintf("%d-%02d", y, (y + 1) %% 100)
+target <- fy(as.integer(substr(budget, 1, 4)) + 1L)
+now_v <- ndis$value[ndis$budget == budget & ndis$year == target]
+prev_v <- ndis$value[ndis$budget == prev & ndis$year == target]
+path <- ndis[ndis$budget == budget & ndis$year >= budget, ]
+g_path <- 100 * (path$value[nrow(path)] / path$value[1] - 1)
+prev_path <- ndis[ndis$budget == prev & ndis$year >= prev, ]
+g_prev <- 100 * (prev_path$value[nrow(prev_path)] / prev_path$value[1] - 1)
+rev_up <- vapply(seq_along(order_b)[-1], function(i) {
+  a <- ndis[ndis$budget == order_b[i - 1], c("year", "value")]
+  b <- ndis[ndis$budget == order_b[i], c("year", "value")]
+  m <- merge(a, b, by = "year")
+  mean(m$value.y - m$value.x) > 0
+}, logical(1))
+n_up <- sum(rev_up[-length(rev_up)])
+n_pairs <- length(rev_up) - 1L
+ndis$role <- ifelse(ndis$budget == budget, "latest",
+                    ifelse(ndis$budget == prev, "previous", "other"))
+ends <- do.call(rbind, lapply(split(ndis, ndis$budget), function(d) d[nrow(d), ]))
+ends <- ends[ends$role != "other", ]
+dots <- ndis[ndis$role != "other" & ndis$year == target, ]
+flat <- abs(g_path) < 5
+title_ndis <- if (flat) {
+  sprintf("The %s Budget holds NDIS spending at about AUD %.0f billion a year",
+          budget, mean(path$value))
+} else {
+  sprintf("The %s Budget has NDIS spending growing %.0f%% by %s",
+          budget, g_path, path$year[nrow(path)])
+}
+```
+
+```{r ndis, echo = FALSE, fig.height = 5, fig.alt = sprintf("Line chart of each budget's estimates of NDIS program expenses, AUD billion. The %s Budget expected AUD %.1f billion for %s; the %s Budget expects AUD %.1f billion.", prev, prev_v, target, budget, now_v)}
+ggplot(ndis, aes(year, value, group = budget)) +
+  geom_line(aes(colour = role, linewidth = role)) +
+  geom_point(data = dots, aes(colour = role), size = 2.2) +
+  geom_text(data = ends, aes(label = paste(budget, "Budget"), colour = role),
+            hjust = -0.12, family = "Lato", size = 3.2, fontface = "bold") +
+  scale_colour_manual(values = c(latest = accent, previous = ink, other = pale)) +
+  scale_linewidth_manual(values = c(latest = 1.3, previous = 0.8, other = 0.55)) +
+  scale_x_discrete(labels = fy_axis(2), expand = expansion(add = c(0.4, 2.4))) +
+  scale_y_continuous(labels = function(x) paste0(x, "bn"), limits = c(0, NA)) +
+  labs(
+    title = title_ndis,
+    subtitle = wrap(sprintf(
+      "National Disability Insurance Scheme program expenses, AUD billion, one line per budget since %s. For %s, the %s Budget expected AUD %.1f billion; the %s Budget expects AUD %.1f billion.",
+      min(ndis$budget), target, prev, prev_v, budget, now_v)),
+    x = NULL, y = NULL,
+    caption = "Source: Portfolio Budget Statements program expense line items via data.gov.au. ausbudget::ab_pbs()."
+  ) +
+  theme_showcase()
+```
+
+Each line is one budget's view of the scheme. Before `r budget`,
+`r n_up` of `r n_pairs` budgets raised the estimates they inherited.
+The `r budget` Budget puts `r target` at AUD `r bn(now_v)` billion, AUD
+`r bn(prev_v - now_v)` billion below what the `r prev` Budget
+expected, and has the scheme growing by
+`r minus(sprintf("%+.0f", g_path))` per cent across its estimates
+against `r sprintf("%.0f", g_prev)` per cent a year earlier. The
+program moved from Social Services to Health, Disability and Ageing
+in the `r budget` Budget, so matching on the program name, not the
+entity, keeps the series whole.
+
+## 2. Growth across the forward estimates
+
+```{r grow-facts, include = FALSE}
+years <- sort(unique(admin$year))
+y0 <- budget
+y3 <- years[length(years)]
+p0 <- aggregate(value ~ entity + program, data = admin[admin$year == y0, ], FUN = sum)
+p3 <- aggregate(value ~ entity + program, data = admin[admin$year == y3, ], FUN = sum)
+pp <- merge(p0, p3, by = c("entity", "program"), suffixes = c("_0", "_3"))
+pp <- head(pp[order(-pp$value_0), ], 12)
+pp$growth <- 100 * (pp$value_3 / pp$value_0 - 1)
+pp$label <- short(pp$program)
+pp$label <- factor(pp$label, levels = rev(pp$label))
+fast <- pp[which.max(pp$growth), ]
+slow <- pp[which.min(pp$growth), ]
+```
+
+```{r grow, echo = FALSE, fig.height = 5.2, fig.alt = sprintf("Dumbbell chart of the twelve largest administered programs, AUD billion in %s and %s. %s grows fastest, by %.0f per cent.", y0, y3, as.character(fast$label), fast$growth)}
+ggplot(pp, aes(y = label)) +
+  geom_segment(aes(x = value_0 / 1e6, xend = value_3 / 1e6, yend = label),
+               colour = pale, linewidth = 2.2) +
+  geom_point(aes(x = value_0 / 1e6), colour = muted, size = 2.6) +
+  geom_point(aes(x = value_3 / 1e6), colour = accent, size = 2.8) +
+  geom_text(aes(x = pmax(value_0, value_3) / 1e6,
+                label = minus(sprintf("%+.0f%%", growth)),
+                colour = growth >= 0),
+            hjust = -0.3, family = "Lato", size = 3.1) +
+  scale_colour_manual(values = c(`TRUE` = ink, `FALSE` = warm)) +
+  scale_x_continuous(labels = function(x) paste0(x, "bn"), limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.1))) +
+  labs(
+    title = sprintf("%s grows fastest, up %.0f%% by %s",
+                    as.character(fast$label), fast$growth, y3),
+    subtitle = wrap(sprintf(
+      "The twelve largest administered programs in the %s Budget, AUD billion: %s (grey) and %s (blue), with the change over the forward estimates.",
+      budget, y0, y3)),
+    x = NULL, y = NULL,
+    caption = "Source: Portfolio Budget Statements program expense line items via data.gov.au. ausbudget::ab_pbs()."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(colour = ink, size = rel(0.88)))
+```
+
+Forward estimates are nominal and assume no new policy, so they show
+where existing settings take each program.
+`r as.character(fast$label)``r if (grepl("Debt Management", fast$label)) ", which is mostly interest on Commonwealth borrowing," else ""`
+grows by `r sprintf("%.0f", fast$growth)`
+per cent to `r y3`; `r as.character(slow$label)` changes by
+`r minus(sprintf("%+.0f", slow$growth))` per cent.
+
+## 3. A few programs carry most of the money
+
+```{r conc-facts, include = FALSE}
+cur <- aggregate(value ~ entity + program, data = admin[admin$year == y0, ], FUN = sum)
+cur <- cur[cur$value > 0, ]
+cur <- cur[order(-cur$value), ]
+cur$rank <- seq_len(nrow(cur))
+cur$share <- 100 * cumsum(cur$value) / sum(cur$value)
+n_half <- which(cur$share >= 50)[1]
+n_90 <- which(cur$share >= 90)[1]
+n_all <- nrow(cur)
+top10 <- cur$share[10]
+```
+
+```{r conc, echo = FALSE, fig.height = 4.4, fig.alt = sprintf("Cumulative share of administered expenses by program, programs ranked by size. %d of %d programs account for half of the total and %d for 90 per cent.", n_half, n_all, n_90)}
+ggplot(cur, aes(rank, share)) +
+  geom_area(fill = accent, alpha = 0.10) +
+  geom_line(colour = accent, linewidth = 1.1) +
+  geom_segment(data = cur[c(n_half, n_90), ], aes(x = rank, xend = rank, y = 0, yend = share),
+               colour = muted, linetype = "22", linewidth = 0.4) +
+  geom_point(data = cur[c(n_half, n_90), ], colour = ink, size = 2.2) +
+  geom_text(data = cur[c(n_half, n_90), ],
+            aes(label = sprintf("%d programs, %.0f%%", rank, share)),
+            hjust = 0, nudge_x = 3, vjust = 1.6, family = "Lato", size = 3.1, colour = ink,
+            lineheight = 0.95) +
+  scale_x_continuous(expand = expansion(mult = c(0.01, 0.03))) +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, 100),
+                     expand = expansion(mult = c(0, 0.02))) +
+  labs(
+    title = sprintf("%d of %d programs account for half of administered spending", n_half, n_all),
+    subtitle = wrap(sprintf(
+      "Cumulative share of administered expenses in %s, programs ranked from largest to smallest. The largest ten account for %.0f per cent.",
+      y0, top10)),
+    x = "Programs, largest first", y = NULL,
+    caption = "Source: Portfolio Budget Statements program expense line items via data.gov.au. ausbudget::ab_pbs()."
+  ) +
+  theme_showcase()
+```
+
+Administered expenses are concentrated: payments to the states,
+pensions and family payments, the NDIS, Medicare, aged care and debt
+interest. The long tail of `r n_all - n_90` programs makes up the last
+10 per cent, which is where most of the entities, and most of the
+line items in these tables, sit.

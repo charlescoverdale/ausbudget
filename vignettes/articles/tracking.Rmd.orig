@@ -1,0 +1,190 @@
+---
+title: "Tracking the budget during the year"
+---
+
+```{r setup, include = FALSE}
+source("_setup.R")
+showcase_setup("tracking")
+```
+
+The Department of Finance publishes the general government accounts
+every month, about eight weeks after the month ends, together with
+the monthly path the budget expected (the profile). Put side by side
+they show whether the year is running ahead of or behind the budget
+long before the Final Budget Outcome. This is the tracker that market
+economists and Treasury's own fiscal teams build every month.
+
+```{r data}
+library(ausbudget)
+
+agg <- ab_monthly("aggregates")
+years <- sort(unique(agg$year))
+current <- years[length(years)]
+# Early in a year there are too few months to say much: use last year.
+if (sum(agg$year == current & agg$series == "receipts" & !is.na(agg$value)) < 3) {
+  current <- years[length(years) - 1]
+}
+actual <- ab_monthly("aggregates", years = current)
+profile <- ab_monthly("aggregates", profile = TRUE, years = current)
+```
+
+## 1. This year against the profile
+
+```{r ucb-facts, include = FALSE}
+pick <- function(d, s) d[d$series == s & !is.na(d$value), c("month", "period_end", "status", "value")]
+u <- merge(pick(actual, "underlying_cash_balance"),
+           pick(profile, "underlying_cash_balance")[, c("month", "value")],
+           by = "month", suffixes = c("_actual", "_profile"))
+u <- u[order(u$period_end), ]
+last <- u[nrow(u), ]
+gap <- (last$value_actual - last$value_profile) / 1000
+n_months <- nrow(u)
+better <- if (gap >= 0) "better" else "worse"
+r <- merge(pick(actual, "receipts"), pick(profile, "receipts")[, c("month", "value")],
+           by = "month", suffixes = c("_a", "_p"))
+p <- merge(pick(actual, "payments"), pick(profile, "payments")[, c("month", "value")],
+           by = "month", suffixes = c("_a", "_p"))
+rgap <- (r$value_a - r$value_p)[r$month == last$month] / 1000
+pgap <- (p$value_a - p$value_p)[p$month == last$month] / 1000
+```
+
+```{r ucb, echo = FALSE, fig.alt = sprintf("Line chart of the year-to-date underlying cash balance in %s against the budget profile. After %s the balance was AUD %.1f billion %s than profiled.", current, last$month, abs(gap), better)}
+long <- rbind(
+  data.frame(period_end = u$period_end, value = u$value_actual / 1000, what = "Actual"),
+  data.frame(period_end = u$period_end, value = u$value_profile / 1000, what = "Budget profile")
+)
+lab <- long[long$period_end == max(long$period_end), ]
+ggplot(long, aes(period_end, value, colour = what)) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_ribbon(data = u, inherit.aes = FALSE,
+              aes(x = period_end, ymin = pmin(value_actual, value_profile) / 1000,
+                  ymax = pmax(value_actual, value_profile) / 1000),
+              fill = accent, alpha = 0.08) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2) +
+  geom_text(data = lab, aes(label = what), hjust = -0.12, family = "Lato",
+            size = 3.3, fontface = "bold") +
+  annotate("text", x = last$period_end, y = (last$value_actual + last$value_profile) / 2000,
+           label = sprintf("Gap: AUD %.1fbn", abs(gap)), hjust = -0.1,
+           family = "Lato", size = 3.1, colour = ink) +
+  scale_colour_manual(values = c(Actual = accent, `Budget profile` = muted)) +
+  scale_x_date(breaks = u$period_end, labels = substr(u$month, 1, 3),
+               expand = expansion(mult = c(0.04, 0.24))) +
+  scale_y_continuous(labels = function(x) minus(paste0("AUD ", x, "bn"))) +
+  labs(
+    title = sprintf("After %s, the %s budget balance is AUD %.1f billion %s than profiled",
+                    last$month, current, abs(gap), better),
+    subtitle = wrap(sprintf(
+      "Underlying cash balance, year to date to the end of each month, AUD billion: actual against the monthly profile published with the budget. Receipts are AUD %.1f billion %s profile and payments AUD %.1f billion %s.",
+      abs(rgap), if (rgap >= 0) "above" else "below", abs(pgap), if (pgap >= 0) "above" else "below")),
+    x = NULL, y = NULL,
+    caption = "Source: Department of Finance, Monthly Financial Statements and monthly profiles, via data.gov.au. ausbudget::ab_monthly()."
+  ) +
+  theme_showcase()
+```
+
+The profile matters because the budget does not run evenly through
+the year: a deficit of AUD `r bn(-last$value_actual / 1000)` billion
+after `r last$month` says little on its own. Against the profile, the
+year is AUD `r bn(abs(gap))` billion `r better` than the budget
+expected, with receipts AUD `r bn(abs(rgap))` billion
+`r if (rgap >= 0) "ahead" else "behind"` and payments AUD
+`r bn(abs(pgap))` billion `r if (pgap >= 0) "over" else "under"`.
+
+## 2. Which taxes are surprising
+
+```{r tax-facts, include = FALSE}
+tax <- ab_monthly("taxation", years = current)
+taxp <- ab_monthly("taxation", profile = TRUE, years = current)
+tm <- tax[tax$month == last$month & !grepl("^total", tax$series), c("series", "label", "value")]
+tp <- taxp[taxp$month == last$month, c("series", "value")]
+g <- merge(tm, tp, by = "series", suffixes = c("_a", "_p"))
+# Refunds are reported as positive amounts and deducted: flip their sign
+# so every bar is a contribution to total taxation revenue.
+g$deduct <- grepl("^less_", g$series)
+g$gap <- ifelse(g$deduct, -1, 1) * (g$value_a - g$value_p) / 1000
+g <- g[order(-abs(g$gap)), ][seq_len(min(10, nrow(g))), ]
+g$label <- ifelse(g$deduct, paste(sub("^less ", "", g$label), "(deducted)"), g$label)
+g$label <- factor(g$label, levels = rev(g$label))
+g$dir <- ifelse(g$gap >= 0, "up", "down")
+top <- g[1, ]
+```
+
+```{r tax, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Bar chart of the gap between taxation revenue and the profile, year to date to %s, by head of revenue. The largest gap is %s at AUD %.1f billion.", last$month, top$label, top$gap)}
+ggplot(g, aes(gap, label, fill = dir)) +
+  geom_vline(xintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_col(width = 0.68) +
+  geom_text(aes(label = minus(sprintf("%+.1f", gap)),
+                hjust = ifelse(gap >= 0, -0.2, 1.2)),
+            family = "Lato", size = 3.2, colour = ink) +
+  scale_fill_manual(values = c(up = accent, down = warm)) +
+  scale_x_continuous(labels = function(x) minus(paste0(x, "bn")),
+                     expand = expansion(mult = 0.18)) +
+  labs(
+    title = sprintf("The biggest tax surprise: %s, AUD %.1f billion %s profile",
+                    tolower(as.character(top$label)), abs(top$gap),
+                    if (top$gap >= 0) "above" else "below"),
+    subtitle = wrap(sprintf(
+      "Taxation revenue year to date to %s %s, actual minus profile, AUD billion: the ten heads of revenue furthest from profile. Each bar is a contribution to total revenue, so smaller refunds than profiled show as a positive bar.",
+      last$month, current)),
+    x = NULL, y = NULL,
+    caption = "Source: Department of Finance, Monthly Financial Statements, notes on taxation revenue, via data.gov.au. ausbudget::ab_monthly(\"taxation\")."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(colour = ink, size = rel(0.9)))
+```
+
+The taxation notes report revenue on an accrual basis, so they do not
+add exactly to the cash receipts in the first chart, but they show
+which heads of revenue are behind the surprise.
+
+## 3. How much of the year is usually in by now
+
+```{r share-facts, include = FALSE}
+cash <- ab_historical("cash")
+full <- cash[cash$series == "receipts" & cash$unit == "aud_m", c("year", "value", "estimate")]
+rec <- agg[agg$series == "receipts" & agg$ytd & !is.na(agg$value),
+           c("year", "month", "period_end", "value")]
+rec <- merge(rec, full, by = "year", suffixes = c("", "_full"))
+rec$share <- 100 * rec$value / rec$value_full
+rec$fm <- (as.integer(format(rec$period_end, "%m")) + 5L) %% 12L + 1L
+done <- rec[!rec$estimate, ]
+past <- done[done$year %in% utils::tail(sort(unique(done$year)), 10), ]
+now <- rec[rec$year == current, ]
+lastm <- now$fm[nrow(now)]
+n_past <- length(unique(past$year))
+typical <- mean(past$share[past$fm == lastm])
+now_share <- now$share[nrow(now)]
+months <- c("Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May")
+```
+
+```{r share, echo = FALSE, fig.alt = sprintf("Line chart of receipts collected year to date as a share of the full year, by month, for the previous %d years and for %s against its budget estimate. By %s about %.0f per cent of the year's receipts are usually in; %s stands at %.0f per cent.", n_past, current, last$month, typical, current, now_share)}
+ggplot() +
+  geom_line(data = past, aes(fm, share, group = year), colour = pale, linewidth = 0.6) +
+  geom_line(data = now, aes(fm, share), colour = accent, linewidth = 1.3) +
+  geom_point(data = now, aes(fm, share), colour = accent, size = 2) +
+  annotate("text", x = lastm + 0.25, y = now_share, hjust = 0, family = "Lato", size = 3.2,
+           colour = accent, fontface = "bold", label = sprintf("%s\n%.0f%%", current, now_share),
+           lineheight = 0.95) +
+  annotate("text", x = 8, y = 76, family = "Lato", size = 3.1, colour = muted,
+           hjust = 1, label = sprintf("Previous %d years", n_past)) +
+  scale_x_continuous(breaks = 1:11, labels = months, expand = expansion(add = c(0.3, 1.2))) +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
+  labs(
+    title = sprintf("By %s, about %.0f%% of a year's receipts are usually in", last$month, typical),
+    subtitle = wrap(sprintf(
+      "Receipts collected year to date as a share of the full year: the previous %d years against their outcome (grey), %s against its budget estimate (blue). Finance publishes no June statement.",
+      n_past, current)),
+    x = NULL, y = NULL,
+    caption = "Source: Monthly Financial Statements and Budget Paper No. 1 Table 1 via data.gov.au. ausbudget::ab_monthly(), ausbudget::ab_historical(\"cash\")."
+  ) +
+  theme_showcase()
+```
+
+A rule of thumb for reading each new statement: after
+`r last$month`, about `r sprintf("%.0f", typical)` per cent of a
+year's receipts have usually been collected. `r current` stands at
+`r sprintf("%.0f", now_share)` per cent of its budget estimate, so it
+is running `r if (now_share >= typical) "ahead of" else "behind"` the
+usual pace.
