@@ -1,9 +1,12 @@
 # These tests download from data.gov.au and budget.gov.au with the
 # refresh code. They never run on CRAN; the nightly refresh exercises
-# the same path.
+# the same path. data.gov.au times out on most GitHub Actions runners
+# (3 of 5 on 2026-12-20, while it answers a home connection in under a
+# second), so the two tests that reach it run locally but not on CI.
 
 test_that("the latest budget's cash table downloads and parses", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_offline("data.gov.au")
   skip_if_not_installed("httr2")
   skip_if_not_installed("readxl")
@@ -17,6 +20,7 @@ test_that("the latest budget's cash table downloads and parses", {
 
 test_that("monthly statements and PBS line items download and parse", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_offline("data.gov.au")
   skip_if_not_installed("httr2")
   skip_if_not_installed("readxl")
