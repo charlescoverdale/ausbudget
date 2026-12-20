@@ -112,6 +112,9 @@ ab_parse_recon <- function(tab, edition) {
     figs <- r$figs[[i]]
     if (!length(figs)) {
       if (grepl("^Memorandum", lab)) break
+      # the second line of a wrapped heading ("Effect of parameter and other
+      # / variations"): the heading has already set the context
+      if (!nzchar(pending) && !is.na(context) && grepl("^[a-z]", r$label[i])) next
       if (grepl("^Changes from .+ to \\S", lab)) {
         stage <- stage + 1L
         from <- trimws(sub("^Changes from (.+?) to .*$", "\\1", lab))

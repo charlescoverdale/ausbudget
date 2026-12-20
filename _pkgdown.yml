@@ -24,6 +24,7 @@ articles:
   - title: "Analysis guides"
     contents:
       - articles/forecasts
+      - articles/statements
       - articles/tracking
       - articles/programs
 

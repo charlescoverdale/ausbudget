@@ -3,7 +3,9 @@ test_that("ab_budgets lists budgets in date order", {
   expect_s3_class(b, "data.frame")
   expect_true(all(c("budget", "released", "historical", "slug") %in% names(b)))
   expect_false(is.unsorted(b$released))
-  expect_true(all(b$historical))
+  expect_true(all(b$historical[b$released >= as.Date("2017-01-01")]))
+  expect_equal(b$budget[!b$historical], c("2014-15", "2015-16", "2016-17"))
+  expect_true(all(b$pbs))
   expect_setequal(b$budget[!is.na(b$hist_statement)],
                   c("2018-19", "2019-20", "2020-21", "2021-22", "2023-24",
                     "2025-26", "2026-27"))

@@ -152,6 +152,7 @@ ab_paes_registry <- function() {
 ab_pbs_early_registry <- function() {
   data.frame(
     budget = c("2014-15", "2015-16", "2016-17"),
+    released = as.Date(c("2014-05-13", "2015-05-12", "2016-05-03")),
     slug = c(
       "budget-2014-15-tables-and-data",
       "budget-2015-16-tables-and-data",
@@ -334,7 +335,9 @@ ab_table_registry <- function() {
 #'
 #' One row per budget, with the date it was delivered, the data.gov.au
 #' dataset that carries its Portfolio Budget Statements tables, and
-#' which parts of it are held. [ab_editions()] lists the MYEFOs and
+#' which parts of it are held. Budgets from 2017-18 have everything;
+#' for the 2014-15 to 2016-17 Budgets only the Portfolio Budget
+#' Statements line items are held. [ab_editions()] lists the MYEFOs and
 #' Final Budget Outcomes as well.
 #'
 #' The data for every budget listed are bundled with the package.
@@ -354,7 +357,7 @@ ab_table_registry <- function() {
 #' ab_budgets()
 ab_budgets <- function() {
   r <- ab_runtime_registry()
-  data.frame(
+  out <- data.frame(
     budget = r$budget,
     label = r$label,
     released = r$released,
@@ -364,6 +367,22 @@ ab_budgets <- function() {
     slug = r$slug,
     stringsAsFactors = FALSE
   )
+  p <- ab_bundle_get("pbs")
+  early <- ab_pbs_early_registry()
+  early <- early[early$budget %in% p$budget[p$stage == "budget"], , drop = FALSE]
+  if (nrow(early)) {
+    out <- rbind(data.frame(
+      budget = early$budget,
+      label = paste("Budget", early$budget),
+      released = early$released,
+      historical = FALSE,
+      hist_statement = NA_character_,
+      pbs = TRUE,
+      slug = early$slug,
+      stringsAsFactors = FALSE
+    ), out)
+  }
+  out
 }
 
 #' List the Budgets, MYEFOs and Final Budget Outcomes held

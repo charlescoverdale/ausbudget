@@ -1,0 +1,411 @@
+---
+title: "What moves the budget: revisions, revenue, spending and the balance sheet"
+---
+
+```{r setup, include = FALSE}
+source("_setup.R")
+showcase_setup("statements")
+```
+
+The historical tables say where the budget balance is. The budget
+statements say why it moved and what is in it: each Budget and MYEFO
+reconciles its balance with the previous update, sets out receipts by
+head of revenue and, in a Budget, expenses by function. Each year the
+Department of Finance then publishes the audited accounts for the year
+just ended. This article uses all four, and ends with ranges around the
+latest forecasts.
+
+```{r data}
+library(ausbudget)
+
+recon <- ab_reconciliation()
+latest_budget <- ab_expenses(editions = "budget")
+balance <- ab_financial_statements("balance", sector = "general_government")
+bands <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp")
+```
+
+## 1. Parameter changes give, policy decisions take
+
+```{r recon-facts, include = FALSE}
+ed <- ab_editions()
+ed$label <- sub("^(Budget|MYEFO) (\\S+)(.*)$", "\\2 \\1\\3", ed$label)
+r <- as.data.frame(recon)
+tot <- aggregate(value ~ edition + released + series,
+                 data = r[r$series %in% c("policy_total", "parameter_total"), ], FUN = sum)
+tot <- tot[order(tot$released), ]
+tot$value <- tot$value / 1000
+tot$cum <- ave(tot$value, tot$series, FUN = cumsum)
+net <- aggregate(cum ~ edition + released, data = tot, FUN = sum)
+net$series <- "net"
+path <- rbind(tot[, c("edition", "released", "series", "cum")], net[, c("edition", "released", "series", "cum")])
+# start each line at zero a little before the first update
+origin <- min(path$released) - 60
+path <- rbind(data.frame(edition = NA, released = origin, series = unique(path$series), cum = 0), path)
+path$series <- factor(path$series, levels = c("parameter_total", "policy_total", "net"))
+end <- path[path$released == max(path$released), ]
+v_end <- setNames(end$cum, as.character(end$series))
+n_up <- length(unique(r$edition))
+first_ed <- ed$label[ed$edition == tot$edition[1]]
+last_ed <- ed$label[ed$edition == tot$edition[nrow(tot)]]
+covid <- tot[tot$edition == "2020-21", ]
+since <- tot[tot$released >= ed$released[ed$edition == "2021-22"], ]
+par_since <- sum(since$value[since$series == "parameter_total"])
+pol_since <- sum(since$value[since$series == "policy_total"])
+s21 <- r[r$released >= ed$released[ed$edition == "2021-22"], ]
+par_rec <- sum(s21$value[s21$series == "parameter_receipts"]) / 1000
+par_pay <- sum(s21$value[s21$series == "parameter_payments"]) / 1000
+pol_pay <- sum(s21$value[s21$series == "policy_payments"]) / 1000
+missing_from <- unique(r$from[grepl("PEFO", r$from)])
+lab_pos <- data.frame(
+  released = max(path$released) + 40, cum = v_end,
+  series = names(v_end),
+  label = c(parameter_total = "Parameter and\nother variations",
+            policy_total = "Policy decisions",
+            net = "Net change")[names(v_end)]
+)
+lab_pos$label <- paste0(lab_pos$label, "\n", minus(sprintf("%+.0fbn", lab_pos$cum)))
+```
+
+```{r recon, echo = FALSE, fig.height = 5, fig.alt = sprintf("Step chart of the cumulative effect on the underlying cash balance of parameter and other variations and of policy decisions, summed over every Budget and MYEFO from %s to %s. Parameter changes add up to %s billion AUD and policy decisions to %s billion AUD.", first_ed, last_ed, minus(sprintf('%+.0f', v_end[['parameter_total']])), minus(sprintf('%+.0f', v_end[['policy_total']])))}
+ggplot(path, aes(released, cum, colour = series)) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_step(aes(linewidth = series), direction = "hv") +
+  geom_text(data = lab_pos, aes(label = label), hjust = 0, family = "Lato", size = 3.2,
+            lineheight = 0.95, fontface = "bold") +
+  annotate("text", x = covid$released[1] - 30, y = -300, hjust = 1, family = "Lato",
+           size = 3.1, colour = muted, lineheight = 1,
+           label = "October 2020 Budget:\npandemic support and\nthe revenue collapse") +
+  scale_colour_manual(values = c(parameter_total = accent, policy_total = warm, net = ink)) +
+  scale_linewidth_manual(values = c(parameter_total = 1, policy_total = 1, net = 0.6)) +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "bn"))) +
+  scale_x_date(date_labels = "%Y", expand = expansion(mult = c(0.02, 0.22)),
+               breaks = seq(as.Date("2018-01-01"), as.Date("2026-01-01"), by = "2 years")) +
+  labs(
+    title = sprintf("Policy decisions have cost AUD %.0f billion since 2017", -v_end[["policy_total"]]),
+    subtitle = wrap(sprintf(
+      "Cumulative effect on the underlying cash balance, AUD billion, of the revisions in the %d updates from the %s to the %s, each summed over the four or five years its reconciliation table covers. Parameter changes gave back AUD %.0f billion. Positive improves the balance.",
+      n_up, first_ed, last_ed, v_end[["parameter_total"]])),
+    x = NULL, y = NULL,
+    caption = wrap("Source: Budget Paper No. 1 Statement 3 and MYEFO Part 3. The revisions between a Budget and the pre-election fiscal outlook that followed it (2019, 2022 and 2025) are not included. ausbudget::ab_reconciliation().", 130)
+  ) +
+  theme_showcase()
+```
+
+Each update splits the change in the balance since the previous one
+into policy decisions (new spending, savings and tax changes) and
+parameter and other variations (the economy, prices, commodity
+markets and the take-up of existing programs). The October 2020 Budget
+dominates the early years: parameter changes cut
+AUD `r bn(-covid$value[covid$series == "parameter_total"], 0)` billion
+from the balance over its forward estimates and policy decisions a
+further AUD `r bn(-covid$value[covid$series == "policy_total"], 0)`
+billion.
+
+From the 2021-22 Budget on, parameter changes improved the balance by
+AUD `r bn(par_since, 0)` billion: receipts upgrades of
+AUD `r bn(par_rec, 0)` billion less AUD `r bn(par_pay, 0)` billion of
+higher payments. Policy decisions used
+AUD `r bn(-pol_since, 0)` billion of it, or
+`r sprintf("%.0f", 100 * -pol_since / par_since)` per cent, nearly all
+on the payments side (AUD `r bn(pol_pay, 0)` billion).
+
+```{r recon-table}
+r <- ab_reconciliation(editions = "latest")
+xtabs(value ~ series + year,
+      data = subset(r, series %in% c("start_balance", "policy_total",
+                                     "parameter_total", "end_balance")))
+```
+
+## 2. Where the extra revenue came from
+
+```{r rec-facts, include = FALSE}
+year <- "2024-25"
+before <- ab_receipts(editions = "2021-22")
+after <- ab_receipts(editions = "myefo-2025-26")
+chg <- ab_compare(before, after)
+chg <- as.data.frame(chg[chg$year == year, ])
+v <- function(s, col = "change") chg[[col]][chg$series == s] / 1000
+heads <- c(
+  "Individuals" = v("individuals_total"),
+  "Company tax" = v("company_tax"),
+  "Superannuation funds" = v("superannuation_fund_taxes"),
+  "Other income taxes" = v("income_taxation") - v("individuals_total") -
+    v("company_tax") - v("superannuation_fund_taxes"),
+  "GST" = v("gst"),
+  "Excise and customs" = v("excise_customs_total"),
+  "Other indirect taxes" = v("indirect_taxation") - v("gst") - v("excise_customs_total"),
+  "Non-tax receipts" = v("non_taxation")
+)
+start_v <- v("total_receipts", "before")
+end_v <- v("total_receipts", "after")
+stopifnot(abs(start_v + sum(heads) - end_v) < 0.01)
+heads <- heads[order(-heads)]
+wf <- data.frame(label = names(heads), change = unname(heads))
+wf$end <- start_v + cumsum(wf$change)
+wf$start <- wf$end - wf$change
+wf <- rbind(
+  data.frame(label = "2021-22 Budget\nforecast", change = NA, start = 0, end = start_v),
+  wf,
+  data.frame(label = "Outcome", change = NA, start = 0, end = end_v)
+)
+short_lab <- c("Superannuation funds" = "Super\nfunds", "2021-22 Budget\nforecast" = "2021-22\nBudget\nforecast")
+wf$label <- ifelse(wf$label %in% names(short_lab), short_lab[wf$label],
+                   vapply(wf$label, function(x) paste(strwrap(x, 10), collapse = "\n"), ""))
+wf$label <- factor(wf$label, levels = wf$label)
+wf$x <- seq_len(nrow(wf))
+wf$kind <- ifelse(is.na(wf$change), "total", ifelse(wf$change >= 0, "up", "down"))
+wf$text <- ifelse(is.na(wf$change), sprintf("%.0f", wf$end), minus(sprintf("%+.0f", wf$change)))
+wf$ty <- ifelse(is.na(wf$change), wf$end, pmax(wf$start, wf$end))
+gap <- end_v - start_v
+ind_share <- 100 * heads[["Individuals"]] / gap
+co_share <- 100 * heads[["Company tax"]] / gap
+cgt <- v("memo_capital_gains_tax")
+```
+
+```{r receipts, echo = FALSE, fig.height = 5, fig.alt = sprintf("Waterfall chart from the 2021-22 Budget's forecast of %s receipts, %.0f billion AUD, to the outcome, %.0f billion AUD, by head of revenue. Individuals' income tax accounts for %.0f billion AUD of the %.0f billion AUD gap and company tax for %.0f billion AUD.", year, start_v, end_v, heads[['Individuals']], gap, heads[['Company tax']])}
+ggplot(wf) +
+  geom_rect(aes(xmin = x - 0.38, xmax = x + 0.38, ymin = start, ymax = end, fill = kind)) +
+  geom_segment(data = wf[-nrow(wf), ], aes(x = x + 0.38, xend = x + 1 - 0.38, y = end, yend = end),
+               colour = muted, linewidth = 0.3) +
+  geom_text(aes(x, ty, label = text), vjust = -0.5, family = "Lato", size = 3.2, colour = ink) +
+  scale_fill_manual(values = c(total = pale, up = accent, down = warm)) +
+  scale_x_continuous(breaks = wf$x, labels = levels(wf$label), expand = expansion(add = 0.4)) +
+  scale_y_continuous(labels = function(x) paste0(x, "bn"), expand = expansion(mult = c(0, 0.06))) +
+  coord_cartesian(ylim = c(start_v * 0.9, end_v * 1.04)) +
+  labs(
+    title = sprintf("Receipts in %s came in AUD %.0f billion above the 2021-22 Budget's forecast", year, gap),
+    subtitle = wrap(sprintf(
+      "Total receipts in %s, AUD billion: the 2021-22 Budget's forecast three years out, the change in each head of revenue, and the outcome as published in the %s MYEFO. Individuals' income tax is %.0f per cent of the gap and company tax %.0f per cent.",
+      year, "2025-26", ind_share, co_share)),
+    x = NULL, y = NULL,
+    caption = "Source: Budget Paper No. 1 2021-22 and MYEFO 2025-26, receipts tables. ausbudget::ab_receipts() and ab_compare(). The axis starts above zero."
+  ) +
+  theme_showcase(10.5) +
+  theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(colour = ink, lineheight = 0.95))
+```
+
+The 2021-22 Budget was framed in the pandemic recovery, with low
+inflation and conservative commodity prices. Wages and prices then ran
+well ahead of it, lifting income tax withheld and GST, and coal, gas and
+iron ore prices lifted company tax. Bracket creep added to personal
+income tax, and capital gains tax (a memorandum item, inside the
+individuals, companies and superannuation funds heads) came in
+AUD `r bn(cgt, 1)` billion higher.
+
+`ab_compare()` lines up any two editions in the same way:
+
+```{r compare}
+gst <- ab_compare(ab_receipts("gst", editions = "2026-27"),
+                  ab_receipts("gst", editions = "myefo-2026-27"))
+gst
+```
+
+## 3. Where spending is set to grow
+
+```{r exp-facts, include = FALSE}
+eb <- latest_budget[latest_budget$edition == max(latest_budget$edition), ]
+b_lab <- ed$label[ed$edition == eb$edition[1]]
+real <- as.data.frame(ab_real(eb))
+yrs <- sort(unique(real$year))
+y0 <- yrs[1]
+y1 <- yrs[length(yrs)]
+n <- length(yrs) - 1
+w0 <- real[real$year == y0, c("series", "label", "value")]
+w1 <- real[real$year == y1, c("series", "value")]
+g <- merge(w0, w1, by = "series", suffixes = c("_0", "_1"))
+g$growth <- 100 * ((g$value_1 / g$value_0)^(1 / n) - 1)
+total <- g[g$series == "total_expenses", ]
+g <- g[g$series != "total_expenses", ]
+g$share <- 100 * g$value_0 / total$value_0
+g$name <- sprintf("%s (%.0f%%)", g$label, g$share)
+g$name <- sub("Mining, manufacturing and construction", "Mining, manufacturing, construction", g$name)
+g <- g[order(g$growth), ]
+g$name <- factor(g$name, levels = g$name)
+g$dir <- ifelse(g$growth >= 0, "up", "down")
+op <- g[g$series == "other_purposes", ]
+n_fall <- sum(g$growth < 0)
+prices <- unique(real$prices)
+```
+
+```{r expenses, echo = FALSE, fig.height = 5.4, fig.alt = sprintf("Horizontal bar chart of real annual growth in expenses by function from %s to %s in the %s. Other purposes grows fastest at %.1f per cent a year; %d of %d functions fall in real terms.", y0, y1, b_lab, op$growth, n_fall, nrow(g))}
+ggplot(g, aes(growth, name, fill = dir)) +
+  geom_vline(xintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_col(width = 0.68) +
+  geom_text(aes(label = minus(sprintf("%+.1f", growth)), hjust = ifelse(growth >= 0, -0.2, 1.2)),
+            family = "Lato", size = 3.1, colour = ink) +
+  scale_fill_manual(values = c(up = accent, down = warm)) +
+  scale_x_continuous(labels = function(x) minus(paste0(x, "%")), expand = expansion(mult = 0.15)) +
+  scale_y_discrete(expand = expansion(add = 0.6)) +
+  labs(
+    title = sprintf("%d of %d functions shrink in real terms over the forward estimates", n_fall, nrow(g)),
+    subtitle = wrap(sprintf(
+      "Average annual real growth in expenses by function, %s to %s, %s, per cent (%s prices, deflated by the consumer price index). Total expenses grow %.1f per cent a year. In brackets: share of total expenses in %s.",
+      y0, y1, b_lab, prices, total$growth, y0)),
+    x = NULL, y = NULL,
+    caption = sprintf("Source: Budget Paper No. 1 %s, expenses by function. ausbudget::ab_expenses() and ab_real().", eb$edition[1])
+  ) +
+  theme_showcase(10.5) +
+  theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = ink))
+```
+
+Other purposes, which holds public debt interest, the GST paid to the
+states and the Contingency Reserve, grows
+`r sprintf("%.1f", op$growth)` per cent a year in real terms. The falls
+elsewhere are partly a convention: a program due to end is funded only
+to its end date, so later years understate what a renewal would cost.
+Read the out-years as current policy, not a forecast.
+
+`ab_pct_gdp()` puts the same figures on a share-of-GDP basis:
+
+```{r pct-gdp}
+health <- ab_expenses(c("health", "defence"), editions = "latest")
+ab_pct_gdp(health)[, c("series", "year", "value")]
+```
+
+## 4. The audited balance sheet
+
+```{r bs-facts, include = FALSE}
+b <- as.data.frame(balance)
+get <- function(s) setNames(b$value[b$series == s], b$year[b$series == s]) / 1000
+yrs_b <- sort(unique(b$year))
+ta <- get("total_assets")[yrs_b]
+tl <- get("total_liabilities")[yrs_b]
+gs <- get("government_securities")[yrs_b]
+sl <- get("superannuation_liability")[yrs_b]
+nw <- get("net_worth")[yrs_b]
+liab <- rbind(
+  data.frame(year = yrs_b, part = "Government securities", value = gs),
+  data.frame(year = yrs_b, part = "Superannuation liability", value = sl),
+  data.frame(year = yrs_b, part = "Other liabilities", value = tl - gs - sl)
+)
+liab$part <- factor(liab$part, levels = c("Other liabilities", "Superannuation liability",
+                                          "Government securities"))
+liab$x <- match(liab$year, yrs_b)
+assets <- data.frame(x = seq_along(yrs_b), value = ta)
+y_first <- yrs_b[1]
+y_last <- yrs_b[length(yrs_b)]
+sl_peak_y <- names(which.max(sl))
+sl_drop <- max(sl) - sl[[y_last]]
+```
+
+```{r balance, echo = FALSE, fig.height = 5, fig.alt = sprintf("Stacked area chart of general government liabilities from %s to %s (government securities, the superannuation liability and other liabilities) with total assets as a line. Net worth falls from %.0f billion AUD to %.0f billion AUD.", y_first, y_last, nw[[y_first]], nw[[y_last]])}
+ggplot(liab, aes(x, value)) +
+  geom_area(aes(fill = part), colour = "white", linewidth = 0.3) +
+  geom_line(data = assets, aes(x, value), colour = ink, linewidth = 1.1) +
+  annotate("text", x = length(yrs_b) + 0.25, y = ta[[y_last]], label = "Total\nassets", hjust = 0,
+           family = "Lato", size = 3.2, colour = ink, fontface = "bold", lineheight = 0.95) +
+  annotate("text", x = length(yrs_b) - 0.3, y = c(gs[[y_last]] / 2, gs[[y_last]] + sl[[y_last]] / 2,
+                                                  tl[[y_last]] - (tl[[y_last]] - gs[[y_last]] - sl[[y_last]]) / 2),
+           label = c("Government\nsecurities", "Superannuation\nliability", "Other"),
+           hjust = 1, family = "Lato", size = 3.1, colour = "white", fontface = "bold", lineheight = 0.95) +
+  scale_fill_manual(values = c("Government securities" = accent,
+                               "Superannuation liability" = warm,
+                               "Other liabilities" = muted)) +
+  scale_x_continuous(breaks = seq_along(yrs_b), labels = fy_axis(4)(yrs_b),
+                     expand = expansion(add = c(0.2, 1.6))) +
+  scale_y_continuous(labels = function(x) paste0(x, "bn"), expand = expansion(mult = c(0, 0.04))) +
+  labs(
+    title = sprintf("Net worth has gone from AUD %.0f billion to minus AUD %.0f billion", nw[[y_first]], -nw[[y_last]]),
+    subtitle = wrap(sprintf(
+      "General government sector liabilities and total assets at 30 June, AUD billion, %s to %s, from the audited Consolidated Financial Statements. Net worth is the gap between the line and the top of the stack.",
+      y_first, y_last)),
+    x = NULL, y = NULL,
+    caption = "Source: Department of Finance, Consolidated Financial Statements historical series. ausbudget::ab_financial_statements(\"balance\")."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.x = element_blank())
+```
+
+Government securities in the balance sheet rose from
+AUD `r bn(gs[[y_first]], 0)` billion to AUD `r bn(gs[[y_last]], 0)`
+billion. The superannuation liability for Commonwealth employees moves
+with bond yields, which set the rate it is discounted at: it peaked at
+AUD `r bn(max(sl), 0)` billion in `r sl_peak_y`, when yields were at
+their lows, and has fallen AUD `r bn(sl_drop, 0)` billion since.
+
+The Consolidated Financial Statements are the final word on each
+year's outcome. They are audited by the Australian National Audit
+Office and published a few months after the Final Budget Outcome, and
+also cover the whole of government, including the public corporations:
+
+```{r cfs}
+nob <- ab_financial_statements("income", sector = "australian_government",
+                               series = "net_operating_balance")
+tail(nob[, c("year", "value")], 4)
+```
+
+## 5. How wide the forecasts are
+
+```{r band-facts, include = FALSE}
+bd <- as.data.frame(bands)
+b_ed <- bd$edition[1]
+b_lab2 <- ed$label[ed$edition == b_ed]
+hist_ucb <- ab_historical("cash", edition = b_ed)
+hist_ucb <- as.data.frame(hist_ucb[hist_ucb$series == "underlying_cash_balance" &
+                                     hist_ucb$unit == "pct_gdp" & !hist_ucb$estimate &
+                                     hist_ucb$year >= "2006-07", c("year", "value")])
+first_fc <- min(bd$year)
+anchor <- hist_ucb[nrow(hist_ucb), ]
+fan <- function(l) {
+  x <- bd[bd$level == l, c("year", "lower", "upper")]
+  rbind(data.frame(year = anchor$year, lower = anchor$value, upper = anchor$value), x)
+}
+f70 <- fan(0.7)
+f90 <- fan(0.9)
+fc_line <- rbind(data.frame(year = anchor$year, value = anchor$value),
+                 data.frame(year = bd$year[bd$level == 0.9], value = bd$forecast[bd$level == 0.9]))
+all_years <- c(hist_ucb$year, bd$year[bd$level == 0.9])
+pos <- function(y) match(y, all_years)
+last <- bd[bd$level == 0.9 & bd$year == max(bd$year), ]
+err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp", type = "myefo",
+                          outcome = "first")
+err <- err[err$released < ed$released[ed$edition == b_ed], ]
+calm <- err[!err$year %in% c("2019-20", "2020-21"), ]
+rmse <- function(x) sqrt(mean(x^2))
+rm_all <- tapply(err$error, err$horizon, rmse)
+rm_calm <- tapply(calm$error, calm$horizon, rmse)
+h_max <- max(bd$horizon)
+```
+
+```{r bands, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Fan chart of the underlying cash balance in per cent of GDP: outcomes from 2006-07, then the %s forecasts with 70 and 90 per cent ranges from past MYEFO errors. For %s the 90 per cent range runs from %.1f to %.1f per cent of GDP.", b_lab2, last$year, last$lower, last$upper)}
+ggplot() +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_ribbon(data = f90, aes(pos(year), ymin = lower, ymax = upper), fill = accent, alpha = 0.15) +
+  geom_ribbon(data = f70, aes(pos(year), ymin = lower, ymax = upper), fill = accent, alpha = 0.25) +
+  geom_line(data = hist_ucb, aes(pos(year), value), colour = ink, linewidth = 1) +
+  geom_line(data = fc_line, aes(pos(year), value), colour = accent, linewidth = 1, linetype = "22") +
+  annotate("text", x = pos(last$year) + 0.3, y = c(last$upper, last$lower), hjust = 0, family = "Lato",
+           size = 3.1, colour = accent, label = minus(sprintf("%+.1f%%", c(last$upper, last$lower)))) +
+  annotate("text", x = pos(last$year) + 0.3, y = last$forecast, hjust = 0, family = "Lato",
+           size = 3.1, colour = accent, fontface = "bold", label = minus(sprintf("%+.1f%%", last$forecast))) +
+  scale_x_continuous(breaks = seq_along(all_years), labels = fy_axis(4)(all_years),
+                     expand = expansion(add = c(0.4, 2))) +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "%"))) +
+  labs(
+    title = sprintf("For %s, a 90%% range runs from %s to %s of GDP", last$year,
+                    minus(sprintf("%.1f%%", last$lower)), minus(sprintf("%+.1f%%", last$upper))),
+    subtitle = wrap(sprintf(
+      "Underlying cash balance, per cent of GDP: outcomes (black) and the %s's forecasts (dashed), with 70 and 90 per cent ranges sized from the errors of earlier MYEFOs at each horizon.",
+      b_lab2)),
+    x = NULL, y = NULL,
+    caption = "Source: MYEFO historical tables and Final Budget Outcomes. ausbudget::ab_forecast_bands(\"underlying_cash_balance\", unit = \"pct_gdp\")."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.x = element_blank())
+```
+
+`ab_forecast_bands()` takes the root mean squared error of past
+forecasts of the same kind at each horizon and assumes the errors are
+normal, the method Treasury uses for its own GDP forecast ranges. The
+record is short and includes the pandemic: leaving out the misses on
+2019-20 and 2020-21, the root mean squared error `r h_max` years out
+shrinks from
+`r sprintf("%.1f", rm_all[[as.character(h_max)]])` to
+`r sprintf("%.1f", rm_calm[[as.character(h_max)]])` points of GDP.
+Either way, a forecast deficit of
+`r sprintf("%.1f", -last$forecast)` per cent of GDP is consistent with
+a wide range of outcomes.
+
+```{r bands-table}
+bands[bands$level == 0.9, c("year", "horizon", "forecast", "errors", "rmse", "lower", "upper")]
+```

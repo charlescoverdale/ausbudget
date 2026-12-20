@@ -35,7 +35,9 @@ admin <- subset(pbs, expense_type == "Administered expenses" &
 ## 1. One program across budgets
 
 ```{r ndis-facts, include = FALSE}
-bs <- ab_budgets()
+# Before the 2017-18 Budget most NDIS funding ran through other programs,
+# so the series starts there
+bs <- subset(ab_budgets(), released >= as.Date("2017-01-01"))
 all_pbs <- do.call(rbind, lapply(bs$budget[bs$pbs], ab_pbs))
 ndis <- subset(all_pbs, expense_type == "Administered expenses" &
                  grepl("National Disability Insurance Scheme$", short(program)))

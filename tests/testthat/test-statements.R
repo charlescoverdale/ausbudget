@@ -45,6 +45,27 @@ test_that("the reconciliation parser reads the last stage of the table", {
                v("end_balance"), tolerance = 1e-4)
 })
 
+test_that("the reconciliation parser skips the wrapped line of a heading", {
+  lines <- c(
+    "                                     2017-18 2018-19",
+    "                                         $m      $m",
+    "2017-18 MYEFO underlying cash balance   -23,608 -20,493",
+    "Changes from 2017-18 MYEFO to",
+    " 2018-19 Budget",
+    "Effect of parameter and other",
+    " variations(g)",
+    "  Receipts                              8,042   9,757",
+    "  Payments                                655   3,027",
+    "  less Net Future Fund earnings(h)        427      55",
+    "Total parameter and other variations",
+    "  impact on underlying cash balance     6,960   6,674",
+    "2018-19 Budget underlying cash balance  -16,648 -13,819"
+  )
+  d <- ab_parse_recon(list(caption = "Table 5", lines = lines), "2018-19")
+  expect_equal(d$value[d$series == "parameter_receipts"], c(8042, 9757))
+  expect_equal(d$value[d$series == "parameter_net_future_fund_earnings"], c(427, 55))
+})
+
 test_that("the receipts parser follows a table onto the next page", {
   lines <- c(
     "                                   Actual    Estimates",
@@ -112,7 +133,13 @@ test_that("bundled statements tables satisfy their identities", {
                idvar = c("edition", "year"), timevar = "series", direction = "wide")
   gap <- w$value.start_balance + w$value.policy_total + w$value.parameter_total -
     w$value.end_balance
-  expect_lt(max(abs(gap), na.rm = TRUE), 3)
+  expect_lt(max(abs(gap)), 3)
+  parts <- c("policy_receipts", "policy_payments", "parameter_receipts", "parameter_payments")
+  expect_false(anyNA(w[paste0("value.", parts)]))
+  nffe <- w$value.parameter_net_future_fund_earnings
+  nffe[is.na(nffe)] <- 0
+  expect_lt(max(abs(w$value.parameter_receipts - w$value.parameter_payments - nffe -
+                      w$value.parameter_total)), 3)
 
   rc <- as.data.frame(ab_receipts(c("total_receipts", "taxation", "non_taxation")))
   w <- reshape(rc[, c("edition", "series", "year", "value")],

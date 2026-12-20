@@ -22,7 +22,11 @@
   deflator Treasury uses for real growth; `ab_pct_gdp()` divides them by
   the nominal GDP each edition used.
 * `ab_pbs()` now holds the Portfolio Budget Statements line items from
-  the 2014-15 Budget, three more years.
+  the 2014-15 Budget, three more years, and `ab_budgets()` lists those
+  Budgets.
+* New article, "What moves the budget", on the reconciliation, receipts
+  by head, expenses by function, the audited balance sheet and forecast
+  ranges.
 
 # ausbudget 0.1.0
 

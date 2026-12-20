@@ -18,7 +18,9 @@ dataset).
 \description{
 One row per budget, with the date it was delivered, the data.gov.au
 dataset that carries its Portfolio Budget Statements tables, and
-which parts of it are held. \code{\link[=ab_editions]{ab_editions()}} lists the MYEFOs and
+which parts of it are held. Budgets from 2017-18 have everything;
+for the 2014-15 to 2016-17 Budgets only the Portfolio Budget
+Statements line items are held. \code{\link[=ab_editions]{ab_editions()}} lists the MYEFOs and
 Final Budget Outcomes as well.
 }
 \details{

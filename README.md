@@ -131,6 +131,12 @@ xtabs(value ~ series + year, subset(r, series %in% c("policy_total", "parameter_
   receipts and net debt errors against the Final Budget Outcome, whether
   receipts or payments drove each miss, how much the MYEFO improves on
   the Budget, and the inflation and GDP forecasts behind them.
+- [What moves the budget](https://charlescoverdale.github.io/ausbudget/articles/statements.html):
+  how much policy decisions and parameter changes have moved the
+  balance since 2017, where the extra revenue came from, which
+  functions grow over the forward estimates, the audited balance sheet,
+  and ranges around the latest forecasts. Uses the functions new in
+  the development version.
 - [Tracking the budget during the year](https://charlescoverdale.github.io/ausbudget/articles/tracking.html):
   the monthly result against profile, tax heads, and how much of a
   year's receipts are usually in by each month.
