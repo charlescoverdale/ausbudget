@@ -29,9 +29,11 @@ ab_economy(series = NULL, table = c("domestic", "parameters"), editions = NULL)
 
 - editions:
 
-  Edition identifiers from
-  [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
-  to keep. Default `NULL` keeps every Budget and MYEFO.
+  Editions to keep: identifiers from
+  [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md),
+  a year (`2024` for the 2024-25 Budget) or `"budget"`, `"myefo"` or
+  `"latest"` for the most recent of that kind. Default `NULL` keeps
+  every Budget and MYEFO.
 
 ## Value
 

@@ -151,13 +151,14 @@ works for any edition.</p>
 <span><span class="co">#&gt; 478 2027-28  -1.1     TRUE</span></span>
 <span><span class="co">#&gt; 479 2028-29  -1.4     TRUE</span></span>
 <span><span class="co">#&gt; 480 2029-30  -0.9     TRUE</span></span></code></pre></div>
-<p>Every result has the columns <code>edition</code>,
-<code>table</code>, <code>sector</code>, <code>series</code>,
-<code>unit</code>, <code>year</code>, <code>value</code> and
-<code>estimate</code>. Units are <code>"aud_m"</code> (AUD million),
-<code>"pct_gdp"</code>, <code>"pct_real_growth"</code> and
-<code>"aud_real_per_capita"</code>. <code>estimate</code> is
-<code>TRUE</code> for the years the edition reports as estimates.</p>
+<p><code><a href="../reference/ab_historical.html">ab_historical()</a></code> returns the columns
+<code>edition</code>, <code>table</code>, <code>sector</code>,
+<code>series</code>, <code>unit</code>, <code>year</code>,
+<code>value</code> and <code>estimate</code>. Units are
+<code>"aud_m"</code> (AUD million), <code>"pct_gdp"</code>,
+<code>"pct_real_growth"</code> and <code>"aud_real_per_capita"</code>.
+<code>estimate</code> is <code>TRUE</code> for the years the edition
+reports as estimates.</p>
 <p>The Final Budget Outcome is the ground truth for the year just
 ended:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">

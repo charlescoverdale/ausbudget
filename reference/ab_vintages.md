@@ -11,7 +11,7 @@ each mid-year update expected, next to what later happened.
 ab_vintages(
   series = "underlying_cash_balance",
   unit = "pct_gdp",
-  table = "cash",
+  table = NULL,
   sector = "general_government",
   type = c("budget", "myefo"),
   editions = NULL
@@ -32,7 +32,9 @@ ab_vintages(
 
 - table:
 
-  Table key holding the series. Default `"cash"`.
+  Table key holding the series. Default `NULL` finds it: the cash table
+  (table 1) if it holds the series in that unit, otherwise the one table
+  that does.
 
 - sector:
 
@@ -46,10 +48,11 @@ ab_vintages(
 
 - editions:
 
-  Edition identifiers from
-  [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
-  to include. Default `NULL` uses every edition of the chosen types that
-  holds the table.
+  Editions to include: identifiers from
+  [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md),
+  a year (`2024` for the 2024-25 Budget) or `"budget"`, `"myefo"` or
+  `"latest"` for the most recent of that kind. Default `NULL` uses every
+  edition of the chosen types that holds the table.
 
 ## Value
 

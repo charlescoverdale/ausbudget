@@ -90,10 +90,11 @@ tail(ucb[, c("year", "value", "estimate")], 8)
 #> 480 2029-30  -0.9     TRUE
 ```
 
-Every result has the columns `edition`, `table`, `sector`, `series`,
-`unit`, `year`, `value` and `estimate`. Units are `"aud_m"` (AUD
-million), `"pct_gdp"`, `"pct_real_growth"` and `"aud_real_per_capita"`.
-`estimate` is `TRUE` for the years the edition reports as estimates.
+[`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md)
+returns the columns `edition`, `table`, `sector`, `series`, `unit`,
+`year`, `value` and `estimate`. Units are `"aud_m"` (AUD million),
+`"pct_gdp"`, `"pct_real_growth"` and `"aud_real_per_capita"`. `estimate`
+is `TRUE` for the years the edition reports as estimates.
 
 The Final Budget Outcome is the ground truth for the year just ended:
 

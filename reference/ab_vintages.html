@@ -57,7 +57,7 @@ each mid-year update expected, next to what later happened.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ab_vintages</span><span class="op">(</span></span>
 <span>  series <span class="op">=</span> <span class="st">"underlying_cash_balance"</span>,</span>
 <span>  unit <span class="op">=</span> <span class="st">"pct_gdp"</span>,</span>
-<span>  table <span class="op">=</span> <span class="st">"cash"</span>,</span>
+<span>  table <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sector <span class="op">=</span> <span class="st">"general_government"</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"budget"</span>, <span class="st">"myefo"</span><span class="op">)</span>,</span>
 <span>  editions <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -78,7 +78,9 @@ each mid-year update expected, next to what later happened.</p>
 
 
 <dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
-<dd><p>Table key holding the series. Default <code>"cash"</code>.</p></dd>
+<dd><p>Table key holding the series. Default <code>NULL</code> finds it:
+the cash table (table 1) if it holds the series in that unit,
+otherwise the one table that does.</p></dd>
 
 
 <dt id="arg-sector">sector<a class="anchor" aria-label="anchor" href="#arg-sector"></a></dt>
@@ -92,9 +94,11 @@ each mid-year update expected, next to what later happened.</p>
 
 
 <dt id="arg-editions">editions<a class="anchor" aria-label="anchor" href="#arg-editions"></a></dt>
-<dd><p>Edition identifiers from <code><a href="ab_editions.html">ab_editions()</a></code> to include.
-Default <code>NULL</code> uses every edition of the chosen types that holds
-the table.</p></dd>
+<dd><p>Editions to include: identifiers from
+<code><a href="ab_editions.html">ab_editions()</a></code>, a year (<code>2024</code> for the 2024-25 Budget) or
+<code>"budget"</code>, <code>"myefo"</code> or <code>"latest"</code> for the most recent of that
+kind. Default <code>NULL</code> uses every edition of the chosen types that
+holds the table.</p></dd>
 
 </dl></div>
     <div class="section level2">

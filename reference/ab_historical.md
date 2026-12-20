@@ -76,20 +76,28 @@ An `ab_tbl` data frame, one row per year and series, with columns:
 
 ## Details
 
-The Final Budget Outcome is the audited-basis outcome for the year just
-ended, published each September; use it, or the latest edition, as the
-ground truth for past years. Series are affected by changes in
-accounting standards and classification over time: cash data before
-1999-00 are on a different basis, and accrual data start in 1996-97.
-Read the notes to the statement before comparing across those breaks.
+The Final Budget Outcome reports the outcome for the year just ended,
+published each September; use it, or the latest edition, as the ground
+truth for past years. Series are affected by changes in accounting
+standards and classification over time: cash data before 1999-00 are on
+a different basis, and accrual data start in 1996-97. Read the notes to
+the statement before comparing across those breaks.
+
+In the cash table, the underlying cash balance excludes net Future Fund
+earnings up to 2019-20 and includes them from 2020-21, in every edition
+held: it equals receipts less payments less net Future Fund earnings
+before, and receipts less payments after.
 
 Tables come from the data.gov.au CSV files where Treasury published them
 (2018-19 to 2026-27 Budgets, except the March and October 2022-23 and
 2024-25 Budgets) and otherwise from the documents on budget.gov.au.
-Where both exist they agree to the published rounding. Tables 6, 9 and
-10 are printed on rotated pages in the 2017-18 to 2021-22 PDF documents
-and are not read from them, so those editions hold eight tables unless
-data.gov.au carries the rest. No copy of the 2022-23 MYEFO is on
+Where both exist they agree to the published rounding, and a cell the
+CSV leaves blank but the document prints (usually "-", nil) takes the
+document's figure. Tables 6, 9 and 10 are printed on rotated pages in
+most PDF documents before 2022 and are not read from them, so those
+editions hold eight tables unless data.gov.au carries the rest
+([`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
+gives the count for each). No copy of the 2022-23 MYEFO is on
 budget.gov.au.
 
 ## See also
@@ -132,7 +140,7 @@ subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
 #> 430 1979-80  -1.0    FALSE
 #> # ... with 50 more rows
 
-# The audited outcome for 2024-25, from the Final Budget Outcome
+# The outcome for 2024-25, from that year's Final Budget Outcome
 fbo <- ab_historical("cash", edition = "fbo-2024-25")
 subset(fbo, year == "2024-25" & unit == "aud_m")
 #> # ausbudget: Final Budget Outcome 2024-25, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance

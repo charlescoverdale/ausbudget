@@ -11,7 +11,7 @@ than forecast.
 ab_forecast_errors(
   series = "underlying_cash_balance",
   unit = "pct_gdp",
-  table = "cash",
+  table = NULL,
   sector = "general_government",
   type = c("budget", "myefo"),
   outcome = c("latest", "first"),
@@ -33,7 +33,9 @@ ab_forecast_errors(
 
 - table:
 
-  Table key holding the series. Default `"cash"`.
+  Table key holding the series. Default `NULL` finds it: the cash table
+  (table 1) if it holds the series in that unit, otherwise the one table
+  that does.
 
 - sector:
 

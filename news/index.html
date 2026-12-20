@@ -43,17 +43,17 @@
 <ul><li>Initial CRAN release.</li>
 <li>The data ship with the package. Every exported function reads the bundled tables and makes no network calls, so results work offline and behind a firewall and give the same answer on every machine. <code>data-raw/refresh.R</code> in the GitHub repository rebuilds the bundle from data.gov.au and budget.gov.au, finds new releases on its own, and refuses to drop anything already bundled.</li>
 <li>
-<code><a href="../reference/ab_historical.html">ab_historical()</a></code> covers the eleven historical fiscal tables of every Budget (Budget Paper No. 1 Statement 10 or 11), Mid-Year Economic and Fiscal Outlook (Appendix E) and Final Budget Outcome (Appendix B) since 2017-18: 29 editions, years from 1970-71. Tables come from the data.gov.au CSVs where Treasury published them and from the Word or PDF documents otherwise; where both exist they agree to the published rounding.</li>
+<code><a href="../reference/ab_historical.html">ab_historical()</a></code> covers the eleven historical fiscal tables of every Budget (Budget Paper No. 1 Statement 10 or 11), Mid-Year Economic and Fiscal Outlook (Appendix E) and Final Budget Outcome (Appendix B) since 2017-18: 29 editions, years from 1970-71. Tables come from the data.gov.au CSVs where Treasury published them and from the Word or PDF documents otherwise; where both exist they agree to the published rounding, and a cell the CSV leaves blank takes the document’s figure. Every cash table satisfies the underlying cash balance identity.</li>
 <li>
 <code><a href="../reference/ab_editions.html">ab_editions()</a></code> lists every edition held, with its release date. <code>edition = "fbo"</code>, <code>"myefo"</code>, <code>"budget"</code> or <code>"latest"</code> picks the most recent of each kind.</li>
 <li>
-<code><a href="../reference/ab_vintages.html">ab_vintages()</a></code> stacks one series across Budgets and MYEFOs; <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code> scores each estimate against the latest outcome or the first published one (normally the Final Budget Outcome).</li>
+<code><a href="../reference/ab_vintages.html">ab_vintages()</a></code> stacks one series across Budgets and MYEFOs, finding the table that holds it; <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code> scores each estimate against the latest outcome or the first published one (normally the Final Budget Outcome). Their <code>editions</code> argument, like <code><a href="../reference/ab_economy.html">ab_economy()</a></code>’s, takes identifiers, years or <code>"budget"</code>, <code>"myefo"</code> and <code>"latest"</code>.</li>
 <li>
 <code><a href="../reference/ab_economy.html">ab_economy()</a></code> holds Treasury’s economic forecasts from every Budget and MYEFO since 2017-18: the detailed domestic economy table and the major economic parameters, with outcomes, forecasts and projections flagged.</li>
 <li>
 <code><a href="../reference/ab_monthly.html">ab_monthly()</a></code> covers the Department of Finance Monthly Financial Statements from 2000-01, and the monthly budget profiles.</li>
 <li>
-<code><a href="../reference/ab_pbs.html">ab_pbs()</a></code> covers the Portfolio Budget Statements program expense line items from 2017-18, and the Additional Estimates line items.</li>
+<code><a href="../reference/ab_pbs.html">ab_pbs()</a></code> covers the Portfolio Budget Statements program expense line items from 2017-18, and the Additional Estimates line items. Figures marked “nfp” (not for publication) are flagged.</li>
 <li>
 <code><a href="../reference/ab_data_info.html">ab_data_info()</a></code> lists every bundled file with its edition, release date, latest period and licence.</li>
 <li>Five articles: getting started, a showcase, forecast performance, in-year tracking and program spending.</li>

@@ -123,21 +123,27 @@ none.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The Final Budget Outcome is the audited-basis outcome for
-the year just ended, published each September; use it, or the
-latest edition, as the ground truth for past years. Series are
+    <p>The Final Budget Outcome reports the outcome for the year
+just ended, published each September; use it, or the latest
+edition, as the ground truth for past years. Series are
 affected by changes in accounting standards and classification
 over time: cash data before 1999-00 are on a different basis, and
 accrual data start in 1996-97. Read the notes to the statement
 before comparing across those breaks.</p>
+<p>In the cash table, the underlying cash balance excludes net Future
+Fund earnings up to 2019-20 and includes them from 2020-21, in
+every edition held: it equals receipts less payments less net
+Future Fund earnings before, and receipts less payments after.</p>
 <p>Tables come from the data.gov.au CSV files where Treasury published
 them (2018-19 to 2026-27 Budgets, except the March and October
 2022-23 and 2024-25 Budgets) and otherwise from the documents on
 budget.gov.au. Where both exist they agree to the published
-rounding. Tables 6, 9 and 10 are printed on rotated pages in the
-2017-18 to 2021-22 PDF documents and are not read from them, so
-those editions hold eight tables unless data.gov.au carries the
-rest. No copy of the 2022-23 MYEFO is on budget.gov.au.</p>
+rounding, and a cell the CSV leaves blank but the document prints
+(usually "-", nil) takes the document's figure. Tables 6, 9 and 10
+are printed on rotated pages in most PDF documents before 2022 and
+are not read from them, so those editions hold eight tables unless
+data.gov.au carries the rest (<code><a href="ab_editions.html">ab_editions()</a></code> gives the count for
+each). No copy of the 2022-23 MYEFO is on budget.gov.au.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -179,7 +185,7 @@ rest. No copy of the 2022-23 MYEFO is on budget.gov.au.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 430 1979-80  -1.0    FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # ... with 50 more rows</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The audited outcome for 2024-25, from the Final Budget Outcome</span></span></span>
+<span class="r-in"><span><span class="co"># The outcome for 2024-25, from that year's Final Budget Outcome</span></span></span>
 <span class="r-in"><span><span class="va">fbo</span> <span class="op">&lt;-</span> <span class="fu">ab_historical</span><span class="op">(</span><span class="st">"cash"</span>, edition <span class="op">=</span> <span class="st">"fbo-2024-25"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">fbo</span>, <span class="va">year</span> <span class="op">==</span> <span class="st">"2024-25"</span> <span class="op">&amp;</span> <span class="va">unit</span> <span class="op">==</span> <span class="st">"aud_m"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # ausbudget: Final Budget Outcome 2024-25, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance</span>

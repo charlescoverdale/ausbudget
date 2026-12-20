@@ -100,7 +100,7 @@
 </td>
 </tr>
 <tr>
-<td>The audited-basis outcome for the year just ended</td>
+<td>The outcome for the year just ended, from the Final Budget Outcome</td>
 <td><code>ab_historical("cash", edition = "fbo")</code></td>
 </tr>
 <tr>
@@ -109,7 +109,7 @@
 </tr>
 <tr>
 <td>Every Budget’s and MYEFO’s forecast path for one series</td>
-<td><code>ab_vintages("net_debt", table = "net_debt")</code></td>
+<td><code>ab_vintages("net_debt")</code></td>
 </tr>
 <tr>
 <td>How far forecasts missed, against the Final Budget Outcome</td>
@@ -155,8 +155,8 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ausbudget/">ausbudget</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fbo</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"cash"</span>, edition <span class="op">=</span> <span class="st">"fbo"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">fbo</span>, <span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2022-23"</span> <span class="op">&amp;</span> <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span><span class="op">)</span><span class="op">[</span></span>
-<span>  , <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"unit"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">fbo</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span> <span class="op">&amp;</span> <span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2022-23"</span>,</span>
+<span>       select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">unit</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # ausbudget: Final Budget Outcome 2025-26, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance</span></span>
 <span><span class="co">#&gt; # Source:    https://archive.budget.gov.au/2025-26/fbo/download/06_appendix_b.docx</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 4.0 International</span></span>
@@ -175,7 +175,7 @@
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span>,</span>
 <span>                          outcome <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">type</span> <span class="op">+</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">type</span> <span class="op">+</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     type horizon error</span></span>
 <span><span class="co">#&gt; 1 budget      -1  0.67</span></span>
 <span><span class="co">#&gt; 2 budget       0  1.43</span></span>
@@ -194,13 +194,13 @@
 <li>
 <a href="https://charlescoverdale.github.io/ausbudget/articles/budget.html">The Commonwealth budget in five charts</a>: deficits since 1970-71, forecast vintages, net debt, the year to date and the largest programs.</li>
 <li>
-<a href="https://charlescoverdale.github.io/ausbudget/articles/forecasts.html">How good are budget forecasts?</a>: receipts and net debt errors by horizon, and whether receipts or payments drove each miss.</li>
+<a href="https://charlescoverdale.github.io/ausbudget/articles/forecasts.html">How good are budget forecasts?</a>: receipts and net debt errors against the Final Budget Outcome, whether receipts or payments drove each miss, how much the MYEFO improves on the Budget, and the inflation and GDP forecasts behind them.</li>
 <li>
 <a href="https://charlescoverdale.github.io/ausbudget/articles/tracking.html">Tracking the budget during the year</a>: the monthly result against profile, tax heads, and how much of a year’s receipts are usually in by each month.</li>
 <li>
 <a href="https://charlescoverdale.github.io/ausbudget/articles/programs.html">Following the money</a>: one program across budgets, growth over the forward estimates, and how concentrated administered spending is.</li>
 <li>
-<a href="https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html">Getting started</a>: every function, with the conventions.</li>
+<a href="https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html">Getting started</a>: every function, with the conventions. Also in the package: <code><a href="articles/ausbudget.html">vignette("ausbudget")</a></code>.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -258,7 +258,7 @@
 </tr>
 </tbody>
 </table>
-<p>The bundled data are a snapshot. <code><a href="reference/ab_data_info.html">ab_data_info()</a></code> shows the edition and publication date of each source and the latest period it covers. The script <code>data-raw/refresh.R</code> rebuilds the bundle from data.gov.au and budget.gov.au, finds new Budgets, MYEFOs and Final Budget Outcomes on its own, and refuses to drop anything already bundled; the development version is refreshed when a new monthly statement or edition appears. Where Treasury published both a CSV and a PDF, the two agree to the published rounding.</p>
+<p>The bundled data are a snapshot. <code><a href="reference/ab_data_info.html">ab_data_info()</a></code> shows the edition and publication date of each source and the latest period it covers. The script <code>data-raw/refresh.R</code> rebuilds the bundle from data.gov.au and budget.gov.au, finds new Budgets, MYEFOs and Final Budget Outcomes on its own, and refuses to drop anything already bundled; the development version is refreshed when a new monthly statement or edition appears. Where Treasury published both a CSV and a document, the two agree to the published rounding.</p>
 </div>
 <div class="section level2">
 <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a>
@@ -266,7 +266,7 @@
 <ul>
 <li>Results are long data frames. Money is AUD million in the historical and monthly tables (the monthly statements’ AUD billion are converted) and AUD thousand in the Portfolio Budget Statements, as published.</li>
 <li>
-<code>estimate</code> is <code>TRUE</code> for years an edition reports as estimates (a Final Budget Outcome has none). In the historical tables “na” becomes <code>NA</code> and “-” (nil) becomes 0. Economic forecasts published as fractions (“2 1/4”) become decimals (2.25).</li>
+<code>estimate</code> is <code>TRUE</code> for years an edition reports as estimates (a Final Budget Outcome has none). The underlying cash balance excludes net Future Fund earnings up to 2019-20 and includes them from 2020-21. In the historical tables “na” becomes <code>NA</code> and “-” (nil) becomes 0. Economic forecasts published as fractions (“2 1/4”) become decimals (2.25).</li>
 <li>Portfolio Budget Statements figures marked “nfp” (not for publication, for commercial or security reasons) are <code>NA</code> with <code>nfp = TRUE</code>.</li>
 <li>Monthly flows are year to date; balance-sheet items are stocks at the end of the month (<code>ytd = FALSE</code>).</li>
 <li>Administered payments to another Commonwealth entity reappear as its revenue, and Treasury’s credit to the Medicare Guarantee Fund reappears as Health’s spending, so do not sum the Portfolio Budget Statements across expense types.</li>
@@ -304,7 +304,8 @@
 <div class="section level2">
 <h2 id="data-licence">Data licence<a class="anchor" aria-label="anchor" href="#data-licence"></a>
 </h2>
-<p>The data are Commonwealth of Australia copyright, published under Creative Commons Attribution licences: 4.0 International for the data.gov.au budget tables and Portfolio Budget Statements (some older editions 2.5 or 3.0 Australia) and for budget documents from the 2024-25 Budget on; 3.0 Australia for earlier budget documents and the Monthly Financial Statements. Each result records the licence of the file it came from, and <code>inst/COPYRIGHTS</code> sets out the detail. The package code is MIT licensed. ausbudget is not affiliated with Treasury, Finance, data.gov.au or budget.gov.au.</p>
+<p>The data are Commonwealth of Australia copyright, published under Creative Commons Attribution licences: 4.0 International for the data.gov.au budget tables and Portfolio Budget Statements (some older editions 2.5 or 3.0 Australia) and for budget documents from the 2024-25 Budget on; 3.0 Australia for earlier budget documents and the Monthly Financial Statements. Each result records the licence of the file it came from, and <code>inst/COPYRIGHTS</code> sets out the detail.</p>
+<p>The licences require attribution, so cite the publication when you use a figure, for example “Source: Australian Government, Final Budget Outcome 2025-26”. The package code is MIT licensed. ausbudget is not affiliated with Treasury, Finance, data.gov.au or budget.gov.au.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
