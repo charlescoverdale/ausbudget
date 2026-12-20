@@ -45,7 +45,17 @@ pak::pak("charlescoverdale/ausbudget")
 | Taxation revenue by head, month by month | `ab_monthly("taxation")` |
 | A program's expenses over the forward estimates | `ab_pbs("2026-27")` |
 | Budget against Additional Estimates | `ab_pbs("2025-26", stage = "additional")` |
+| What moved the bottom line: policy decisions or parameters | `ab_reconciliation()` |
+| Each head of revenue (company tax, GST, fuel excise) and its forecasts | `ab_receipts("company_tax")` |
+| Expenses by function (health, defence, welfare) over the forward estimates | `ab_expenses()` |
+| The audited accounts: operating statement, balance sheet, cash flow | `ab_financial_statements()` |
+| Ranges around the latest forecasts, from past errors | `ab_forecast_bands("net_debt")` |
+| What changed between a Budget and the MYEFO | `ab_compare(before, after)` |
+| Any AUD series in real terms or as a share of GDP | `ab_real(x)`, `ab_pct_gdp(x)` |
 | Which file and edition a number came from | `ab_data_info()` |
+
+The functions from `ab_reconciliation()` down to `ab_pct_gdp()` are
+new in the development version and reach CRAN with 0.2.0.
 
 `ab_tables()` lists the eleven historical tables and their series;
 `ab_editions()` lists every Budget, MYEFO and Final Budget Outcome
@@ -99,6 +109,19 @@ aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2
 #> 9  myefo       3 -0.62
 ```
 
+What moved the bottom line between the Budget and the latest MYEFO,
+in AUD million (positive improves the underlying cash balance). New
+policy added to the balance; parameter changes took away more:
+
+```r
+r <- ab_reconciliation(editions = "myefo")
+xtabs(value ~ series + year, subset(r, series %in% c("policy_total", "parameter_total")))
+#>                  year
+#> series            2026-27 2027-28 2028-29 2029-30
+#>   parameter_total    6179   -4966  -17712  -10133
+#>   policy_total        300    1777    5512    5631
+```
+
 ## Articles
 
 - [The Commonwealth budget in five charts](https://charlescoverdale.github.io/ausbudget/articles/budget.html):
@@ -143,8 +166,10 @@ aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2
 |---|---|---|
 | Historical tables: Budget Paper No. 1, MYEFO Appendix E, FBO Appendix B | `ab_historical()`, `ab_vintages()`, `ab_forecast_errors()` | 11 Budgets, 9 MYEFOs and 9 Final Budget Outcomes from 2017-18 (all eleven tables in every edition from the March 2022 Budget, eight in most earlier ones); years from 1970-71 |
 | Economic forecasts: Budget Statements 1 and 2, MYEFO Parts 1 and 2 | `ab_economy()` | 11 Budgets and 9 MYEFOs from 2017-18 |
+| Budget statements: reconciliation of the underlying cash balance, receipts by head, expenses by function | `ab_reconciliation()`, `ab_receipts()`, `ab_expenses()` | 11 Budgets and 9 MYEFOs from 2017-18 (expenses by function: Budgets only) |
+| Department of Finance, Consolidated Financial Statements (audited) | `ab_financial_statements()` | 2007-08 to 2025-26, general government and whole of government |
 | Department of Finance, Monthly Financial Statements | `ab_monthly()` | 2000-01 to the latest month (receipts and payments from 2013-14), with budget profiles |
-| Portfolio Budget Statements, program expense line items | `ab_pbs()` | Budgets from 2017-18; Additional Estimates for six years |
+| Portfolio Budget Statements, program expense line items | `ab_pbs()` | Budgets from 2014-15; Additional Estimates for six years |
 
 The bundled data are a snapshot. `ab_data_info()` shows the edition and
 publication date of each source and the latest period it covers. The
@@ -209,7 +234,7 @@ Creative Commons Attribution licences: 4.0 International for the
 data.gov.au budget tables and Portfolio Budget Statements (some older
 editions 2.5 or 3.0 Australia) and for budget documents from the
 2024-25 Budget on; 3.0 Australia for earlier budget documents and the
-Monthly Financial Statements. Each result records the licence of the
+Monthly and Consolidated Financial Statements. Each result records the licence of the
 file it came from, and `inst/COPYRIGHTS` sets out the detail.
 
 The licences require attribution, so cite the publication when you use

@@ -84,6 +84,8 @@ ab_historical("net_debt", edition = "2019-20")
 }
 \seealso{
 Other historical:
+\code{\link[=ab_financial_statements]{ab_financial_statements()}},
+\code{\link[=ab_forecast_bands]{ab_forecast_bands()}},
 \code{\link[=ab_forecast_errors]{ab_forecast_errors()}},
 \code{\link[=ab_vintages]{ab_vintages()}}
 }

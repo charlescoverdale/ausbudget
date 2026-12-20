@@ -8,7 +8,9 @@ ab_data_info()
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{source}
-(\code{"historical"}, \code{"economy"}, \code{"monthly"} or \code{"pbs"}), \code{edition}
+(\code{"historical"}, \code{"economy"}, \code{"statements"}, \code{"cfs"}, \code{"monthly"} or
+\code{"pbs"}),
+\code{edition}
 (the Budget, MYEFO, Final Budget Outcome, statement or release),
 \code{file} (the resource or document name), \code{updated} (date the
 publisher last updated the file, or the release date for a
@@ -17,8 +19,9 @@ for the monthly statements), \code{licence} and \code{url}. The date of the
 last refresh is in the header.
 }
 \description{
-ausbudget ships the historical tables and economic forecasts of every
-Budget, MYEFO and Final Budget Outcome, the monthly statements and
+ausbudget ships the historical tables, economic forecasts and budget
+statements tables of every Budget, MYEFO and Final Budget Outcome,
+the Consolidated Financial Statements, the monthly statements and
 the Portfolio Budget Statements line items with the package, so it
 works without an internet connection and gives the same answer on
 every machine. The maintainer refreshes them from data.gov.au and

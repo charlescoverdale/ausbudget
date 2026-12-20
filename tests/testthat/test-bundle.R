@@ -97,7 +97,7 @@ test_that("PBS line items are bundled for budgets and Additional Estimates", {
 
 test_that("data info lists every bundled file with its update date", {
   info <- ab_data_info()
-  expect_setequal(unique(info$source), c("historical", "economy", "monthly", "pbs"))
+  expect_setequal(unique(info$source), c("historical", "economy", "statements", "cfs", "monthly", "pbs"))
   expect_false(anyNA(info$updated))
   expect_false(any(info$latest %in% c("-Inf", NA)))
 })

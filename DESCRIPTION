@@ -1,6 +1,6 @@
 Package: ausbudget
 Title: Australian Commonwealth Budget Tables as Tidy Data
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre", "cph"),
       comment = c(ORCID = "0009-0005-0405-6153")),
@@ -13,10 +13,12 @@ Description: The Australian Government's budget numbers, bundled as tidy
     aggregates, net debt, Australian Government Securities on issue, net
     worth and institutional sector tables, back to 1970-71) and
     Treasury's economic forecasts from every Budget and Mid-Year
-    Economic and Fiscal Outlook since 2017-18, the outcomes reported in
-    each Final Budget Outcome, the Department of Finance Monthly
-    Financial Statements, and Portfolio Budget Statements program
-    expense line items. Sources are the machine-readable releases on
+    Economic and Fiscal Outlook since 2017-18, with each one's
+    reconciliation of the underlying cash balance, receipts by head of
+    revenue and expenses by function; the outcomes reported in each
+    Final Budget Outcome and the audited Consolidated Financial
+    Statements; the Department of Finance Monthly Financial Statements;
+    and Portfolio Budget Statements program expense line items. Sources are the machine-readable releases on
     'data.gov.au' <https://data.gov.au/> and the budget documents on
     'budget.gov.au' <https://budget.gov.au/>. Tables are matched by
     what they measure rather than by statement number, so the same call
@@ -26,6 +28,7 @@ Description: The Australian Government's budget numbers, bundled as tidy
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
+SysDataCompression: xz
 Language: en-GB
 Roxygen: list(markdown = TRUE)
 Imports:

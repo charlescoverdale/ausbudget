@@ -67,8 +67,9 @@ ab_paes_pool <- function() {
 #' Download and parse everything the package bundles
 #'
 #' @param cache Keep downloads in the cache between refreshes.
-#' @return A list with `registry`, `editions`, `hist`, `economy`, `mfs`,
-#'   `pbs`, `sources` and `built`, the shape of `ab_bundle`.
+#' @return A list with `registry`, `editions`, `hist`, `economy`,
+#'   `statements`, `cfs`, `mfs`, `pbs`, `sources` and `built`, the shape of
+#'   `ab_bundle`.
 #' @noRd
 ab_build_data <- function(cache = TRUE, old = NULL) {
   ab_require_builder()
@@ -257,6 +258,22 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
     )
   }
 
+  # Budget statements: the reconciliation of the underlying cash
+  # balance, receipts by head of revenue and expenses by function
+  stat <- list()
+  for (i in which(docs$type != "fbo" & docs$edition %in% names(parsed_docs))) {
+    d <- docs[i, , drop = FALSE]
+    s <- ab_doc_statements(parsed_docs[[d$edition]], d$edition)
+    if (is.null(s) || nrow(s) == 0L) next
+    stat[[d$edition]] <- s
+    src[[length(src) + 1L]] <- data.frame(
+      source = "statements", edition = d$edition, file = basename(d$url),
+      updated = d$released, latest = max(s$year),
+      licence = docs$licence[i], url = d$url,
+      stringsAsFactors = FALSE
+    )
+  }
+
   paes <- ab_paes_pool()
   for (i in seq_len(nrow(paes))) {
     cli::cli_progress_step("Additional Estimates {paes$year[i]}")
@@ -277,6 +294,31 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
       rec$latest <- max(p$year)
       attr(p, "source") <- NULL
       pbs[[paste(paes$year[i], "additional")]] <- p
+      src[[length(src) + 1L]] <- rec
+    }
+  }
+
+  early <- ab_pbs_early_registry()
+  for (i in seq_len(nrow(early))) {
+    id <- early$budget[i]
+    cli::cli_progress_step("PBS {id}")
+    p <- tryCatch(ab_fetch_pbs(id, early$slug[i], "budget", cache = cache),
+      ab_not_published = skip,
+      ab_unavailable = unavailable(paste("PBS", id))
+    )
+    if (inherits(p, "ab_carry")) {
+      p <- old$pbs[old$pbs$budget == id & old$pbs$stage == "budget", , drop = FALSE]
+      if (nrow(p)) {
+        pbs[[paste(id, "budget")]] <- p
+        src[[length(src) + 1L]] <- carry_src("pbs", paste(id, "budget"))
+      }
+      p <- NULL
+    }
+    if (!is.null(p) && nrow(p) > 0L) {
+      rec <- attr(p, "source")
+      rec$latest <- max(p$year)
+      attr(p, "source") <- NULL
+      pbs[[paste(id, "budget")]] <- p
       src[[length(src) + 1L]] <- rec
     }
   }
@@ -306,6 +348,21 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
       mfs[[length(mfs) + 1L]] <- d
       src[[length(src) + 1L]] <- rec
     }
+  }
+
+  cli::cli_progress_step("Consolidated Financial Statements")
+  cfs <- tryCatch(ab_fetch_cfs(cache = cache),
+    ab_not_published = skip,
+    ab_unavailable = unavailable("Consolidated Financial Statements")
+  )
+  if (inherits(cfs, "ab_carry")) {
+    cfs <- old$cfs
+    if (!is.null(cfs)) {
+      src[[length(src) + 1L]] <- carry_src("cfs", "Consolidated Financial Statements")
+    }
+  } else if (!is.null(cfs)) {
+    src[[length(src) + 1L]] <- attr(cfs, "source")
+    attr(cfs, "source") <- NULL
   }
 
   bind <- function(x) {
@@ -342,6 +399,8 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
     editions = editions,
     hist = bind(hist),
     economy = bind(econ),
+    statements = bind(stat),
+    cfs = cfs,
     mfs = bind(mfs),
     pbs = bind(pbs),
     sources = bind(src),
@@ -402,6 +461,21 @@ ab_bundle_diff <- function(old, new) {
   } else if (!is.null(new$economy)) {
     out <- c(out, sprintf("Economic forecasts: added (%d rows)", nrow(new$economy)))
   }
+  skey <- function(x) {
+    if (is.null(x)) {
+      return(list())
+    }
+    x$key <- paste0(x$edition, " (", x$table, ")")
+    by_key(x, "key")
+  }
+  out <- c(out, cmp(skey(old$statements), skey(new$statements), "Budget statements, edition"))
+  ckey <- function(x) {
+    if (is.null(x)) {
+      return(list())
+    }
+    by_key(x, "statement")
+  }
+  out <- c(out, cmp(ckey(old$cfs), ckey(new$cfs), "Consolidated Financial Statements,"))
   mkey <- function(x) {
     x$key <- paste0(x$statement, ifelse(x$profile, " (profile)", ""))
     by_key(x, "key")

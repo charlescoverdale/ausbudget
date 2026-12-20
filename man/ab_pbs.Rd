@@ -10,9 +10,9 @@ ab_pbs(budget = "latest", stage = c("budget", "additional"))
 \item{budget}{For \code{stage = "budget"}, the budget: \code{"latest"}
 (default), an identifier from \code{\link[=ab_budgets]{ab_budgets()}} such as \code{"2025-26"},
 or its start year. For \code{stage = "additional"}, the financial year
-of the Additional Estimates. Line items are on data.gov.au from
-the 2017-18 Budget and the 2019-20 Additional Estimates (none for
-the 2022-23 Additional Estimates).}
+of the Additional Estimates. Line items are held from the 2014-15
+Budget and the 2019-20 Additional Estimates (none were published
+for the 2022-23 Additional Estimates).}
 
 \item{stage}{\code{"budget"} (Portfolio Budget Statements, default) or
 \code{"additional"} (Portfolio Additional Estimates Statements, tabled
@@ -27,7 +27,9 @@ none), \code{year}, \code{basis} (what the figure is, e.g.
 otherwise \code{NA}), \code{value} (AUD thousand, as published), \code{nfp}
 (\code{TRUE} where the release marks the figure "nfp", not for
 publication, which \code{value} holds as \code{NA}), \code{source_document} and
-\code{source_table}.
+\code{source_table}. A few cells are blank in the source (the 2015-16
+and 2016-17 Budgets and the 2023-24 and 2025-26 Additional
+Estimates); they are \code{NA} with \code{nfp} \code{FALSE}.
 }
 \description{
 Returns the program expense line items that the Department of

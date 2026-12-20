@@ -54,8 +54,9 @@ ab_sources_for <- function(source, editions) {
 
 #' What the package holds, and when it was refreshed
 #'
-#' ausbudget ships the historical tables and economic forecasts of every
-#' Budget, MYEFO and Final Budget Outcome, the monthly statements and
+#' ausbudget ships the historical tables, economic forecasts and budget
+#' statements tables of every Budget, MYEFO and Final Budget Outcome,
+#' the Consolidated Financial Statements, the monthly statements and
 #' the Portfolio Budget Statements line items with the package, so it
 #' works without an internet connection and gives the same answer on
 #' every machine. The maintainer refreshes them from data.gov.au and
@@ -64,7 +65,9 @@ ab_sources_for <- function(source, editions) {
 #' number came from.
 #'
 #' @return An `ab_tbl` data frame with columns `source`
-#'   (`"historical"`, `"economy"`, `"monthly"` or `"pbs"`), `edition`
+#'   (`"historical"`, `"economy"`, `"statements"`, `"cfs"`, `"monthly"` or
+#'   `"pbs"`),
+#'   `edition`
 #'   (the Budget, MYEFO, Final Budget Outcome, statement or release),
 #'   `file` (the resource or document name), `updated` (date the
 #'   publisher last updated the file, or the release date for a

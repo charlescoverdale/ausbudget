@@ -12,9 +12,9 @@
 #' @param budget For `stage = "budget"`, the budget: `"latest"`
 #'   (default), an identifier from [ab_budgets()] such as `"2025-26"`,
 #'   or its start year. For `stage = "additional"`, the financial year
-#'   of the Additional Estimates. Line items are on data.gov.au from
-#'   the 2017-18 Budget and the 2019-20 Additional Estimates (none for
-#'   the 2022-23 Additional Estimates).
+#'   of the Additional Estimates. Line items are held from the 2014-15
+#'   Budget and the 2019-20 Additional Estimates (none were published
+#'   for the 2022-23 Additional Estimates).
 #' @param stage `"budget"` (Portfolio Budget Statements, default) or
 #'   `"additional"` (Portfolio Additional Estimates Statements, tabled
 #'   around February).
@@ -27,7 +27,9 @@
 #'   otherwise `NA`), `value` (AUD thousand, as published), `nfp`
 #'   (`TRUE` where the release marks the figure "nfp", not for
 #'   publication, which `value` holds as `NA`), `source_document` and
-#'   `source_table`.
+#'   `source_table`. A few cells are blank in the source (the 2015-16
+#'   and 2016-17 Budgets and the 2023-24 and 2025-26 Additional
+#'   Estimates); they are `NA` with `nfp` `FALSE`.
 #'
 #' @details Program names and outcome statements change between
 #'   budgets as entities restructure, so matching programs across years
@@ -51,8 +53,14 @@ ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
   p <- ab_bundle_get("pbs")
   have <- sort(unique(p$budget[p$stage == stage]))
   if (stage == "budget") {
-    b <- ab_match_budget(budget)
-    id <- b$budget
+    id <- as.character(budget)
+    if (length(id) == 1L && !is.na(id) && grepl("^\\d{4}$", id)) {
+      id <- ab_fy_label(as.integer(id))
+    }
+    # Budgets before 2017-18 are held for their line items alone
+    if (!(length(id) == 1L && id %in% setdiff(have, ab_runtime_registry()$budget))) {
+      id <- ab_match_budget(budget)$budget
+    }
     label <- paste("Portfolio Budget Statements", id)
   } else {
     id <- as.character(budget)

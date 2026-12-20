@@ -1,3 +1,29 @@
+# ausbudget (development version)
+
+* `ab_reconciliation()` returns the reconciliation of underlying cash
+  balance estimates from every Budget and MYEFO since 2017-18: the
+  previous update's balance, the effect of policy decisions and of
+  parameter and other variations (each on receipts and payments), and
+  the new balance. The pieces add up in every edition-year held.
+* `ab_receipts()` returns receipts by head of revenue (income tax
+  withheld, company tax, GST, fuel excise and the rest) from the same
+  editions, with totals that agree with the historical cash table.
+* `ab_expenses()` returns expenses by function of government from every
+  Budget since 2017-18.
+* `ab_financial_statements()` returns the audited Consolidated Financial
+  Statements from 2007-08: operating statement, balance sheet and cash
+  flow statement, for the general government sector and the whole of
+  government.
+* `ab_forecast_bands()` puts ranges around an edition's forecasts from
+  the root mean squared error of past forecasts at each horizon.
+* `ab_compare()` lines up two editions' results and returns each
+  change.
+* `ab_real()` converts AUD figures to one year's prices with the CPI
+  deflator Treasury uses for real growth; `ab_pct_gdp()` divides them by
+  the nominal GDP each edition used.
+* `ab_pbs()` now holds the Portfolio Budget Statements line items from
+  the 2014-15 Budget, three more years.
+
 # ausbudget 0.1.0
 
 * Initial CRAN release.

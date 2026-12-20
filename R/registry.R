@@ -146,6 +146,21 @@ ab_paes_registry <- function() {
   )
 }
 
+#' Budgets before 2017-18 whose Portfolio Budget Statements line items
+#' are held (ausbudget holds no other data for them)
+#' @noRd
+ab_pbs_early_registry <- function() {
+  data.frame(
+    budget = c("2014-15", "2015-16", "2016-17"),
+    slug = c(
+      "budget-2014-15-tables-and-data",
+      "budget-2015-16-tables-and-data",
+      "budget-2016-17-tables-and-data"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+
 #' Column specification helper: "sector/series/unit" or "series/unit"
 #' @noRd
 ab_cols <- function(...) {

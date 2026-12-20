@@ -15,9 +15,11 @@ old_options <- options(width = 80)
 ausbudget holds the Australian Government's budget tables as tidy long
 data frames: the historical fiscal tables and economic forecasts of
 every Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) and Final
-Budget Outcome (FBO) since 2017-18, the Monthly Financial Statements
-and the Portfolio Budget Statements line items. The data are bundled
-with the package, so everything below runs offline.
+Budget Outcome (FBO) since 2017-18, with each one's reconciliation of
+the budget balance, receipts by head and expenses by function; the
+audited Consolidated Financial Statements; the Monthly Financial
+Statements; and the Portfolio Budget Statements line items. The data
+are bundled with the package, so everything below runs offline.
 
 ## What is available
 
@@ -92,6 +94,55 @@ parameters over the forward estimates.
 ```{r}
 cpi <- ab_economy("cpi")
 subset(cpi, year == "2025-26")[, c("edition", "horizon", "status", "value")]
+```
+
+## Budget statements
+
+Each Budget and MYEFO reconciles its underlying cash balance with the
+previous update, splitting the change into policy decisions and
+parameter and other variations (positive figures improve the balance):
+
+```{r}
+r <- ab_reconciliation(editions = "latest")
+subset(r, series %in% c("start_balance", "policy_total",
+                        "parameter_total", "end_balance"),
+       select = c(series, year, value))
+```
+
+`ab_receipts()` gives every head of revenue and `ab_expenses()` the
+expenses by function, both in AUD million:
+
+```{r}
+co <- ab_receipts("company_tax", editions = "budget")
+co[, c("edition", "year", "estimate", "value")]
+```
+
+`ab_pct_gdp()` divides any AUD result by the nominal GDP its edition
+used, and `ab_real()` expresses it in one year's prices:
+
+```{r}
+health <- ab_expenses("health", editions = "latest")
+ab_pct_gdp(health)[, c("year", "value", "unit")]
+ab_real(health)[, c("year", "value", "prices")]
+```
+
+`ab_compare()` shows what changed between two editions, and
+`ab_forecast_bands()` puts ranges around the latest forecasts from the
+size of past misses:
+
+```{r}
+ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp",
+                  level = 0.9)[, c("year", "forecast", "errors", "lower", "upper")]
+```
+
+## Audited outcomes
+
+The Consolidated Financial Statements, audited by the Australian
+National Audit Office, follow the Final Budget Outcome by a few months:
+
+```{r}
+nob <- ab_financial_statements("income", series = "net_operating_balance")
+tail(nob[, c("year", "value")])
 ```
 
 ## During the year

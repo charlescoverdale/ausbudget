@@ -68,6 +68,8 @@ first <- ab_forecast_errors("receipts", unit = "aud_m", outcome = "first")
 }
 \seealso{
 Other historical:
+\code{\link[=ab_financial_statements]{ab_financial_statements()}},
+\code{\link[=ab_forecast_bands]{ab_forecast_bands()}},
 \code{\link[=ab_historical]{ab_historical()}},
 \code{\link[=ab_vintages]{ab_vintages()}}
 }

@@ -42,6 +42,20 @@ reference:
   - title: Economic forecasts
     contents:
       - ab_economy
+  - title: Budget statements
+    contents:
+      - ab_reconciliation
+      - ab_receipts
+      - ab_expenses
+  - title: Audited outcomes
+    contents:
+      - ab_financial_statements
+  - title: Analysis helpers
+    contents:
+      - ab_forecast_bands
+      - ab_compare
+      - ab_real
+      - ab_pct_gdp
   - title: In-year and agency data
     contents:
       - ab_monthly
