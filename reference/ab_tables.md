@@ -22,7 +22,8 @@ covered), `series` (comma-separated series names) and `units`.
 ## See also
 
 Other budgets:
-[`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.md)
+[`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.md),
+[`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
 
 ## Examples
 

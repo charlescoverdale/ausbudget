@@ -1,9 +1,9 @@
 # The Commonwealth budget in five charts
 
 Five questions about the Australian Government’s finances, each answered
-from the tables behind the Budget. Every figure here comes from
-data.gov.au through one ausbudget call; the chart styling is hidden, and
-the full source is in the package repository.
+from the tables behind the Budget. Every figure here comes from one
+ausbudget call on the data bundled with the package; the chart styling
+is hidden, and the full source is in the package repository.
 
 ``` r
 

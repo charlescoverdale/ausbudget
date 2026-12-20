@@ -1,20 +1,18 @@
 # Monthly Financial Statements of the Australian Government
 
-Downloads the Department of Finance Monthly Financial Statements for the
-general government sector and returns them as a tidy long data frame:
-one row per line item and month. Figures are year-to-date unless `ytd`
-is `FALSE`. Use them to track the budget during the year, against the
-monthly profiles published with each budget update.
+Returns the Department of Finance Monthly Financial Statements for the
+general government sector as a tidy long data frame: one row per line
+item and month. Figures are year-to-date unless `ytd` is `FALSE`. Use
+them to track the budget during the year, against the monthly profiles
+published with each budget update. The statements are bundled with the
+package;
+[`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
+shows the latest month held.
 
 ## Usage
 
 ``` r
-ab_monthly(
-  statement = "aggregates",
-  profile = FALSE,
-  years = NULL,
-  cache = TRUE
-)
+ab_monthly(statement = "aggregates", profile = FALSE, years = NULL)
 ```
 
 ## Arguments
@@ -39,10 +37,6 @@ ab_monthly(
   Financial years to return, e.g. `c("2024-25", "2025-26")` or `2025`.
   Default `NULL` returns every year (from 2000-01 for the aggregates).
 
-- cache:
-
-  Keep downloaded files in the cache. Default `TRUE`.
-
 ## Value
 
 An `ab_tbl` data frame with columns `year` (financial year), `month`,
@@ -51,22 +45,18 @@ figures), `status` (`"actual"`, or the profile's name, e.g.
 `"budget profile"`, `"myefo profile"`), `section` (the heading the line
 sits under), `series` (snake-case name), `label` (published label) and
 `value` in AUD million. Workbooks reported in AUD billion are converted
-to million.
+to million. Finance does not publish a June statement; the year's
+outcome is in the Final Budget Outcome.
 
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 m <- ab_monthly("aggregates", years = "2025-26")
-#> ℹ Downloading <https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37…
-#> ✔ Downloading <https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37…
-#> 
 subset(m, series == "underlying_cash_balance")
 #> # ausbudget: Monthly Financial Statements: Aggregates - Australian Government general government sector Monthly Financial Statements
 #> # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/1e1e039e-c54d-4c59-973b-7b15cde2ed63/download/6.-aggregates.xlsx
 #> # Licence:   Creative Commons Attribution 3.0 Australia
-#> # Retrieved: 2026-12-20 14:11 UTC
+#> # Updated:   2026-11-26 (data.gov.au)
 #> # Rows: 11  Columns: 9
 #>       year     month period_end  ytd status section                  series
 #> 23 2025-26      July 2025-07-31 TRUE actual         underlying_cash_balance
@@ -91,6 +81,4 @@ subset(m, series == "underlying_cash_balance")
 #> 31 Underlying cash balance -30398.06
 #> 32 Underlying cash balance -22942.80
 #> # ... with 1 more rows
-options(op)
-# }
 ```

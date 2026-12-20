@@ -26,15 +26,12 @@ cash balance means the budget turned out better than forecast."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Showcase</h6></li>
-    <li><a class="dropdown-item" href="../articles/budget.html">The Commonwealth budget in five charts</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ausbudget/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ausbudget" aria-label="GitHub"><span class="fa fa-github"></span></a></li>
       </ul></div>
 
 
@@ -62,8 +59,7 @@ cash balance means the budget turned out better than forecast.</p>
 <span>  unit <span class="op">=</span> <span class="st">"pct_gdp"</span>,</span>
 <span>  table <span class="op">=</span> <span class="st">"cash"</span>,</span>
 <span>  sector <span class="op">=</span> <span class="st">"general_government"</span>,</span>
-<span>  vintages <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  cache <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  vintages <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -89,12 +85,9 @@ cash balance means the budget turned out better than forecast.</p>
 
 
 <dt id="arg-vintages">vintages<a class="anchor" aria-label="anchor" href="#arg-vintages"></a></dt>
-<dd><p>Optional output of <code><a href="ab_vintages.html">ab_vintages()</a></code>, to avoid
-downloading again.</p></dd>
-
-
-<dt id="arg-cache">cache<a class="anchor" aria-label="anchor" href="#arg-cache"></a></dt>
-<dd><p>Keep downloaded files in the cache. Default <code>TRUE</code>.</p></dd>
+<dd><p>Optional output of <code><a href="ab_vintages.html">ab_vintages()</a></code>. Outcomes are
+taken from the most recent budget it contains, so do not drop the
+latest budget from it.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -109,7 +102,7 @@ estimate whose outcome is now known.</p>
 incorporates revisions and any reclassification since the forecast
 was made. Some of the error is therefore definitional rather than
 a forecasting miss; the Budget Paper No. 1 notes describe the
-breaks.</p>
+breaks. Shares of GDP also move with revisions to GDP itself.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -120,30 +113,7 @@ breaks.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ausbudget.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"ausbudget_"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu">ab_forecast_errors</span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/863c394c-a26c-4340-896b-a26b18a</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/863c394c-a26c-4340-896b-a26b18a</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/2fe0ab1a-3161-477a-9175-5c829d8</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/2fe0ab1a-3161-477a-9175-5c829d8</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/86d7d307-92e2-48d9-b375-4806850</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/86d7d307-92e2-48d9-b375-4806850</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/98039365-ae78-4290-8d7c-eb0a4fc</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/98039365-ae78-4290-8d7c-eb0a4fc</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/9dc4136b-8daa-44a9-af0e-ace9dba</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/9dc4136b-8daa-44a9-af0e-ace9dba</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/4f025f38-0c70-45e2-8106-4c29a5e</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/4f025f38-0c70-45e2-8106-4c29a5e</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Downloading <span style="color: #0000BB; font-style: italic;">&lt;https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu">ab_forecast_errors</span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   horizon       error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      -1  0.68291521</span>
@@ -151,8 +121,6 @@ breaks.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3       1 -0.14783175</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4       2  0.02166815</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5       3  0.96926644</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

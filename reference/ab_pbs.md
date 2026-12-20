@@ -1,15 +1,16 @@
 # Program expenses from the Portfolio Budget Statements
 
-Downloads the program expense line items that the Department of Finance
+Returns the program expense line items that the Department of Finance
 compiles from every entity's Portfolio Budget Statements (or Portfolio
-Additional Estimates Statements) and returns them in long form: one row
-per line item and year. This is the most granular public view of where
-Commonwealth money goes, by portfolio, entity, outcome and program.
+Additional Estimates Statements), in long form: one row per line item
+and year. This is the most granular public view of where Commonwealth
+money goes, by portfolio, entity, outcome and program. The line items
+are bundled with the package.
 
 ## Usage
 
 ``` r
-ab_pbs(budget = "latest", stage = c("budget", "additional"), cache = TRUE)
+ab_pbs(budget = "latest", stage = c("budget", "additional"))
 ```
 
 ## Arguments
@@ -28,10 +29,6 @@ ab_pbs(budget = "latest", stage = c("budget", "additional"), cache = TRUE)
 
   `"budget"` (Portfolio Budget Statements, default) or `"additional"`
   (Portfolio Additional Estimates Statements, tabled around February).
-
-- cache:
-
-  Keep downloaded files in the cache. Default `TRUE`.
 
 ## Value
 
@@ -58,60 +55,53 @@ the line items to get total spending.
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
-pbs <- ab_pbs("2025-26")
-#> ℹ Downloading <https://data.gov.au/data/dataset/4f025f38-0c70-45e2-8106-4c29a5e…
-#> ✔ Downloading <https://data.gov.au/data/dataset/4f025f38-0c70-45e2-8106-4c29a5e…
-#> 
-head(subset(pbs, portfolio == "Treasury"))
-#> # ausbudget: Portfolio Budget Statements 2025-26: program expense line items (AUD thousand)
-#> # Source:    https://data.gov.au/data/dataset/4f025f38-0c70-45e2-8106-4c29a5e48637/resource/7cc8640f-b5d4-41de-a665-3197739b965f/download/2025-26-pbs-program-expense-line-items-final-2025-03-26.csv
+pbs <- ab_pbs("2026-27")
+head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
+#> # ausbudget: Portfolio Budget Statements 2026-27: program expense line items (AUD thousand)
+#> # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/689b0a92-3c46-4f8f-b9cf-a86dd7e384f0/download/2026-27-pbs-4.updated-2026-06-18-w.-corrigenda.xlsx
 #> # Licence:   Creative Commons Attribution 4.0 International
-#> # Retrieved: 2026-12-20 14:11 UTC
+#> # Updated:   2026-06-22 (data.gov.au)
 #> # Rows: 6  Columns: 14
 #>       budget  stage portfolio                                         entity
-#> 1126 2025-26 budget  Treasury                Australian Bureau of Statistics
-#> 1127 2025-26 budget  Treasury                Australian Bureau of Statistics
-#> 1128 2025-26 budget  Treasury                Australian Bureau of Statistics
-#> 1129 2025-26 budget  Treasury Australian Competition and Consumer Commission
-#> 1130 2025-26 budget  Treasury Australian Competition and Consumer Commission
-#> 1131 2025-26 budget  Treasury Australian Competition and Consumer Commission
-#>                                                                                                                                                                                                                                                                                                                                                                             outcome
-#> 1126                                                                                      Outcome 1: Decisions on important matters made by governments, business and the broader community are informed by objective, relevant and trusted official statistics produced through the collection and integration of data, its analysis, and the provision of statistical information
-#> 1127                                                                                      Outcome 1: Decisions on important matters made by governments, business and the broader community are informed by objective, relevant and trusted official statistics produced through the collection and integration of data, its analysis, and the provision of statistical information
-#> 1128                                                                                      Outcome 1: Decisions on important matters made by governments, business and the broader community are informed by objective, relevant and trusted official statistics produced through the collection and integration of data, its analysis, and the provision of statistical information
-#> 1129 Outcome 1: Enhanced welfare of Australians through enforcing laws that promote competitionand protect consumers, as well as taking other regulatory and related actions includingmonitoring and market analysis, public education, determining the terms of access toinfrastructure services, and discharging regulatory responsibilities governing energy markets andnetworks
-#> 1130 Outcome 1: Enhanced welfare of Australians through enforcing laws that promote competitionand protect consumers, as well as taking other regulatory and related actions includingmonitoring and market analysis, public education, determining the terms of access toinfrastructure services, and discharging regulatory responsibilities governing energy markets andnetworks
-#> 1131 Outcome 1: Enhanced welfare of Australians through enforcing laws that promote competitionand protect consumers, as well as taking other regulatory and related actions includingmonitoring and market analysis, public education, determining the terms of access toinfrastructure services, and discharging regulatory responsibilities governing energy markets andnetworks
+#> 2540 2026-27 budget  Treasury                Australian Bureau of Statistics
+#> 2541 2026-27 budget  Treasury                Australian Bureau of Statistics
+#> 2542 2026-27 budget  Treasury                Australian Bureau of Statistics
+#> 2543 2026-27 budget  Treasury Australian Competition and Consumer Commission
+#> 2544 2026-27 budget  Treasury Australian Competition and Consumer Commission
+#> 2545 2026-27 budget  Treasury Australian Competition and Consumer Commission
+#>                                                                                                                                                                                                                                                                                                  outcome
+#> 2540           Outcome 1: Decisions on important matters made by governments, business and the broader community are informed by objective, relevant and trusted official statistics produced through the collection and integration of data, its analysis, and the provision of statistical information
+#> 2541           Outcome 1: Decisions on important matters made by governments, business and the broader community are informed by objective, relevant and trusted official statistics produced through the collection and integration of data, its analysis, and the provision of statistical information
+#> 2542           Outcome 1: Decisions on important matters made by governments, business and the broader community are informed by objective, relevant and trusted official statistics produced through the collection and integration of data, its analysis, and the provision of statistical information
+#> 2543 Outcome 1: Enhanced welfare of Australians through enforcing laws that promote competition and protect consumers, as well as taking other regulatory and related actions including monitoring and market analysis, public education, and determining the terms of access to infrastructure services
+#> 2544 Outcome 1: Enhanced welfare of Australians through enforcing laws that promote competition and protect consumers, as well as taking other regulatory and related actions including monitoring and market analysis, public education, and determining the terms of access to infrastructure services
+#> 2545 Outcome 1: Enhanced welfare of Australians through enforcing laws that promote competition and protect consumers, as well as taking other regulatory and related actions including monitoring and market analysis, public education, and determining the terms of access to infrastructure services
 #>                                                          program
-#> 1126                Program 1.1: Australian Bureau of Statistics
-#> 1127                Program 1.1: Australian Bureau of Statistics
-#> 1128                Program 1.1: Australian Bureau of Statistics
-#> 1129 Program 1.1: Australian Competition and Consumer Commission
-#> 1130 Program 1.1: Australian Competition and Consumer Commission
-#> 1131 Program 1.1: Australian Competition and Consumer Commission
+#> 2540                Program 1.1: Australian Bureau of Statistics
+#> 2541                Program 1.1: Australian Bureau of Statistics
+#> 2542                Program 1.1: Australian Bureau of Statistics
+#> 2543 Program 1.1: Australian Competition and Consumer Commission
+#> 2544 Program 1.1: Australian Competition and Consumer Commission
+#> 2545 Program 1.1: Australian Competition and Consumer Commission
 #>               expense_type
-#> 1126 Departmental expenses
-#> 1127 Departmental expenses
-#> 1128 Departmental expenses
-#> 1129 Departmental expenses
-#> 1130 Departmental expenses
-#> 1131 Departmental expenses
+#> 2540 Departmental expenses
+#> 2541 Departmental expenses
+#> 2542 Departmental expenses
+#> 2543 Departmental expenses
+#> 2544 Departmental expenses
+#> 2545 Departmental expenses
 #>                                           appropriation_type description
-#> 1126                              Departmental appropriation        <NA>
-#> 1127 Expenses not requiring appropriation in the Budget year        <NA>
-#> 1128                                    s74 External Revenue        <NA>
-#> 1129                              Departmental appropriation        <NA>
-#> 1130 Expenses not requiring appropriation in the Budget year        <NA>
-#> 1131                                    s74 External Revenue        <NA>
-#>         year basis  value                       source_document source_table
-#> 1126 2024-25  <NA> 519679  2025-26 PB Statement Table 2.X.1 ABS  Table 2.1.1
-#> 1127 2024-25  <NA>  26168  2025-26 PB Statement Table 2.X.1 ABS  Table 2.1.1
-#> 1128 2024-25  <NA>  70028  2025-26 PB Statement Table 2.X.1 ABS  Table 2.1.1
-#> 1129 2024-25  <NA> 304276 2025-26 PB Statement Table 2.X.1 ACCC  Table 2.1.1
-#> 1130 2024-25  <NA>  26419 2025-26 PB Statement Table 2.X.1 ACCC  Table 2.1.1
-#> 1131 2024-25  <NA>   5209 2025-26 PB Statement Table 2.X.1 ACCC  Table 2.1.1
-options(op)
-# }
+#> 2540                              Departmental appropriation        <NA>
+#> 2541                                    s74 External Revenue        <NA>
+#> 2542 Expenses not requiring appropriation in the Budget year        <NA>
+#> 2543                              Departmental appropriation        <NA>
+#> 2544                                    s74 External Revenue        <NA>
+#> 2545 Expenses not requiring appropriation in the Budget year        <NA>
+#>         year basis  value  source_document source_table
+#> 2540 2026-27  <NA> 729581  2026-27 PBS ABS  Table 2.1.1
+#> 2541 2026-27  <NA>  50731  2026-27 PBS ABS  Table 2.1.1
+#> 2542 2026-27  <NA>  17592  2026-27 PBS ABS  Table 2.1.1
+#> 2543 2026-27  <NA> 332563 2026-27 PBS ACCC  Table 2.1.1
+#> 2544 2026-27  <NA>  14757 2026-27 PBS ACCC  Table 2.1.1
+#> 2545 2026-27  <NA>  24491 2026-27 PBS ACCC  Table 2.1.1
 ```

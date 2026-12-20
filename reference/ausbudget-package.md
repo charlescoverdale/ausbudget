@@ -1,7 +1,10 @@
 # ausbudget: Australian Commonwealth Budget Data
 
-Tidy R access to the machine-readable tables behind the Australian
-Government Budget, via the data.gov.au CKAN API.
+The machine-readable tables behind the Australian Government Budget,
+bundled as tidy data frames. Everything works offline: the data ship
+with the package and are refreshed from data.gov.au by the maintainer.
+[`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
+shows what is held and how recent it is.
 
 ## Main functions
 
@@ -26,9 +29,8 @@ Government Budget, via the data.gov.au CKAN API.
   program expense line items from the Portfolio Budget Statements and
   Additional Estimates.
 
-- [`ab_cache_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_cache_info.md),
-  [`ab_clear_cache()`](https://charlescoverdale.github.io/ausbudget/reference/ab_clear_cache.md):
-  the download cache.
+- [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md):
+  the files bundled, with the date data.gov.au last updated each.
 
 ## Conventions
 

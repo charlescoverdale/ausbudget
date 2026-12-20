@@ -1,7 +1,7 @@
 # Print an ausbudget table
 
-Prints a short provenance header (title, source, licence, retrieval time
-and size), then the data frame.
+Prints a short provenance header (title, source, licence, the date
+data.gov.au last updated the file, and size), then the data frame.
 
 ## Usage
 
@@ -30,9 +30,9 @@ Invisibly returns `x`.
 
 ## See also
 
-Other cache:
-[`ab_cache_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_cache_info.md),
-[`ab_clear_cache()`](https://charlescoverdale.github.io/ausbudget/reference/ab_clear_cache.md)
+[`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md),
+[`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md),
+[`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md)
 
 ## Examples
 

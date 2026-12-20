@@ -20,15 +20,12 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Showcase</h6></li>
-    <li><a class="dropdown-item" href="../articles/budget.html">The Commonwealth budget in five charts</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ausbudget/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/charlescoverdale/ausbudget" aria-label="GitHub"><span class="fa fa-github"></span></a></li>
       </ul></div>
 
 
@@ -43,16 +40,20 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="ausbudget-0009000">ausbudget 0.0.0.9000<a class="anchor" aria-label="anchor" href="#ausbudget-0009000"></a></h2>
-<ul><li>
-<code><a href="../reference/ab_historical.html">ab_historical()</a></code> reads the eleven tables of the Budget Paper No. 1 historical statement for the 2018-19 to 2026-27 budgets, across the four file layouts used since 2018-19 and the move between Statements 10 and 11.</li>
+<ul><li>The data ship with the package. <code><a href="../reference/ab_historical.html">ab_historical()</a></code>, <code><a href="../reference/ab_vintages.html">ab_vintages()</a></code>, <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code>, <code><a href="../reference/ab_monthly.html">ab_monthly()</a></code> and <code><a href="../reference/ab_pbs.html">ab_pbs()</a></code> read the bundled tables and make no network calls, so they work offline and behind a firewall and give the same answer on every machine. <code>data-raw/refresh.R</code> rebuilds the bundle from data.gov.au, finds new budgets and Additional Estimates on its own, and refuses to drop anything already bundled.</li>
+<li>
+<code><a href="../reference/ab_data_info.html">ab_data_info()</a></code> lists every bundled file with its edition, publication date, latest period and licence. Printed results show the date data.gov.au last updated the file.</li>
+<li>
+<code><a href="../reference/ab_historical.html">ab_historical()</a></code> covers the eleven tables of the Budget Paper No. 1 historical statement for the seven budgets from 2018-19 that published them, across the four file layouts used since 2018-19 and the move between Statements 10 and 11.</li>
 <li>
 <code><a href="../reference/ab_vintages.html">ab_vintages()</a></code> and <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code> stack those tables across budgets and compare each estimate with the latest outcome.</li>
 <li>
-<code><a href="../reference/ab_monthly.html">ab_monthly()</a></code> reads the Department of Finance Monthly Financial Statements from 2000-01, and the monthly budget profiles.</li>
+<code><a href="../reference/ab_monthly.html">ab_monthly()</a></code> covers the Department of Finance Monthly Financial Statements from 2000-01, and the monthly budget profiles. Months not yet published are dropped, balance-sheet items are flagged as stocks (<code>ytd = FALSE</code>), and the profile status is cleaned to “actual”, “budget profile” or “revised budget profile”.</li>
 <li>
-<code><a href="../reference/ab_pbs.html">ab_pbs()</a></code> reads the Portfolio Budget Statements program expense line items, and the Additional Estimates line items.</li>
+<code><a href="../reference/ab_pbs.html">ab_pbs()</a></code> covers the Portfolio Budget Statements program expense line items from 2017-18, and the Additional Estimates line items.</li>
 <li>
 <code><a href="../reference/ab_budgets.html">ab_budgets()</a></code> and <code><a href="../reference/ab_tables.html">ab_tables()</a></code> list what each budget published and the table names.</li>
+<li>Four articles: a showcase, forecast performance, in-year tracking and program spending.</li>
 </ul></div>
   </main></div>
 

@@ -1,11 +1,13 @@
 # Package index
 
-## Budget editions and tables
+## Budget editions, tables and data
 
 - [`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.md)
   : List the budget editions ausbudget knows about
 - [`ab_tables()`](https://charlescoverdale.github.io/ausbudget/reference/ab_tables.md)
   : List the historical tables
+- [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
+  : What the package holds, and when it was refreshed
 
 ## Historical fiscal data
 
@@ -23,11 +25,7 @@
 - [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md)
   : Program expenses from the Portfolio Budget Statements
 
-## Cache and printing
+## Printing
 
-- [`ab_cache_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_cache_info.md)
-  : Inspect the ausbudget cache
-- [`ab_clear_cache()`](https://charlescoverdale.github.io/ausbudget/reference/ab_clear_cache.md)
-  : Clear the ausbudget cache
 - [`print(`*`<ab_tbl>`*`)`](https://charlescoverdale.github.io/ausbudget/reference/print.ab_tbl.md)
   : Print an ausbudget table

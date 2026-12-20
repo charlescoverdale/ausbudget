@@ -16,12 +16,20 @@ ab_budgets()
 
 A data frame with columns `budget` (identifier used by the other
 functions), `label`, `released` (date delivered), `historical` (whether
-the historical tables are available), `hist_statement` (the Budget Paper
-No. 1 statement that holds them) and `slug` (the data.gov.au dataset).
+the historical tables are held), `hist_statement` (the Budget Paper No.
+1 statement that holds them), `pbs` (whether Portfolio Budget Statements
+line items are held) and `slug` (the data.gov.au dataset).
+
+## Details
+
+The data for every budget listed are bundled with the package. When a
+new budget is released, the maintainer's refresh finds it on data.gov.au
+and it appears here in the next version.
 
 ## See also
 
 Other budgets:
+[`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md),
 [`ab_tables()`](https://charlescoverdale.github.io/ausbudget/reference/ab_tables.md)
 
 ## Examples
@@ -40,6 +48,18 @@ ab_budgets()
 #> 9      2024-25           Budget 2024-25 2024-05-14      FALSE             NA
 #> 10     2025-26           Budget 2025-26 2025-03-25       TRUE             10
 #> 11     2026-27           Budget 2026-27 2026-05-12       TRUE             11
+#>     pbs
+#> 1  TRUE
+#> 2  TRUE
+#> 3  TRUE
+#> 4  TRUE
+#> 5  TRUE
+#> 6  TRUE
+#> 7  TRUE
+#> 8  TRUE
+#> 9  TRUE
+#> 10 TRUE
+#> 11 TRUE
 #>                                                                          slug
 #> 1                                              budget-2017-18-tables-and-data
 #> 2                                                              budget-2018-19
