@@ -139,7 +139,7 @@ aggregate(error ~ type + horizon, data = err, FUN = mean)
 
 | Source | Function | Coverage |
 |---|---|---|
-| Historical tables: Budget Paper No. 1, MYEFO Appendix E, FBO Appendix B | `ab_historical()`, `ab_vintages()`, `ab_forecast_errors()` | 11 Budgets, 9 MYEFOs and 9 Final Budget Outcomes from 2017-18 (all eleven tables from 2021-22, eight in most earlier editions); years from 1970-71 |
+| Historical tables: Budget Paper No. 1, MYEFO Appendix E, FBO Appendix B | `ab_historical()`, `ab_vintages()`, `ab_forecast_errors()` | 11 Budgets, 9 MYEFOs and 9 Final Budget Outcomes from 2017-18 (all eleven tables in every edition from the March 2022 Budget, eight in most earlier ones); years from 1970-71 |
 | Economic forecasts: Budget Statements 1 and 2, MYEFO Parts 1 and 2 | `ab_economy()` | 11 Budgets and 9 MYEFOs from 2017-18 |
 | Department of Finance, Monthly Financial Statements | `ab_monthly()` | 2000-01 to the latest month (receipts and payments from 2013-14), with budget profiles |
 | Portfolio Budget Statements, program expense line items | `ab_pbs()` | Budgets from 2017-18; Additional Estimates for six years |
@@ -180,8 +180,8 @@ published rounding.
   forward estimates, and expenses by function are next.
 - **The 2022-23 MYEFO**, which is not on budget.gov.au, and the
   Pre-Election Economic and Fiscal Outlooks.
-- **Tables 6, 9 and 10 for 2017-18 to 2021-22**, which the PDFs print on
-  rotated pages, unless data.gov.au carries them.
+- **Tables 6, 9 and 10 in most editions before 2022**, which the PDFs
+  print on rotated pages, unless data.gov.au carries them.
 - **Parliamentary Budget Office and AOFM data.** Both sites refuse
   requests that do not come from a web browser.
 - **State and territory budgets.**
