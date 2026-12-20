@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,64 +66,95 @@
 
     
     
-<p>Every budget publishes estimates for the year under way, the budget
-year and three forward years, and every later budget reports what
-actually happened. <code><a href="../reference/ab_vintages.html">ab_vintages()</a></code> lines those estimates up
-and <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code> scores them, which is the starting
-point for a forecast-performance review of the kind Treasury publishes
-after each large revision.</p>
+<p>Every Budget publishes estimates for the year under way, the budget
+year and three forward years; every MYEFO revises them in December; and
+every September the Final Budget Outcome reports what actually happened.
+<code><a href="../reference/ab_vintages.html">ab_vintages()</a></code> lines the estimates up and
+<code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code> scores them against the Final Budget
+Outcome, which is the starting point for a forecast-performance review
+of the kind Treasury publishes after each large revision.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ausbudget/">ausbudget</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">receipts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"receipts"</span>, unit <span class="op">=</span> <span class="st">"aud_m"</span><span class="op">)</span></span>
-<span><span class="va">receipts_gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"receipts"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span>
-<span><span class="va">payments_gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"payments"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span>
-<span><span class="va">balance_gdp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span>
-<span><span class="va">net_debt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_vintages.html">ab_vintages</a></span><span class="op">(</span><span class="st">"net_debt"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span>, table <span class="op">=</span> <span class="st">"net_debt"</span><span class="op">)</span></span></code></pre></div>
-<p>Machine-readable historical tables exist for 7 budgets, from 2018-19
-on; none were published on data.gov.au for 2022-23 (March), 2022-23
-(October) and 2024-25. The sample is short and spans the pandemic, so
-treat the averages below as a description of recent budgets, not a
-settled bias.</p>
+<span><span class="co"># Budgets only, scored against the first published outcome (the FBO)</span></span>
+<span><span class="va">score</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">series</span>, <span class="va">unit</span>, <span class="va">type</span> <span class="op">=</span> <span class="st">"budget"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="va">series</span>, unit <span class="op">=</span> <span class="va">unit</span>, type <span class="op">=</span> <span class="va">type</span>, outcome <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">receipts</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="st">"receipts"</span>, <span class="st">"aud_m"</span><span class="op">)</span></span>
+<span><span class="va">receipts_gdp</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="st">"receipts"</span>, <span class="st">"pct_gdp"</span><span class="op">)</span></span>
+<span><span class="va">payments_gdp</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="st">"payments"</span>, <span class="st">"pct_gdp"</span><span class="op">)</span></span>
+<span><span class="va">balance_gdp</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, <span class="st">"pct_gdp"</span><span class="op">)</span></span>
+<span><span class="va">balance_myefo</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, <span class="st">"pct_gdp"</span>, type <span class="op">=</span> <span class="st">"myefo"</span><span class="op">)</span></span>
+<span><span class="va">net_debt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_vintages.html">ab_vintages</a></span><span class="op">(</span><span class="st">"net_debt"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span>, table <span class="op">=</span> <span class="st">"net_debt"</span>,</span>
+<span>                        type <span class="op">=</span> <span class="st">"budget"</span><span class="op">)</span></span></code></pre></div>
+<p>The package holds 11 Budgets, 9 MYEFOs and 9 Final Budget Outcomes,
+from 2017-18 on. Each estimate is compared with the first published
+outcome for its year, normally that year’s Final Budget Outcome (2017-18
+to 2025-26), so later reclassifications do not count as forecast errors.
+Sections 1 to 3 score the Budgets, section 4 asks how much the MYEFO
+improves on them, and section 5 looks at the economic forecasts
+underneath. The sample is short and spans the pandemic, so treat the
+averages as a description of recent budgets, not a settled bias.</p>
 <div class="section level2">
 <h2 id="receipts-have-come-in-above-forecast">1. Receipts have come in above forecast<a class="anchor" aria-label="anchor" href="#receipts-have-come-in-above-forecast"></a>
 </h2>
-<p><img src="figures/forecasts-receipts-1.png" alt="Dot plot of receipts forecast errors in AUD billion by forecast horizon. The average error rises from AUD 31 billion in the budget year to AUD 105 billion three years out; 19 of 23 estimates were too low." width="100%"></p>
-<p>On average the budget-year estimate of receipts was AUD 31 billion
-too low, and the miss grows with the horizon to AUD 105 billion three
+<p><img src="figures/forecasts-receipts-1.png" alt="Dot plot of receipts forecast errors in AUD billion by forecast horizon. The average error rises from AUD 36 billion in the budget year to AUD 89 billion three years out; 36 of 43 estimates were too low." width="100%"></p>
+<p>On average the budget-year estimate of receipts was AUD 36 billion
+too low, and the miss grows with the horizon to AUD 89 billion three
 years out. Part of that is nominal: inflation and commodity prices ran
 well above the budgets’ assumptions after 2021, lifting tax collections
 in dollars. Measured as a share of GDP, which strips out most of the
-price surprise, the average budget-year error is +0.3 percentage
+price surprise, the average budget-year error is +0.7 percentage
 points.</p>
 </div>
 <div class="section level2">
 <h2 id="net-debt-has-come-in-below-forecast">2. Net debt has come in below forecast<a class="anchor" aria-label="anchor" href="#net-debt-has-come-in-below-forecast"></a>
 </h2>
-<p><img src="figures/forecasts-debt-1.png" alt="Line chart of each budget's net debt forecast, per cent of GDP, against the outcome. 65 per cent of estimates with a known outcome were too high; the largest miss was 25.5 points." width="100%"></p>
+<p><img src="figures/forecasts-debt-1.png" alt="Line chart of each budget's net debt forecast, per cent of GDP, against the outcome. 70 per cent of estimates with a known outcome were too high; the largest miss was 25.4 points." width="100%"></p>
 <p>Net debt is a stock, so a run of better-than-expected deficits
-accumulates. The pandemic budgets braced for net debt above 44 per cent
-of GDP; it peaked at 28.3 per cent.</p>
+accumulates. The pandemic budgets braced for net debt as high as 43.8
+per cent of GDP; it peaked at 28.3 per cent.</p>
 </div>
 <div class="section level2">
 <h2 id="where-the-budget-year-miss-came-from">3. Where the budget-year miss came from<a class="anchor" aria-label="anchor" href="#where-the-budget-year-miss-came-from"></a>
 </h2>
-<p><img src="figures/forecasts-decomp-1.png" alt="Bar chart splitting each budget's error on the underlying cash balance in the budget year into receipts and payments. Payments account for 65 per cent of the absolute error." width="100%"></p>
+<p><img src="figures/forecasts-decomp-1.png" alt="Bar chart splitting each budget's error on the underlying cash balance in the budget year into receipts and payments. Payments account for 56 per cent of the absolute error." width="100%"></p>
 <p>The underlying cash balance error is the receipts error less the
 payments error (and a small Future Fund term). The 2019-20 Budget,
 delivered in April 2019, missed the 2019-20 balance by −4.7 points of
-GDP, and 65 per cent of the miss was payments: the pandemic support came
+GDP, and 67 per cent of the miss was payments: the pandemic support came
 after the forecasts were set. The October 2020 Budget then forecast more
-spending than was needed, and the balance came in 4.6 points better than
+spending than was needed, and the balance came in 4.5 points better than
 it expected.</p>
+</div>
+<div class="section level2">
+<h2 id="the-mid-year-update-narrows-the-miss">4. The mid-year update narrows the miss<a class="anchor" aria-label="anchor" href="#the-mid-year-update-narrows-the-miss"></a>
+</h2>
+<p><img src="figures/forecasts-myefo-1.png" alt="Dumbbell chart of the error on each year's underlying cash balance at the Budget and at the MYEFO seven months later. The mean absolute error falls from 2.1 to 1.7 points of GDP; the MYEFO was at least as close in 8 of 8 years." width="100%"></p>
+<p>By December the first five months of the year’s accounts are in and
+the surprise of the moment (a pandemic, a commodity price boom) is
+known, so the MYEFO misses by less. It still leans the same way as the
+Budget: in most years both expected a worse balance than the
+outcome.</p>
+</div>
+<div class="section level2">
+<h2 id="the-economic-forecasts-behind-the-fiscal-ones">5. The economic forecasts behind the fiscal ones<a class="anchor" aria-label="anchor" href="#the-economic-forecasts-behind-the-fiscal-ones"></a>
+</h2>
+<p><img src="figures/forecasts-econ-1.png" alt="Two panels comparing each Budget's forecast for the budget year with the outcome, for real GDP growth and consumer price inflation. Inflation outran the forecast in each of 2020-21 to 2022-23, by up to 4.3 points." width="100%"></p>
+<p>The 2021-22 Budget expected inflation of 1.75 per cent for the year
+ahead; it came in at 6.1 per cent, which is a large part of why receipts
+beat forecast in section 1. Real GDP was forecast within a point in most
+years outside the pandemic.</p>
 </div>
 <div class="section level2">
 <h2 id="summary-by-horizon">Summary by horizon<a class="anchor" aria-label="anchor" href="#summary-by-horizon"></a>
 </h2>
 <table class="table">
-<caption>Underlying cash balance forecast errors, percentage points of
-GDP (outcome minus forecast).</caption>
+<caption>Underlying cash balance forecast errors against the first
+published outcome, percentage points of GDP (outcome minus
+forecast).</caption>
 <thead><tr class="header">
+<th align="left">Edition</th>
 <th align="left">Horizon</th>
 <th align="right">Estimates</th>
 <th align="right">Mean error</th>
@@ -131,34 +162,67 @@ GDP (outcome minus forecast).</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">Budget</td>
 <td align="left">Year under way</td>
-<td align="right">5</td>
+<td align="right">9</td>
 <td align="right">+0.7</td>
 <td align="right">0.7</td>
 </tr>
 <tr class="even">
+<td align="left">Budget</td>
 <td align="left">Budget year</td>
-<td align="right">5</td>
-<td align="right">+1.1</td>
-<td align="right">3.0</td>
+<td align="right">10</td>
+<td align="right">+1.4</td>
+<td align="right">2.4</td>
 </tr>
 <tr class="odd">
+<td align="left">Budget</td>
 <td align="left">Year 1</td>
-<td align="right">5</td>
-<td align="right">-0.1</td>
-<td align="right">4.4</td>
+<td align="right">9</td>
+<td align="right">+0.7</td>
+<td align="right">3.2</td>
 </tr>
 <tr class="even">
+<td align="left">Budget</td>
 <td align="left">Year 2</td>
-<td align="right">4</td>
-<td align="right">+0.0</td>
-<td align="right">4.6</td>
+<td align="right">8</td>
+<td align="right">-0.1</td>
+<td align="right">3.3</td>
 </tr>
 <tr class="odd">
+<td align="left">Budget</td>
 <td align="left">Year 3</td>
-<td align="right">4</td>
-<td align="right">+1.0</td>
-<td align="right">2.1</td>
+<td align="right">7</td>
+<td align="right">-0.2</td>
+<td align="right">2.4</td>
+</tr>
+<tr class="even">
+<td align="left">MYEFO</td>
+<td align="left">Year under way</td>
+<td align="right">8</td>
+<td align="right">+0.6</td>
+<td align="right">1.7</td>
+</tr>
+<tr class="odd">
+<td align="left">MYEFO</td>
+<td align="left">Year 1</td>
+<td align="right">7</td>
+<td align="right">+0.0</td>
+<td align="right">3.2</td>
+</tr>
+<tr class="even">
+<td align="left">MYEFO</td>
+<td align="left">Year 2</td>
+<td align="right">6</td>
+<td align="right">-0.6</td>
+<td align="right">3.8</td>
+</tr>
+<tr class="odd">
+<td align="left">MYEFO</td>
+<td align="left">Year 3</td>
+<td align="right">5</td>
+<td align="right">-0.6</td>
+<td align="right">3.1</td>
 </tr>
 </tbody>
 </table>
@@ -166,7 +230,9 @@ GDP (outcome minus forecast).</caption>
 unit: <code><a href="../reference/ab_tables.html">ab_tables()</a></code> lists what each table holds.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"tax_receipts"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span>, table <span class="op">=</span> <span class="st">"receipts"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"net_interest_payments"</span>, unit <span class="op">=</span> <span class="st">"aud_m"</span>, table <span class="op">=</span> <span class="st">"net_debt"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"net_interest_payments"</span>, unit <span class="op">=</span> <span class="st">"aud_m"</span>, table <span class="op">=</span> <span class="st">"net_debt"</span>,</span>
+<span>                   outcome <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ab_economy.html">ab_economy</a></span><span class="op">(</span><span class="st">"unemployment_rate"</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

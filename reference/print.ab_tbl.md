@@ -1,7 +1,8 @@
 # Print an ausbudget table
 
-Prints a short provenance header (title, source, licence, the date
-data.gov.au last updated the file, and size), then the data frame.
+Prints a short provenance header (title, source, licence, the date the
+publisher last updated or released the file, and size), then the data
+frame.
 
 ## Usage
 

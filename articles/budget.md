@@ -9,9 +9,10 @@ is hidden, and the full source is in the package repository.
 
 library(ausbudget)
 
-cash  <- ab_historical("cash")       # Budget 2026-27, Table 11.1
-debt  <- ab_historical("net_debt")   # Budget 2026-27, Table 11.4
-ucb   <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
+cash  <- ab_historical("cash")       # latest edition, historical table 1
+debt  <- ab_historical("net_debt")   # historical table 4
+ucb   <- ab_vintages("underlying_cash_balance", unit = "pct_gdp", type = "budget")
+fbo   <- ab_historical("cash", edition = "fbo")  # the latest outcomes
 ```
 
 ## 1. Deficits are the rule
@@ -23,12 +24,12 @@ actual <- subset(bal, !estimate)
 ```
 
 ![Bar chart of the underlying cash balance as a share of GDP from
-1970-71 to 2029-30. The budget was in deficit in 33 of 55 years, with
+1970-71 to 2029-30. The budget was in deficit in 34 of 56 years, with
 the deepest deficit of -6.4 per cent of GDP in
 2020-21.](figures/budget-hero-1.png)
 
 The underlying cash balance is the headline measure of the budget bottom
-line. Of the 55 years from 1970-71 to 2024-25, 20 were in surplus and 33
+line. Of the 56 years from 1970-71 to 2025-26, 20 were in surplus and 34
 in deficit; the other 2 round to zero. The deepest deficit was 6.4 per
 cent of GDP in 2020-21, the first full financial year of the pandemic.
 
@@ -36,10 +37,10 @@ cent of GDP in 2020-21, the first full financial year of the pandemic.
 
 ``` r
 
-outcome <- subset(cash, series == "underlying_cash_balance" &
-                    unit == "pct_gdp" & !estimate & year >= "2016-17")
+outcome <- subset(fbo, series == "underlying_cash_balance" &
+                    unit == "pct_gdp" & year >= "2015-16")
 paths <- subset(ucb, estimate)
-err <- ab_forecast_errors(vintages = ucb)
+err <- ab_forecast_errors(vintages = ucb, outcome = "first")
 ```
 
 ![Line chart of each budget's forecast for the underlying cash balance
@@ -48,11 +49,12 @@ up to 5.5 percentage points of GDP larger than the
 outcome.](figures/budget-vintages-1.png)
 
 Each budget publishes estimates for the year under way and the four
-years after it. Stacking them shows how the outlook moved. The 2021-22
-Budget expected a deficit of 4.6 per cent of GDP in 2022-23; the outcome
-was a surplus of 0.9 per cent, a miss of 5.5 points. Mining prices and a
-faster labour-market recovery lifted receipts well above what those
-budgets assumed.
+years after it, and the Final Budget Outcome reports what happened.
+Stacking them shows how the outlook moved. The 2021-22 Budget expected a
+deficit of 4.6 per cent of GDP in 2022-23; the outcome was a surplus of
+0.9 per cent, a miss of 5.5 points. Mining prices and a faster
+labour-market recovery lifted receipts well above what those budgets
+assumed.
 
 ## 3. Net debt: from net assets to a fifth of GDP
 
@@ -62,14 +64,14 @@ nd <- subset(debt, series == "net_debt" & unit == "pct_gdp")
 ```
 
 ![Line chart of general government net debt as a share of GDP from
-1970-71 to 2029-30. It fell to -3.4 per cent in 2007-08, peaked at 28.3
+1970-71 to 2029-30. It fell to -3.4 per cent in 2007-08, peaked at 28.2
 per cent in 2020-21 and is estimated at 21.9 per cent in
 2029-30.](figures/budget-debt-1.png)
 
 Net debt is interest-bearing liabilities less cash, advances and
 investments. It reached its low point, below zero, in 2007-08, then rose
-through the global financial crisis and the pandemic to 28.3 per cent of
-GDP in 2020-21, and stood at 19.2 per cent in 2024-25.
+through the global financial crisis and the pandemic to 28.2 per cent of
+GDP in 2020-21, and stood at 18.7 per cent in 2025-26.
 
 ## 4. Tracking the budget during the year
 

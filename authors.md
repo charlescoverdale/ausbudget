@@ -2,8 +2,11 @@
 
 ## Authors
 
-- **Charles Coverdale**. Author, maintainer.
+- **Charles Coverdale**. Author, maintainer, copyright holder.
   [](https://orcid.org/0009-0005-0405-6153)
+
+- **Commonwealth of Australia**. Copyright holder.  
+  bundled budget data, see inst/COPYRIGHTS
 
 ## Citation
 
@@ -11,13 +14,13 @@ Source:
 [`DESCRIPTION`](https://github.com/charlescoverdale/ausbudget/blob/main/DESCRIPTION)
 
 Coverdale C (2026). *ausbudget: Australian Commonwealth Budget Tables as
-Tidy Data*. R package version 0.0.0.9000,
+Tidy Data*. R package version 0.1.0,
 <https://charlescoverdale.github.io/ausbudget/>.
 
     @Manual{,
       title = {ausbudget: Australian Commonwealth Budget Tables as Tidy Data},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
       url = {https://charlescoverdale.github.io/ausbudget/},
     }

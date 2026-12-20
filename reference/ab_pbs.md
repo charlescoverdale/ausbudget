@@ -37,7 +37,9 @@ An `ab_tbl` data frame with columns `budget`, `stage`, `portfolio`,
 `description` (`NA` where the release has none), `year`, `basis` (what
 the figure is, e.g. `"actual_expenses"` or `"forward_estimate"`, where
 the release says; otherwise `NA`), `value` (AUD thousand, as published),
-`source_document` and `source_table`.
+`nfp` (`TRUE` where the release marks the figure "nfp", not for
+publication, which `value` holds as `NA`), `source_document` and
+`source_table`.
 
 ## Details
 
@@ -60,8 +62,8 @@ head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
 #> # ausbudget: Portfolio Budget Statements 2026-27: program expense line items (AUD thousand)
 #> # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/689b0a92-3c46-4f8f-b9cf-a86dd7e384f0/download/2026-27-pbs-4.updated-2026-06-18-w.-corrigenda.xlsx
 #> # Licence:   Creative Commons Attribution 4.0 International
-#> # Updated:   2026-06-22 (data.gov.au)
-#> # Rows: 6  Columns: 14
+#> # Updated:   2026-06-22
+#> # Rows: 6  Columns: 15
 #>       budget  stage portfolio                                         entity
 #> 2540 2026-27 budget  Treasury                Australian Bureau of Statistics
 #> 2541 2026-27 budget  Treasury                Australian Bureau of Statistics
@@ -97,11 +99,11 @@ head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
 #> 2543                              Departmental appropriation        <NA>
 #> 2544                                    s74 External Revenue        <NA>
 #> 2545 Expenses not requiring appropriation in the Budget year        <NA>
-#>         year basis  value  source_document source_table
-#> 2540 2026-27  <NA> 729581  2026-27 PBS ABS  Table 2.1.1
-#> 2541 2026-27  <NA>  50731  2026-27 PBS ABS  Table 2.1.1
-#> 2542 2026-27  <NA>  17592  2026-27 PBS ABS  Table 2.1.1
-#> 2543 2026-27  <NA> 332563 2026-27 PBS ACCC  Table 2.1.1
-#> 2544 2026-27  <NA>  14757 2026-27 PBS ACCC  Table 2.1.1
-#> 2545 2026-27  <NA>  24491 2026-27 PBS ACCC  Table 2.1.1
+#>         year basis  value   nfp  source_document source_table
+#> 2540 2026-27  <NA> 729581 FALSE  2026-27 PBS ABS  Table 2.1.1
+#> 2541 2026-27  <NA>  50731 FALSE  2026-27 PBS ABS  Table 2.1.1
+#> 2542 2026-27  <NA>  17592 FALSE  2026-27 PBS ABS  Table 2.1.1
+#> 2543 2026-27  <NA> 332563 FALSE 2026-27 PBS ACCC  Table 2.1.1
+#> 2544 2026-27  <NA>  14757 FALSE 2026-27 PBS ACCC  Table 2.1.1
+#> 2545 2026-27  <NA>  24491 FALSE 2026-27 PBS ACCC  Table 2.1.1
 ```

@@ -1,8 +1,11 @@
 # Getting started with ausbudget
 
-ausbudget ships the machine-readable tables published with the
-Australian Government Budget on data.gov.au as tidy long data frames.
-The data are bundled with the package, so everything below runs offline.
+ausbudget holds the Australian Government’s budget tables as tidy long
+data frames: the historical fiscal tables and economic forecasts of
+every Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) and Final
+Budget Outcome (FBO) since 2017-18, the Monthly Financial Statements and
+the Portfolio Budget Statements line items. The data are bundled with
+the package, so everything below runs offline.
 
 ## What is available
 
@@ -10,19 +13,38 @@ The data are bundled with the package, so everything below runs offline.
 
 library(ausbudget)
 
-ab_budgets()[, c("budget", "label", "historical", "pbs")]
-#>         budget                    label historical  pbs
-#> 1      2017-18           Budget 2017-18      FALSE TRUE
-#> 2      2018-19           Budget 2018-19       TRUE TRUE
-#> 3      2019-20           Budget 2019-20       TRUE TRUE
-#> 4      2020-21           Budget 2020-21       TRUE TRUE
-#> 5      2021-22           Budget 2021-22       TRUE TRUE
-#> 6      2022-23   Budget 2022-23 (March)      FALSE TRUE
-#> 7  2022-23-oct Budget 2022-23 (October)      FALSE TRUE
-#> 8      2023-24           Budget 2023-24       TRUE TRUE
-#> 9      2024-25           Budget 2024-25      FALSE TRUE
-#> 10     2025-26           Budget 2025-26       TRUE TRUE
-#> 11     2026-27           Budget 2026-27       TRUE TRUE
+ed <- ab_editions()
+ed[, c("edition", "type", "released", "tables")]
+#>          edition   type   released tables
+#> 1        2017-18 budget 2017-05-09      8
+#> 2  myefo-2017-18  myefo 2017-12-18      8
+#> 3        2018-19 budget 2018-05-08      8
+#> 4    fbo-2017-18    fbo 2018-09-25      8
+#> 5  myefo-2018-19  myefo 2018-12-17     11
+#> 6        2019-20 budget 2019-04-02      8
+#> 7    fbo-2018-19    fbo 2019-09-19      8
+#> 8  myefo-2019-20  myefo 2019-12-16      8
+#> 9    fbo-2019-20    fbo 2020-09-25     11
+#> 10       2020-21 budget 2020-10-06      8
+#> 11 myefo-2020-21  myefo 2020-12-17      8
+#> 12       2021-22 budget 2021-05-11     11
+#> 13   fbo-2020-21    fbo 2021-09-30     11
+#> 14 myefo-2021-22  myefo 2021-12-16      8
+#> 15       2022-23 budget 2022-03-29     11
+#> 16   fbo-2021-22    fbo 2022-09-28     11
+#> 17   2022-23-oct budget 2022-10-25     11
+#> 18       2023-24 budget 2023-05-09     11
+#> 19   fbo-2022-23    fbo 2023-09-22     11
+#> 20 myefo-2023-24  myefo 2023-12-13     11
+#> 21       2024-25 budget 2024-05-14     11
+#> 22   fbo-2023-24    fbo 2024-09-30     11
+#> 23 myefo-2024-25  myefo 2024-12-18     11
+#> 24       2025-26 budget 2025-03-25     11
+#> 25   fbo-2024-25    fbo 2025-09-29     11
+#> 26 myefo-2025-26  myefo 2025-12-17     11
+#> 27       2026-27 budget 2026-05-12     11
+#> 28   fbo-2025-26    fbo 2026-09-28     11
+#> 29 myefo-2026-27  myefo 2026-12-11     11
 ab_tables()[, c("table", "number", "start")]
 #>              table number   start
 #> 1             cash      1 1970-71
@@ -38,11 +60,12 @@ ab_tables()[, c("table", "number", "start")]
 #> 11 real_per_capita     11 1970-71
 ```
 
-The historical statement of Budget Paper No. 1 (“Historical Australian
-Government Data”) moved between Statement 10 and Statement 11 from one
-budget to the next, and its files changed layout four times since
-2018-19. ausbudget names each table by what it measures, so the same
-call works for any budget.
+A Budget sets the forecasts; the MYEFO, each December, revises them; the
+Final Budget Outcome, each September, reports the outcome for the year
+just ended. All three publish the same eleven historical tables (Budget
+Paper No. 1 Statement 10 or 11, MYEFO Appendix E, FBO Appendix B).
+ausbudget names each table by what it measures, so the same call works
+for any edition.
 
 ## Long-run fiscal aggregates
 
@@ -51,39 +74,56 @@ call works for any budget.
 cash <- ab_historical("cash")
 ucb <- subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
 tail(ucb[, c("year", "value", "estimate")], 8)
-#> # ausbudget: Budget 2026-27, Budget Paper No. 1, Table 11.1: Receipts, payments, net Future Fund earnings and underlying cash balance
-#> # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/e8615266-48a4-4258-9c3b-9283f4c593cd/download/budget-paper-no.1-tables.zip
+#> # ausbudget: MYEFO 2026-27, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance
+#> # Source:    https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf
 #> # Licence:   Creative Commons Attribution 4.0 International
-#> # Updated:   2026-05-14 (data.gov.au)
+#> # Updated:   2026-12-11
 #> # Rows: 8  Columns: 3
 #>        year value estimate
 #> 473 2022-23   0.9    FALSE
 #> 474 2023-24   0.6    FALSE
 #> 475 2024-25  -0.4    FALSE
-#> 476 2025-26  -1.0     TRUE
-#> 477 2026-27  -1.0     TRUE
-#> 478 2027-28  -1.0     TRUE
-#> 479 2028-29  -1.0     TRUE
-#> 480 2029-30  -0.7     TRUE
+#> 476 2025-26  -0.8    FALSE
+#> 477 2026-27  -0.8     TRUE
+#> 478 2027-28  -1.1     TRUE
+#> 479 2028-29  -1.4     TRUE
+#> 480 2029-30  -0.9     TRUE
 ```
 
-Every result has the columns `budget`, `table`, `sector`, `series`,
-`label`, `unit`, `year`, `value` and `estimate`. Units are `"aud_m"`
-(AUD million), `"pct_gdp"`, `"pct_real_growth"` and
-`"aud_real_per_capita"`. `estimate` is `TRUE` for the years the budget
-reports as estimates.
+Every result has the columns `edition`, `table`, `sector`, `series`,
+`unit`, `year`, `value` and `estimate`. Units are `"aud_m"` (AUD
+million), `"pct_gdp"`, `"pct_real_growth"` and `"aud_real_per_capita"`.
+`estimate` is `TRUE` for the years the edition reports as estimates.
 
-Any table can be read as an earlier budget published it:
+The Final Budget Outcome is the ground truth for the year just ended:
 
 ``` r
 
-nd <- ab_historical("net_debt", budget = "2021-22")
-subset(nd, series == "net_debt" & unit == "pct_gdp" & year >= "2019-20")[
-  , c("year", "value", "estimate")]
-#> # ausbudget: Budget 2021-22, Budget Paper No. 1, Table 11.4: Net debt and net interest payments
+fbo <- ab_historical("cash", edition = "fbo")
+subset(fbo, year == max(year) & unit == "aud_m")[, c("year", "series", "value")]
+#> # ausbudget: Final Budget Outcome 2025-26, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance
+#> # Source:    https://archive.budget.gov.au/2025-26/fbo/download/06_appendix_b.docx
+#> # Licence:   Creative Commons Attribution 4.0 International
+#> # Updated:   2026-09-28
+#> # Rows: 4  Columns: 3
+#>        year                   series  value
+#> 56  2025-26                 receipts 764358
+#> 168 2025-26                 payments 786612
+#> 336 2025-26 net_future_fund_earnings   7408
+#> 392 2025-26  underlying_cash_balance -22254
+```
+
+Any table can be read as an earlier edition published it:
+
+``` r
+
+nd <- ab_historical("net_debt", edition = "2021-22")
+subset(nd, series == "net_debt" & unit == "pct_gdp" & year >= "2019-20",
+       select = c(year, value, estimate))
+#> # ausbudget: Budget 2021-22, historical table 4: Net debt and net interest payments
 #> # Source:    https://data.gov.au/data/dataset/98039365-ae78-4290-8d7c-eb0a4fcbd52b/resource/b2873ae2-13c6-4a27-b138-0eb64e1c87b6/download/2021-22-budget-paper-no.1-tables.zip
 #> # Licence:   Creative Commons Attribution 3.0 Australia
-#> # Updated:   2021-05-13 (data.gov.au)
+#> # Updated:   2021-05-13
 #> # Rows: 6  Columns: 3
 #>        year    value estimate
 #> 105 2019-20 24.73617    FALSE
@@ -96,26 +136,59 @@ subset(nd, series == "net_debt" & unit == "pct_gdp" & year >= "2019-20")[
 
 ## Forecast vintages
 
-Each budget ends its historical tables with estimates for the year under
-way and four more.
+Each Budget and MYEFO ends its historical tables with estimates for the
+year under way and the years after.
 [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md)
-stacks one series across budgets;
+stacks one series across editions;
 [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md)
-compares each estimate with the outcome in the latest budget. The
-horizon counts years after the budget year, so `-1` is the year under
-way and `0` the budget year.
+compares each estimate with the outcome. The horizon counts years from
+the edition’s own financial year: in a Budget, `-1` is the year under
+way and `0` the budget year; in a MYEFO, `0` is the year under way.
 
 ``` r
 
-ucb <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
-err <- ab_forecast_errors(vintages = ucb)
-aggregate(error ~ horizon, data = err, FUN = function(x) round(mean(x), 2))
-#>   horizon error
-#> 1      -1  0.68
-#> 2       0  1.08
-#> 3       1 -0.15
-#> 4       2  0.02
-#> 5       3  0.97
+err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp",
+                          outcome = "first")
+aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2))
+#>     type horizon error
+#> 1 budget      -1  0.67
+#> 2 budget       0  1.43
+#> 3  myefo       0  0.58
+#> 4 budget       1  0.71
+#> 5  myefo       1  0.01
+#> 6 budget       2 -0.08
+#> 7  myefo       2 -0.60
+#> 8 budget       3 -0.17
+#> 9  myefo       3 -0.62
+```
+
+`outcome = "first"` compares with the first published outcome, normally
+the Final Budget Outcome; the default, `"latest"`, uses the most recent
+figure, revisions included.
+
+## Economic forecasts
+
+[`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md)
+holds Treasury’s economic forecasts from every Budget and MYEFO: the
+detailed domestic economy table and the major economic parameters over
+the forward estimates.
+
+``` r
+
+cpi <- ab_economy("cpi")
+subset(cpi, year == "2025-26")[, c("edition", "horizon", "status", "value")]
+#> # ausbudget: Economic forecasts (domestic economy, detailed), 20 editions
+#> # Source:    https://archive.budget.gov.au/2017-18/bp1/bp1.pdf and 19 more (see ab_data_info())
+#> # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International
+#> # Updated:   2026-12-11
+#> # Rows: 6  Columns: 4
+#>          edition horizon   status value
+#> 52       2024-25       1 forecast  2.75
+#> 55 myefo-2024-25       1 forecast  2.75
+#> 58       2025-26       0 forecast  3.00
+#> 61 myefo-2025-26       0 forecast  3.75
+#> 64       2026-27      -1 forecast  5.00
+#> 67 myefo-2026-27      -1  outcome  3.90
 ```
 
 ## During the year
@@ -128,24 +201,24 @@ month, year to date, together with the monthly path the budget expected.
 year <- max(ab_monthly("aggregates")$year)
 actual <- ab_monthly("aggregates", years = year)
 profile <- ab_monthly("aggregates", profile = TRUE, years = year)
-subset(actual, series == "underlying_cash_balance")[
-  , c("month", "status", "value")]
+subset(actual, series == "underlying_cash_balance",
+       select = c(month, status, value))
 #> # ausbudget: Monthly Financial Statements: Aggregates - Australian Government general government sector Monthly Financial Statements
 #> # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/1e1e039e-c54d-4c59-973b-7b15cde2ed63/download/6.-aggregates.xlsx
 #> # Licence:   Creative Commons Attribution 3.0 Australia
-#> # Updated:   2026-11-26 (data.gov.au)
+#> # Updated:   2026-11-26
 #> # Rows: 4  Columns: 3
 #>        month status      value
 #> 9       July actual -14373.936
 #> 10    August actual  -7959.678
 #> 11 September actual -14495.356
 #> 12   October actual -26357.152
-subset(profile, series == "underlying_cash_balance")[
-  , c("month", "status", "value")]
+subset(profile, series == "underlying_cash_balance",
+       select = c(month, status, value))
 #> # ausbudget: Monthly Financial Statements: Aggregates Monthly Profiles - Australian Government general government sector Monthly Financial Statements
 #> # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/67519e13-bc0e-4ccc-a09b-520bdf19f8ce/download/1.-aggregates-mp.xlsx
 #> # Licence:   Creative Commons Attribution 3.0 Australia
-#> # Updated:   2026-11-26 (data.gov.au)
+#> # Updated:   2026-11-26
 #> # Rows: 4  Columns: 3
 #>        month         status     value
 #> 9       July         actual -14373.94
@@ -204,8 +277,8 @@ c(budget = admin_bn(ab_pbs("2025-26")),
 
 ## Where the numbers came from
 
-Every result prints its source file, licence and the date data.gov.au
-last updated it.
+Every result prints its source file, licence and the date the publisher
+last updated or released it.
 [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
 lists every file in the bundle, with the latest period each covers.
 
@@ -213,24 +286,25 @@ lists every file in the bundle, with the latest period each covers.
 
 info <- ab_data_info()
 subset(info, source == "monthly")[, c("edition", "updated", "latest")]
-#> # ausbudget: Data bundled in ausbudget, refreshed from data.gov.au on 20 December 2026
-#> # Source:    https://data.gov.au
+#> # ausbudget: Data bundled in ausbudget, refreshed on 20 December 2026
+#> # Source:    https://data.gov.au and 1 more (see ab_data_info())
 #> # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International; Creative Commons Attribution 2.5 Australia
-#> # Updated:   2026-12-20 (data.gov.au)
+#> # Updated:   2026-12-20
 #> # Rows: 10  Columns: 3
 #>                 edition    updated       latest
-#> 25           aggregates 2026-11-26 October 2026
-#> 26 aggregates (profile) 2026-11-26      2026-27
-#> 27            operating 2026-11-26 October 2026
-#> 28  operating (profile) 2026-11-26      2026-27
-#> 29        balance_sheet 2026-11-26 October 2026
-#> 30            cash_flow 2026-11-26 October 2026
-#> 31  cash_flow (profile) 2026-11-26      2026-27
-#> 32             taxation 2026-11-26 October 2026
-#> 33   taxation (profile) 2026-11-26      2026-27
-#> 34            functions 2026-11-26 October 2026
+#> 70           aggregates 2026-11-26 October 2026
+#> 71 aggregates (profile) 2026-11-26      2026-27
+#> 72            operating 2026-11-26 October 2026
+#> 73  operating (profile) 2026-11-26      2026-27
+#> 74        balance_sheet 2026-11-26 October 2026
+#> 75            cash_flow 2026-11-26 October 2026
+#> 76  cash_flow (profile) 2026-11-26      2026-27
+#> 77             taxation 2026-11-26 October 2026
+#> 78   taxation (profile) 2026-11-26      2026-27
+#> 79            functions 2026-11-26 October 2026
 ```
 
-The bundle is refreshed from data.gov.au with `data-raw/refresh.R` in
-the package repository, which finds new budgets and monthly statements
-on its own. Install the development version for the most recent data.
+The bundle is refreshed from data.gov.au and budget.gov.au with
+`data-raw/refresh.R` in the package repository, which finds new Budgets,
+MYEFOs, Final Budget Outcomes and monthly statements on its own. Install
+the development version for the most recent data.

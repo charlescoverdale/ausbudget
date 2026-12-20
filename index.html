@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Australian Commonwealth Budget Tables as Tidy Data">
-<meta name="description" content="The machine-readable tables behind the Australian Government Budget, as published on data.gov.au &lt;https://data.gov.au/&gt;, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical Australian Government data tables in Budget Paper No. 1 (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71), the Department of Finance Monthly Financial Statements, and Portfolio Budget Statements program expense line items. Tables are matched by what they measure rather than by statement number, so the same call works across budgets that renumbered them. Forecast vintages are assembled from successive budgets, with helpers for forecast-error analysis.">
-<meta property="og:description" content="The machine-readable tables behind the Australian Government Budget, as published on data.gov.au &lt;https://data.gov.au/&gt;, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical Australian Government data tables in Budget Paper No. 1 (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71), the Department of Finance Monthly Financial Statements, and Portfolio Budget Statements program expense line items. Tables are matched by what they measure rather than by statement number, so the same call works across budgets that renumbered them. Forecast vintages are assembled from successive budgets, with helpers for forecast-error analysis.">
+<meta name="description" content="The Australian Governments budget numbers, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical fiscal tables (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71) and Treasurys economic forecasts from every Budget and Mid-Year Economic and Fiscal Outlook since 2017-18, the outcomes reported in each Final Budget Outcome, the Department of Finance Monthly Financial Statements, and Portfolio Budget Statements program expense line items. Sources are the machine-readable releases on data.gov.au &lt;https://data.gov.au/&gt; and the budget documents on budget.gov.au &lt;https://budget.gov.au/&gt;. Tables are matched by what they measure rather than by statement number, so the same call works across releases that renumbered them, and forecast vintages are stacked across releases with helpers for scoring forecasts against outcomes.">
+<meta property="og:description" content="The Australian Governments budget numbers, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical fiscal tables (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71) and Treasurys economic forecasts from every Budget and Mid-Year Economic and Fiscal Outlook since 2017-18, the outcomes reported in each Final Budget Outcome, the Department of Finance Monthly Financial Statements, and Portfolio Budget Statements program expense line items. Sources are the machine-readable releases on data.gov.au &lt;https://data.gov.au/&gt; and the budget documents on budget.gov.au &lt;https://budget.gov.au/&gt;. Tables are matched by what they measure rather than by statement number, so the same call works across releases that renumbered them, and forecast vintages are stacked across releases with helpers for scoring forecasts against outcomes.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
 <!-- badges: start -->
 
 <p>The Australian Government’s budget numbers, ready for analysis in R.</p>
-<p>Fiscal analysts in Treasury, Finance, the RBA, the Parliamentary Budget Office, line agencies and bank economics teams rebuild the same tables every budget: the historical series at the back of Budget Paper No. 1, each budget’s forecasts against what happened, the monthly accounts against the budget profile, and program spending from the Portfolio Budget Statements. The government publishes all of them on data.gov.au, but every release changes file names, statement numbers and layouts. ausbudget does that collation once and ships the result with the package, so one line returns a tidy table with the same columns for every budget.</p>
+<p>Fiscal analysts in Treasury, Finance, the RBA, the Parliamentary Budget Office, line agencies and bank economics teams rebuild the same tables every budget: the historical series at the back of Budget Paper No. 1, the MYEFO update and the Final Budget Outcome, each forecast against what happened, Treasury’s economic forecasts, the monthly accounts against the budget profile, and program spending from the Portfolio Budget Statements. The government publishes them across data.gov.au and budget.gov.au, much of it only in PDF and Word, and every release changes file names, statement numbers and layouts. ausbudget does that collation once and ships the result with the package, so one line returns a tidy table with the same columns for every Budget, MYEFO and Final Budget Outcome since 2017-18.</p>
 <div class="float">
 <img src="reference/figures/README-hero.png" alt="Each budget’s forecast of the underlying cash balance against the outcome"><div class="figcaption">Each budget’s forecast of the underlying cash balance against the outcome</div>
 </div>
@@ -100,16 +100,26 @@
 </td>
 </tr>
 <tr>
-<td>The same table as published in an earlier budget</td>
-<td><code>ab_historical("cash", budget = "2021-22")</code></td>
+<td>The audited-basis outcome for the year just ended</td>
+<td><code>ab_historical("cash", edition = "fbo")</code></td>
 </tr>
 <tr>
-<td>Every budget’s forecast path for one series</td>
+<td>The same table as published in an earlier Budget or MYEFO</td>
+<td><code>ab_historical("cash", edition = "myefo-2023-24")</code></td>
+</tr>
+<tr>
+<td>Every Budget’s and MYEFO’s forecast path for one series</td>
 <td><code>ab_vintages("net_debt", table = "net_debt")</code></td>
 </tr>
 <tr>
-<td>How far forecasts missed, by years ahead</td>
-<td><code>ab_forecast_errors("receipts", unit = "pct_gdp")</code></td>
+<td>How far forecasts missed, against the Final Budget Outcome</td>
+<td><code>ab_forecast_errors("receipts", unit = "pct_gdp", outcome = "first")</code></td>
+</tr>
+<tr>
+<td>Treasury’s GDP, CPI, wages and unemployment forecasts, every vintage</td>
+<td>
+<code>ab_economy("real_gdp")</code>, <code>ab_economy(table = "parameters")</code>
+</td>
 </tr>
 <tr>
 <td>This year’s result to date against the budget profile</td>
@@ -135,41 +145,47 @@
 </tr>
 </tbody>
 </table>
-<p><code><a href="reference/ab_tables.html">ab_tables()</a></code> lists the eleven historical tables and their series; <code><a href="reference/ab_budgets.html">ab_budgets()</a></code> lists the budgets and what each published.</p>
+<p><code><a href="reference/ab_tables.html">ab_tables()</a></code> lists the eleven historical tables and their series; <code><a href="reference/ab_editions.html">ab_editions()</a></code> lists every Budget, MYEFO and Final Budget Outcome held; <code><a href="reference/ab_budgets.html">ab_budgets()</a></code> lists the budgets and what each published.</p>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
+<p>The underlying cash balance as reported in the latest Final Budget Outcome, the ground truth for past years:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ausbudget/">ausbudget</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">cash</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"cash"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cash</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span> <span class="op">&amp;</span> <span class="va">unit</span> <span class="op">==</span> <span class="st">"pct_gdp"</span> <span class="op">&amp;</span></span>
-<span>         <span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2022-23"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"value"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # ausbudget: Budget 2026-27, Budget Paper No. 1, Table 11.1: Receipts, payments, net Future Fund earnings and underlying cash balance</span></span>
-<span><span class="co">#&gt; # Source:    https://data.gov.au/data/dataset/5400a217-.../budget-paper-no.1-tables.zip</span></span>
+<span><span class="va">fbo</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"cash"</span>, edition <span class="op">=</span> <span class="st">"fbo"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">fbo</span>, <span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2022-23"</span> <span class="op">&amp;</span> <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span><span class="op">)</span><span class="op">[</span></span>
+<span>  , <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"unit"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # ausbudget: Final Budget Outcome 2025-26, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance</span></span>
+<span><span class="co">#&gt; # Source:    https://archive.budget.gov.au/2025-26/fbo/download/06_appendix_b.docx</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 4.0 International</span></span>
-<span><span class="co">#&gt; # Updated:   2026-05-14 (data.gov.au)</span></span>
+<span><span class="co">#&gt; # Updated:   2026-09-28</span></span>
 <span><span class="co">#&gt; # Rows: 8  Columns: 3</span></span>
-<span><span class="co">#&gt;        year value estimate</span></span>
-<span><span class="co">#&gt; 473 2022-23   0.9    FALSE</span></span>
-<span><span class="co">#&gt; 474 2023-24   0.6    FALSE</span></span>
-<span><span class="co">#&gt; 475 2024-25  -0.4    FALSE</span></span>
-<span><span class="co">#&gt; 476 2025-26  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 477 2026-27  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 478 2027-28  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 479 2028-29  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 480 2029-30  -0.7     TRUE</span></span></code></pre></div>
-<p>Forecast errors by horizon, in percentage points of GDP (outcome minus forecast, so positive means the balance came in better):</p>
+<span><span class="co">#&gt;        year    unit    value</span></span>
+<span><span class="co">#&gt; 389 2022-23   aud_m  22064.0</span></span>
+<span><span class="co">#&gt; 390 2023-24   aud_m  15779.0</span></span>
+<span><span class="co">#&gt; 391 2024-25   aud_m  -9990.0</span></span>
+<span><span class="co">#&gt; 392 2025-26   aud_m -22254.0</span></span>
+<span><span class="co">#&gt; 445 2022-23 pct_gdp      0.9</span></span>
+<span><span class="co">#&gt; 446 2023-24 pct_gdp      0.6</span></span>
+<span><span class="co">#&gt; 447 2024-25 pct_gdp     -0.4</span></span>
+<span><span class="co">#&gt; 448 2025-26 pct_gdp     -0.8</span></span></code></pre></div>
+<p>Forecast errors against the first published outcome, in percentage points of GDP (outcome minus forecast, so positive means the balance came in better). Budgets have been too gloomy about the budget year; MYEFOs have been too hopeful about the years after:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   horizon error</span></span>
-<span><span class="co">#&gt; 1      -1  0.68</span></span>
-<span><span class="co">#&gt; 2       0  1.08</span></span>
-<span><span class="co">#&gt; 3       1 -0.15</span></span>
-<span><span class="co">#&gt; 4       2  0.02</span></span>
-<span><span class="co">#&gt; 5       3  0.97</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span>,</span>
+<span>                          outcome <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">type</span> <span class="op">+</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="va">mean</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     type horizon error</span></span>
+<span><span class="co">#&gt; 1 budget      -1  0.67</span></span>
+<span><span class="co">#&gt; 2 budget       0  1.43</span></span>
+<span><span class="co">#&gt; 3  myefo       0  0.58</span></span>
+<span><span class="co">#&gt; 4 budget       1  0.71</span></span>
+<span><span class="co">#&gt; 5  myefo       1  0.01</span></span>
+<span><span class="co">#&gt; 6 budget       2 -0.08</span></span>
+<span><span class="co">#&gt; 7  myefo       2 -0.60</span></span>
+<span><span class="co">#&gt; 8 budget       3 -0.17</span></span>
+<span><span class="co">#&gt; 9  myefo       3 -0.62</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="articles">Articles<a class="anchor" aria-label="anchor" href="#articles"></a>
@@ -192,13 +208,15 @@
 </h2>
 <ul>
 <li>
-<strong>Same columns, every budget.</strong> The historical statement has moved between Statements 10 and 11 and changed file layout four times since 2018-19. Tables are matched by what they measure, so code written for this budget runs on the last one.</li>
+<strong>Same columns, every edition.</strong> The historical tables sit in Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E and FBO Appendix B, in CSV, Word or PDF, in a layout that has changed many times since 2017-18. Tables are matched by what they measure, so code written for this budget runs on the last one.</li>
+<li>
+<strong>Outcomes you can ground-truth.</strong> Forecasts are scored against the Final Budget Outcome, not against a later budget’s estimate.</li>
 <li>
 <strong>Works offline and behind a firewall.</strong> The data ship with the package: no API keys, no proxies, no network calls, and the same answer on every machine. Pin a package version to pin the numbers.</li>
 <li>
 <strong>Provenance on every result.</strong> Each table carries its source file, licence and publication date, and <code><a href="reference/ab_data_info.html">ab_data_info()</a></code> lists every file in the bundle.</li>
 <li>
-<strong>Vintages for free.</strong> Stacking a decade of budgets to study forecast performance usually means collating PDFs; here it is one call.</li>
+<strong>Vintages for free.</strong> Stacking a decade of Budgets and MYEFOs to study forecast performance usually means collating PDFs; here it is one call, for the fiscal aggregates and the economic forecasts.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -217,11 +235,16 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>Budget Paper No. 1, historical statement</td>
+<td>Historical tables: Budget Paper No. 1, MYEFO Appendix E, FBO Appendix B</td>
 <td>
-<code><a href="reference/ab_historical.html">ab_historical()</a></code>, <code><a href="reference/ab_vintages.html">ab_vintages()</a></code>
+<code><a href="reference/ab_historical.html">ab_historical()</a></code>, <code><a href="reference/ab_vintages.html">ab_vintages()</a></code>, <code><a href="reference/ab_forecast_errors.html">ab_forecast_errors()</a></code>
 </td>
-<td>Seven budgets from 2018-19 (all eleven tables from 2021-22); years from 1970-71</td>
+<td>11 Budgets, 9 MYEFOs and 9 Final Budget Outcomes from 2017-18 (all eleven tables from 2021-22, eight in most earlier editions); years from 1970-71</td>
+</tr>
+<tr>
+<td>Economic forecasts: Budget Statements 1 and 2, MYEFO Parts 1 and 2</td>
+<td><code><a href="reference/ab_economy.html">ab_economy()</a></code></td>
+<td>11 Budgets and 9 MYEFOs from 2017-18</td>
 </tr>
 <tr>
 <td>Department of Finance, Monthly Financial Statements</td>
@@ -235,7 +258,7 @@
 </tr>
 </tbody>
 </table>
-<p>The bundled data are a snapshot. <code><a href="reference/ab_data_info.html">ab_data_info()</a></code> shows the edition and publication date of each source and the latest period it covers. The script <code>data-raw/refresh.R</code> rebuilds the bundle from data.gov.au, finds new budgets on its own, and refuses to drop anything already bundled; the development version is refreshed when a new monthly statement or budget appears.</p>
+<p>The bundled data are a snapshot. <code><a href="reference/ab_data_info.html">ab_data_info()</a></code> shows the edition and publication date of each source and the latest period it covers. The script <code>data-raw/refresh.R</code> rebuilds the bundle from data.gov.au and budget.gov.au, finds new Budgets, MYEFOs and Final Budget Outcomes on its own, and refuses to drop anything already bundled; the development version is refreshed when a new monthly statement or edition appears. Where Treasury published both a CSV and a PDF, the two agree to the published rounding.</p>
 </div>
 <div class="section level2">
 <h2 id="conventions">Conventions<a class="anchor" aria-label="anchor" href="#conventions"></a>
@@ -243,7 +266,8 @@
 <ul>
 <li>Results are long data frames. Money is AUD million in the historical and monthly tables (the monthly statements’ AUD billion are converted) and AUD thousand in the Portfolio Budget Statements, as published.</li>
 <li>
-<code>estimate</code> is <code>TRUE</code> for years a budget reports as estimates. In the historical tables “na” becomes <code>NA</code> and “-” (nil) becomes 0.</li>
+<code>estimate</code> is <code>TRUE</code> for years an edition reports as estimates (a Final Budget Outcome has none). In the historical tables “na” becomes <code>NA</code> and “-” (nil) becomes 0. Economic forecasts published as fractions (“2 1/4”) become decimals (2.25).</li>
+<li>Portfolio Budget Statements figures marked “nfp” (not for publication, for commercial or security reasons) are <code>NA</code> with <code>nfp = TRUE</code>.</li>
 <li>Monthly flows are year to date; balance-sheet items are stocks at the end of the month (<code>ytd = FALSE</code>).</li>
 <li>Administered payments to another Commonwealth entity reappear as its revenue, and Treasury’s credit to the Medicare Guarantee Fund reappears as Health’s spending, so do not sum the Portfolio Budget Statements across expense types.</li>
 </ul>
@@ -253,13 +277,13 @@
 </h2>
 <ul>
 <li>
-<strong>Budgets without historical tables on data.gov.au.</strong> 2017-18, both 2022-23 budgets and 2024-25 published the historical statement only in the PDF; 2018-19 to 2020-21 published three of its eleven tables.</li>
+<strong>The rest of Budget Paper No. 1.</strong> The reconciliation of policy decisions and parameter variations, tax receipts by head over the forward estimates, and expenses by function are next.</li>
 <li>
-<strong>The rest of Budget Paper No. 1.</strong> The reconciliation of policy decisions and parameter variations, tax receipts by head over the forward estimates, and expenses by function are in the same zip files and are next.</li>
+<strong>The 2022-23 MYEFO</strong>, which is not on budget.gov.au, and the Pre-Election Economic and Fiscal Outlooks.</li>
 <li>
-<strong>MYEFO and the Final Budget Outcome</strong>, which data.gov.au does not carry in table form.</li>
+<strong>Tables 6, 9 and 10 for 2017-18 to 2021-22</strong>, which the PDFs print on rotated pages, unless data.gov.au carries them.</li>
 <li>
-<strong>Parliamentary Budget Office and AOFM data.</strong> Neither is on data.gov.au, and both sites refuse requests that do not come from a web browser.</li>
+<strong>Parliamentary Budget Office and AOFM data.</strong> Both sites refuse requests that do not come from a web browser.</li>
 <li><strong>State and territory budgets.</strong></li>
 </ul>
 </div>
@@ -280,7 +304,7 @@
 <div class="section level2">
 <h2 id="data-licence">Data licence<a class="anchor" aria-label="anchor" href="#data-licence"></a>
 </h2>
-<p>The budget tables and Portfolio Budget Statements are published by the Australian Government under Creative Commons Attribution 4.0 International (some older editions under 2.5 or 3.0 Australia); the Monthly Financial Statements under Creative Commons Attribution 3.0 Australia. Each result records the licence of the file it came from. ausbudget is not affiliated with Treasury, Finance or data.gov.au.</p>
+<p>The data are Commonwealth of Australia copyright, published under Creative Commons Attribution licences: 4.0 International for the data.gov.au budget tables and Portfolio Budget Statements (some older editions 2.5 or 3.0 Australia) and for budget documents from the 2024-25 Budget on; 3.0 Australia for earlier budget documents and the Monthly Financial Statements. Each result records the licence of the file it came from, and <code>inst/COPYRIGHTS</code> sets out the detail. The package code is MIT licensed. ausbudget is not affiliated with Treasury, Finance, data.gov.au or budget.gov.au.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -310,7 +334,8 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Charles Coverdale <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0009-0005-0405-6153" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Charles Coverdale <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0009-0005-0405-6153" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li><a href="authors.html">More about authors...</a></li>
 </ul>
 </div>
 

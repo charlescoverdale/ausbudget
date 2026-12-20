@@ -49,10 +49,10 @@ heads of revenue are behind the surprise.
 ![Line chart of receipts collected year to date as a share of the full
 year, by month, for the previous 10 years and for 2026-27 against its
 budget estimate. By October about 30 per cent of the year's receipts are
-usually in; 2026-27 stands at 31 per
+usually in; 2026-27 stands at 30 per
 cent.](figures/tracking-share-1.png)
 
 A rule of thumb for reading each new statement: after October, about 30
 per cent of a year’s receipts have usually been collected. 2026-27
-stands at 31 per cent of its budget estimate, so it is running ahead of
+stands at 30 per cent of its budget estimate, so it is running ahead of
 the usual pace.

@@ -1,9 +1,9 @@
 # Forecast errors for a fiscal series
 
-Compares each budget's estimates with the outcome later published, taken
-from the latest budget's historical tables. The error is the outcome
-minus the forecast, so a positive error on the underlying cash balance
-means the budget turned out better than forecast.
+Compares each Budget's and MYEFO's estimates with the outcome later
+published. The error is the outcome minus the forecast, so a positive
+error on the underlying cash balance means the year turned out better
+than forecast.
 
 ## Usage
 
@@ -13,6 +13,8 @@ ab_forecast_errors(
   unit = "pct_gdp",
   table = "cash",
   sector = "general_government",
+  type = c("budget", "myefo"),
+  outcome = c("latest", "first"),
   vintages = NULL
 )
 ```
@@ -37,26 +39,39 @@ ab_forecast_errors(
 
   Institutional sector. Default `"general_government"`.
 
+- type:
+
+  Which kinds of edition: `"budget"`, `"myefo"` or both (default). Final
+  Budget Outcomes report outcomes only; see `ab_forecast_errors()`.
+
+- outcome:
+
+  Which outcome to compare with: `"latest"` (default), the figure in the
+  most recent edition that reports the year as an outcome, revisions
+  included; or `"first"`, the first published outcome, normally the
+  Final Budget Outcome for that year, which is closest to the data the
+  forecasters were aiming at.
+
 - vintages:
 
   Optional output of
-  [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md).
-  Outcomes are taken from the most recent budget it contains, so do not
-  drop the latest budget from it.
+  [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md),
+  to compute errors for a subset of editions. Its series is used.
 
 ## Value
 
-An `ab_tbl` data frame with columns `budget`, `released`, `year`,
-`horizon`, `forecast`, `outcome` and `error`, for every estimate whose
-outcome is now known.
+An `ab_tbl` data frame with columns `edition`, `type`, `released`,
+`year`, `horizon`, `forecast`, `outcome`, `outcome_edition` (where the
+outcome comes from) and `error`, for every estimate whose outcome is now
+known.
 
 ## Details
 
-Outcomes come from the most recent budget, which incorporates revisions
-and any reclassification since the forecast was made. Some of the error
-is therefore definitional rather than a forecasting miss; the Budget
-Paper No. 1 notes describe the breaks. Shares of GDP also move with
-revisions to GDP itself.
+Outcomes come from the bundled Budgets, MYEFOs and Final Budget
+Outcomes, so every year from 2016-17 has one. With `outcome = "latest"`
+some of the error is definitional (later reclassification or accounting
+changes) rather than a forecasting miss; `outcome = "first"` removes
+most of that. Shares of GDP also move with revisions to GDP itself.
 
 ## See also
 
@@ -68,11 +83,18 @@ Other historical:
 
 ``` r
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")
-aggregate(error ~ horizon, data = err, FUN = mean)
-#>   horizon       error
-#> 1      -1  0.68291521
-#> 2       0  1.07922252
-#> 3       1 -0.14783175
-#> 4       2  0.02166815
-#> 5       3  0.96926644
+aggregate(error ~ type + horizon, data = err, FUN = mean)
+#>     type horizon       error
+#> 1 budget      -1  0.69050845
+#> 2 budget       0  1.44961126
+#> 3  myefo       0  0.60000000
+#> 4 budget       1  0.71787125
+#> 5  myefo       1  0.02857143
+#> 6 budget       2 -0.06416592
+#> 7  myefo       2 -0.58333333
+#> 8 budget       3 -0.16041918
+#> 9  myefo       3 -0.60000000
+
+# Against the first published outcome (the Final Budget Outcome)
+first <- ab_forecast_errors("receipts", unit = "aud_m", outcome = "first")
 ```

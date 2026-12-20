@@ -1,10 +1,10 @@
 # List the budget editions ausbudget knows about
 
 One row per budget, with the date it was delivered, the data.gov.au
-dataset that carries its tables, and which parts of it are available in
-machine-readable form. The historical tables of Budget Paper No. 1 are
-on data.gov.au for seven budgets: the March and October 2022-23 Budgets
-and the 2024-25 Budget published other tables only.
+dataset that carries its Portfolio Budget Statements tables, and which
+parts of it are held.
+[`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
+lists the MYEFOs and Final Budget Outcomes as well.
 
 ## Usage
 
@@ -17,19 +17,21 @@ ab_budgets()
 A data frame with columns `budget` (identifier used by the other
 functions), `label`, `released` (date delivered), `historical` (whether
 the historical tables are held), `hist_statement` (the Budget Paper No.
-1 statement that holds them), `pbs` (whether Portfolio Budget Statements
-line items are held) and `slug` (the data.gov.au dataset).
+1 statement that holds them, where data.gov.au carries it), `pbs`
+(whether Portfolio Budget Statements line items are held) and `slug`
+(the data.gov.au dataset).
 
 ## Details
 
 The data for every budget listed are bundled with the package. When a
-new budget is released, the maintainer's refresh finds it on data.gov.au
-and it appears here in the next version.
+new budget is released, the maintainer's refresh finds it and it appears
+here in the next version.
 
 ## See also
 
 Other budgets:
 [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md),
+[`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md),
 [`ab_tables()`](https://charlescoverdale.github.io/ausbudget/reference/ab_tables.md)
 
 ## Examples
@@ -37,15 +39,15 @@ Other budgets:
 ``` r
 ab_budgets()
 #>         budget                    label   released historical hist_statement
-#> 1      2017-18           Budget 2017-18 2017-05-09      FALSE             NA
+#> 1      2017-18           Budget 2017-18 2017-05-09       TRUE             NA
 #> 2      2018-19           Budget 2018-19 2018-05-08       TRUE             11
 #> 3      2019-20           Budget 2019-20 2019-04-02       TRUE             10
 #> 4      2020-21           Budget 2020-21 2020-10-06       TRUE             11
 #> 5      2021-22           Budget 2021-22 2021-05-11       TRUE             11
-#> 6      2022-23   Budget 2022-23 (March) 2022-03-29      FALSE             NA
-#> 7  2022-23-oct Budget 2022-23 (October) 2022-10-25      FALSE             NA
+#> 6      2022-23   Budget 2022-23 (March) 2022-03-29       TRUE             NA
+#> 7  2022-23-oct Budget 2022-23 (October) 2022-10-25       TRUE             NA
 #> 8      2023-24           Budget 2023-24 2023-05-09       TRUE             11
-#> 9      2024-25           Budget 2024-25 2024-05-14      FALSE             NA
+#> 9      2024-25           Budget 2024-25 2024-05-14       TRUE             NA
 #> 10     2025-26           Budget 2025-26 2025-03-25       TRUE             10
 #> 11     2026-27           Budget 2026-27 2026-05-12       TRUE             11
 #>     pbs

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,29 +66,50 @@
 
     
     
-<p>ausbudget ships the machine-readable tables published with the
-Australian Government Budget on data.gov.au as tidy long data frames.
-The data are bundled with the package, so everything below runs
-offline.</p>
+<p>ausbudget holds the Australian Government’s budget tables as tidy
+long data frames: the historical fiscal tables and economic forecasts of
+every Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) and Final
+Budget Outcome (FBO) since 2017-18, the Monthly Financial Statements and
+the Portfolio Budget Statements line items. The data are bundled with
+the package, so everything below runs offline.</p>
 <div class="section level2">
 <h2 id="what-is-available">What is available<a class="anchor" aria-label="anchor" href="#what-is-available"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/ausbudget/">ausbudget</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/ab_budgets.html">ab_budgets</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"budget"</span>, <span class="st">"label"</span>, <span class="st">"historical"</span>, <span class="st">"pbs"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;         budget                    label historical  pbs</span></span>
-<span><span class="co">#&gt; 1      2017-18           Budget 2017-18      FALSE TRUE</span></span>
-<span><span class="co">#&gt; 2      2018-19           Budget 2018-19       TRUE TRUE</span></span>
-<span><span class="co">#&gt; 3      2019-20           Budget 2019-20       TRUE TRUE</span></span>
-<span><span class="co">#&gt; 4      2020-21           Budget 2020-21       TRUE TRUE</span></span>
-<span><span class="co">#&gt; 5      2021-22           Budget 2021-22       TRUE TRUE</span></span>
-<span><span class="co">#&gt; 6      2022-23   Budget 2022-23 (March)      FALSE TRUE</span></span>
-<span><span class="co">#&gt; 7  2022-23-oct Budget 2022-23 (October)      FALSE TRUE</span></span>
-<span><span class="co">#&gt; 8      2023-24           Budget 2023-24       TRUE TRUE</span></span>
-<span><span class="co">#&gt; 9      2024-25           Budget 2024-25      FALSE TRUE</span></span>
-<span><span class="co">#&gt; 10     2025-26           Budget 2025-26       TRUE TRUE</span></span>
-<span><span class="co">#&gt; 11     2026-27           Budget 2026-27       TRUE TRUE</span></span>
+<span><span class="va">ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_editions.html">ab_editions</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">ed</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edition"</span>, <span class="st">"type"</span>, <span class="st">"released"</span>, <span class="st">"tables"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;          edition   type   released tables</span></span>
+<span><span class="co">#&gt; 1        2017-18 budget 2017-05-09      8</span></span>
+<span><span class="co">#&gt; 2  myefo-2017-18  myefo 2017-12-18      8</span></span>
+<span><span class="co">#&gt; 3        2018-19 budget 2018-05-08      8</span></span>
+<span><span class="co">#&gt; 4    fbo-2017-18    fbo 2018-09-25      8</span></span>
+<span><span class="co">#&gt; 5  myefo-2018-19  myefo 2018-12-17     11</span></span>
+<span><span class="co">#&gt; 6        2019-20 budget 2019-04-02      8</span></span>
+<span><span class="co">#&gt; 7    fbo-2018-19    fbo 2019-09-19      8</span></span>
+<span><span class="co">#&gt; 8  myefo-2019-20  myefo 2019-12-16      8</span></span>
+<span><span class="co">#&gt; 9    fbo-2019-20    fbo 2020-09-25     11</span></span>
+<span><span class="co">#&gt; 10       2020-21 budget 2020-10-06      8</span></span>
+<span><span class="co">#&gt; 11 myefo-2020-21  myefo 2020-12-17      8</span></span>
+<span><span class="co">#&gt; 12       2021-22 budget 2021-05-11     11</span></span>
+<span><span class="co">#&gt; 13   fbo-2020-21    fbo 2021-09-30     11</span></span>
+<span><span class="co">#&gt; 14 myefo-2021-22  myefo 2021-12-16      8</span></span>
+<span><span class="co">#&gt; 15       2022-23 budget 2022-03-29     11</span></span>
+<span><span class="co">#&gt; 16   fbo-2021-22    fbo 2022-09-28     11</span></span>
+<span><span class="co">#&gt; 17   2022-23-oct budget 2022-10-25     11</span></span>
+<span><span class="co">#&gt; 18       2023-24 budget 2023-05-09     11</span></span>
+<span><span class="co">#&gt; 19   fbo-2022-23    fbo 2023-09-22     11</span></span>
+<span><span class="co">#&gt; 20 myefo-2023-24  myefo 2023-12-13     11</span></span>
+<span><span class="co">#&gt; 21       2024-25 budget 2024-05-14     11</span></span>
+<span><span class="co">#&gt; 22   fbo-2023-24    fbo 2024-09-30     11</span></span>
+<span><span class="co">#&gt; 23 myefo-2024-25  myefo 2024-12-18     11</span></span>
+<span><span class="co">#&gt; 24       2025-26 budget 2025-03-25     11</span></span>
+<span><span class="co">#&gt; 25   fbo-2024-25    fbo 2025-09-29     11</span></span>
+<span><span class="co">#&gt; 26 myefo-2025-26  myefo 2025-12-17     11</span></span>
+<span><span class="co">#&gt; 27       2026-27 budget 2026-05-12     11</span></span>
+<span><span class="co">#&gt; 28   fbo-2025-26    fbo 2026-09-28     11</span></span>
+<span><span class="co">#&gt; 29 myefo-2026-27  myefo 2026-12-11     11</span></span>
 <span><span class="fu"><a href="../reference/ab_tables.html">ab_tables</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"table"</span>, <span class="st">"number"</span>, <span class="st">"start"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;              table number   start</span></span>
 <span><span class="co">#&gt; 1             cash      1 1970-71</span></span>
@@ -102,11 +123,12 @@ offline.</p>
 <span><span class="co">#&gt; 9      sector_cash      9 1988-89</span></span>
 <span><span class="co">#&gt; 10  sector_accrual     10 1996-97</span></span>
 <span><span class="co">#&gt; 11 real_per_capita     11 1970-71</span></span></code></pre></div>
-<p>The historical statement of Budget Paper No. 1 (“Historical
-Australian Government Data”) moved between Statement 10 and Statement 11
-from one budget to the next, and its files changed layout four times
-since 2018-19. ausbudget names each table by what it measures, so the
-same call works for any budget.</p>
+<p>A Budget sets the forecasts; the MYEFO, each December, revises them;
+the Final Budget Outcome, each September, reports the outcome for the
+year just ended. All three publish the same eleven historical tables
+(Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E, FBO Appendix
+B). ausbudget names each table by what it measures, so the same call
+works for any edition.</p>
 </div>
 <div class="section level2">
 <h2 id="long-run-fiscal-aggregates">Long-run fiscal aggregates<a class="anchor" aria-label="anchor" href="#long-run-fiscal-aggregates"></a>
@@ -115,36 +137,51 @@ same call works for any budget.</p>
 <code class="sourceCode R"><span><span class="va">cash</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"cash"</span><span class="op">)</span></span>
 <span><span class="va">ucb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cash</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span> <span class="op">&amp;</span> <span class="va">unit</span> <span class="op">==</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">ucb</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"value"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">8</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # ausbudget: Budget 2026-27, Budget Paper No. 1, Table 11.1: Receipts, payments, net Future Fund earnings and underlying cash balance</span></span>
-<span><span class="co">#&gt; # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/e8615266-48a4-4258-9c3b-9283f4c593cd/download/budget-paper-no.1-tables.zip</span></span>
+<span><span class="co">#&gt; # ausbudget: MYEFO 2026-27, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance</span></span>
+<span><span class="co">#&gt; # Source:    https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 4.0 International</span></span>
-<span><span class="co">#&gt; # Updated:   2026-05-14 (data.gov.au)</span></span>
+<span><span class="co">#&gt; # Updated:   2026-12-11</span></span>
 <span><span class="co">#&gt; # Rows: 8  Columns: 3</span></span>
 <span><span class="co">#&gt;        year value estimate</span></span>
 <span><span class="co">#&gt; 473 2022-23   0.9    FALSE</span></span>
 <span><span class="co">#&gt; 474 2023-24   0.6    FALSE</span></span>
 <span><span class="co">#&gt; 475 2024-25  -0.4    FALSE</span></span>
-<span><span class="co">#&gt; 476 2025-26  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 477 2026-27  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 478 2027-28  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 479 2028-29  -1.0     TRUE</span></span>
-<span><span class="co">#&gt; 480 2029-30  -0.7     TRUE</span></span></code></pre></div>
-<p>Every result has the columns <code>budget</code>, <code>table</code>,
-<code>sector</code>, <code>series</code>, <code>label</code>,
+<span><span class="co">#&gt; 476 2025-26  -0.8    FALSE</span></span>
+<span><span class="co">#&gt; 477 2026-27  -0.8     TRUE</span></span>
+<span><span class="co">#&gt; 478 2027-28  -1.1     TRUE</span></span>
+<span><span class="co">#&gt; 479 2028-29  -1.4     TRUE</span></span>
+<span><span class="co">#&gt; 480 2029-30  -0.9     TRUE</span></span></code></pre></div>
+<p>Every result has the columns <code>edition</code>,
+<code>table</code>, <code>sector</code>, <code>series</code>,
 <code>unit</code>, <code>year</code>, <code>value</code> and
 <code>estimate</code>. Units are <code>"aud_m"</code> (AUD million),
 <code>"pct_gdp"</code>, <code>"pct_real_growth"</code> and
 <code>"aud_real_per_capita"</code>. <code>estimate</code> is
-<code>TRUE</code> for the years the budget reports as estimates.</p>
-<p>Any table can be read as an earlier budget published it:</p>
+<code>TRUE</code> for the years the edition reports as estimates.</p>
+<p>The Final Budget Outcome is the ground truth for the year just
+ended:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"net_debt"</span>, budget <span class="op">=</span> <span class="st">"2021-22"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">nd</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"net_debt"</span> <span class="op">&amp;</span> <span class="va">unit</span> <span class="op">==</span> <span class="st">"pct_gdp"</span> <span class="op">&amp;</span> <span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2019-20"</span><span class="op">)</span><span class="op">[</span></span>
-<span>  , <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"value"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # ausbudget: Budget 2021-22, Budget Paper No. 1, Table 11.4: Net debt and net interest payments</span></span>
+<code class="sourceCode R"><span><span class="va">fbo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"cash"</span>, edition <span class="op">=</span> <span class="st">"fbo"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">fbo</span>, <span class="va">year</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">unit</span> <span class="op">==</span> <span class="st">"aud_m"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"series"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # ausbudget: Final Budget Outcome 2025-26, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance</span></span>
+<span><span class="co">#&gt; # Source:    https://archive.budget.gov.au/2025-26/fbo/download/06_appendix_b.docx</span></span>
+<span><span class="co">#&gt; # Licence:   Creative Commons Attribution 4.0 International</span></span>
+<span><span class="co">#&gt; # Updated:   2026-09-28</span></span>
+<span><span class="co">#&gt; # Rows: 4  Columns: 3</span></span>
+<span><span class="co">#&gt;        year                   series  value</span></span>
+<span><span class="co">#&gt; 56  2025-26                 receipts 764358</span></span>
+<span><span class="co">#&gt; 168 2025-26                 payments 786612</span></span>
+<span><span class="co">#&gt; 336 2025-26 net_future_fund_earnings   7408</span></span>
+<span><span class="co">#&gt; 392 2025-26  underlying_cash_balance -22254</span></span></code></pre></div>
+<p>Any table can be read as an earlier edition published it:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_historical.html">ab_historical</a></span><span class="op">(</span><span class="st">"net_debt"</span>, edition <span class="op">=</span> <span class="st">"2021-22"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">nd</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"net_debt"</span> <span class="op">&amp;</span> <span class="va">unit</span> <span class="op">==</span> <span class="st">"pct_gdp"</span> <span class="op">&amp;</span> <span class="va">year</span> <span class="op">&gt;=</span> <span class="st">"2019-20"</span>,</span>
+<span>       select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">value</span>, <span class="va">estimate</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # ausbudget: Budget 2021-22, historical table 4: Net debt and net interest payments</span></span>
 <span><span class="co">#&gt; # Source:    https://data.gov.au/data/dataset/98039365-ae78-4290-8d7c-eb0a4fcbd52b/resource/b2873ae2-13c6-4a27-b138-0eb64e1c87b6/download/2021-22-budget-paper-no.1-tables.zip</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 3.0 Australia</span></span>
-<span><span class="co">#&gt; # Updated:   2021-05-13 (data.gov.au)</span></span>
+<span><span class="co">#&gt; # Updated:   2021-05-13</span></span>
 <span><span class="co">#&gt; # Rows: 6  Columns: 3</span></span>
 <span><span class="co">#&gt;        year    value estimate</span></span>
 <span><span class="co">#&gt; 105 2019-20 24.73617    FALSE</span></span>
@@ -157,22 +194,53 @@ same call works for any budget.</p>
 <div class="section level2">
 <h2 id="forecast-vintages">Forecast vintages<a class="anchor" aria-label="anchor" href="#forecast-vintages"></a>
 </h2>
-<p>Each budget ends its historical tables with estimates for the year
-under way and four more. <code><a href="../reference/ab_vintages.html">ab_vintages()</a></code> stacks one series
-across budgets; <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code> compares each estimate
-with the outcome in the latest budget. The horizon counts years after
-the budget year, so <code>-1</code> is the year under way and
-<code>0</code> the budget year.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ucb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_vintages.html">ab_vintages</a></span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span><span class="op">)</span></span>
-<span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span>vintages <span class="op">=</span> <span class="va">ucb</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   horizon error</span></span>
-<span><span class="co">#&gt; 1      -1  0.68</span></span>
-<span><span class="co">#&gt; 2       0  1.08</span></span>
-<span><span class="co">#&gt; 3       1 -0.15</span></span>
-<span><span class="co">#&gt; 4       2  0.02</span></span>
-<span><span class="co">#&gt; 5       3  0.97</span></span></code></pre></div>
+<p>Each Budget and MYEFO ends its historical tables with estimates for
+the year under way and the years after. <code><a href="../reference/ab_vintages.html">ab_vintages()</a></code>
+stacks one series across editions; <code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code>
+compares each estimate with the outcome. The horizon counts years from
+the edition’s own financial year: in a Budget, <code>-1</code> is the
+year under way and <code>0</code> the budget year; in a MYEFO,
+<code>0</code> is the year under way.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_forecast_errors.html">ab_forecast_errors</a></span><span class="op">(</span><span class="st">"underlying_cash_balance"</span>, unit <span class="op">=</span> <span class="st">"pct_gdp"</span>,</span>
+<span>                          outcome <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">error</span> <span class="op">~</span> <span class="va">type</span> <span class="op">+</span> <span class="va">horizon</span>, data <span class="op">=</span> <span class="va">err</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     type horizon error</span></span>
+<span><span class="co">#&gt; 1 budget      -1  0.67</span></span>
+<span><span class="co">#&gt; 2 budget       0  1.43</span></span>
+<span><span class="co">#&gt; 3  myefo       0  0.58</span></span>
+<span><span class="co">#&gt; 4 budget       1  0.71</span></span>
+<span><span class="co">#&gt; 5  myefo       1  0.01</span></span>
+<span><span class="co">#&gt; 6 budget       2 -0.08</span></span>
+<span><span class="co">#&gt; 7  myefo       2 -0.60</span></span>
+<span><span class="co">#&gt; 8 budget       3 -0.17</span></span>
+<span><span class="co">#&gt; 9  myefo       3 -0.62</span></span></code></pre></div>
+<p><code>outcome = "first"</code> compares with the first published
+outcome, normally the Final Budget Outcome; the default,
+<code>"latest"</code>, uses the most recent figure, revisions
+included.</p>
+</div>
+<div class="section level2">
+<h2 id="economic-forecasts">Economic forecasts<a class="anchor" aria-label="anchor" href="#economic-forecasts"></a>
+</h2>
+<p><code><a href="../reference/ab_economy.html">ab_economy()</a></code> holds Treasury’s economic forecasts from
+every Budget and MYEFO: the detailed domestic economy table and the
+major economic parameters over the forward estimates.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cpi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_economy.html">ab_economy</a></span><span class="op">(</span><span class="st">"cpi"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">cpi</span>, <span class="va">year</span> <span class="op">==</span> <span class="st">"2025-26"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edition"</span>, <span class="st">"horizon"</span>, <span class="st">"status"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # ausbudget: Economic forecasts (domestic economy, detailed), 20 editions</span></span>
+<span><span class="co">#&gt; # Source:    https://archive.budget.gov.au/2017-18/bp1/bp1.pdf and 19 more (see ab_data_info())</span></span>
+<span><span class="co">#&gt; # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International</span></span>
+<span><span class="co">#&gt; # Updated:   2026-12-11</span></span>
+<span><span class="co">#&gt; # Rows: 6  Columns: 4</span></span>
+<span><span class="co">#&gt;          edition horizon   status value</span></span>
+<span><span class="co">#&gt; 52       2024-25       1 forecast  2.75</span></span>
+<span><span class="co">#&gt; 55 myefo-2024-25       1 forecast  2.75</span></span>
+<span><span class="co">#&gt; 58       2025-26       0 forecast  3.00</span></span>
+<span><span class="co">#&gt; 61 myefo-2025-26       0 forecast  3.75</span></span>
+<span><span class="co">#&gt; 64       2026-27      -1 forecast  5.00</span></span>
+<span><span class="co">#&gt; 67 myefo-2026-27      -1  outcome  3.90</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="during-the-year">During the year<a class="anchor" aria-label="anchor" href="#during-the-year"></a>
@@ -180,28 +248,28 @@ the budget year, so <code>-1</code> is the year under way and
 <p>The Department of Finance publishes the general government accounts
 each month, year to date, together with the monthly path the budget
 expected.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="../reference/ab_monthly.html">ab_monthly</a></span><span class="op">(</span><span class="st">"aggregates"</span><span class="op">)</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
 <span><span class="va">actual</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_monthly.html">ab_monthly</a></span><span class="op">(</span><span class="st">"aggregates"</span>, years <span class="op">=</span> <span class="va">year</span><span class="op">)</span></span>
 <span><span class="va">profile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_monthly.html">ab_monthly</a></span><span class="op">(</span><span class="st">"aggregates"</span>, profile <span class="op">=</span> <span class="cn">TRUE</span>, years <span class="op">=</span> <span class="va">year</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">actual</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span><span class="op">)</span><span class="op">[</span></span>
-<span>  , <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"status"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">actual</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span>,</span>
+<span>       select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">month</span>, <span class="va">status</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # ausbudget: Monthly Financial Statements: Aggregates - Australian Government general government sector Monthly Financial Statements</span></span>
 <span><span class="co">#&gt; # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/1e1e039e-c54d-4c59-973b-7b15cde2ed63/download/6.-aggregates.xlsx</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 3.0 Australia</span></span>
-<span><span class="co">#&gt; # Updated:   2026-11-26 (data.gov.au)</span></span>
+<span><span class="co">#&gt; # Updated:   2026-11-26</span></span>
 <span><span class="co">#&gt; # Rows: 4  Columns: 3</span></span>
 <span><span class="co">#&gt;        month status      value</span></span>
 <span><span class="co">#&gt; 9       July actual -14373.936</span></span>
 <span><span class="co">#&gt; 10    August actual  -7959.678</span></span>
 <span><span class="co">#&gt; 11 September actual -14495.356</span></span>
 <span><span class="co">#&gt; 12   October actual -26357.152</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">profile</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span><span class="op">)</span><span class="op">[</span></span>
-<span>  , <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"status"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">profile</span>, <span class="va">series</span> <span class="op">==</span> <span class="st">"underlying_cash_balance"</span>,</span>
+<span>       select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">month</span>, <span class="va">status</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # ausbudget: Monthly Financial Statements: Aggregates Monthly Profiles - Australian Government general government sector Monthly Financial Statements</span></span>
 <span><span class="co">#&gt; # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/67519e13-bc0e-4ccc-a09b-520bdf19f8ce/download/1.-aggregates-mp.xlsx</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 3.0 Australia</span></span>
-<span><span class="co">#&gt; # Updated:   2026-11-26 (data.gov.au)</span></span>
+<span><span class="co">#&gt; # Updated:   2026-11-26</span></span>
 <span><span class="co">#&gt; # Rows: 4  Columns: 3</span></span>
 <span><span class="co">#&gt;        month         status     value</span></span>
 <span><span class="co">#&gt; 9       July         actual -14373.94</span></span>
@@ -216,7 +284,7 @@ by head).</p>
 <div class="section level2">
 <h2 id="agencies-and-programs">Agencies and programs<a class="anchor" aria-label="anchor" href="#agencies-and-programs"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_pbs.html">ab_pbs</a></span><span class="op">(</span><span class="st">"latest"</span><span class="op">)</span></span>
 <span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pbs</span>, <span class="va">portfolio</span> <span class="op">==</span> <span class="st">"Treasury"</span> <span class="op">&amp;</span> <span class="va">year</span> <span class="op">==</span> <span class="va">pbs</span><span class="op">$</span><span class="va">budget</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&amp;</span></span>
 <span>               <span class="va">expense_type</span> <span class="op">==</span> <span class="st">"Administered expenses"</span><span class="op">)</span></span>
@@ -242,7 +310,7 @@ pharmaceutical benefits, so do not sum across expense types.</p>
 <p>The Additional Estimates, tabled around February, revise the budget
 year. Total administered expenses for 2025-26, AUD billion, at the
 Budget and at Additional Estimates:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">admin_bn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="st">"2025-26"</span> <span class="op">&amp;</span></span>
 <span>                      <span class="va">d</span><span class="op">$</span><span class="va">expense_type</span> <span class="op">==</span> <span class="st">"Administered expenses"</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -255,32 +323,32 @@ Budget and at Additional Estimates:</p>
 <div class="section level2">
 <h2 id="where-the-numbers-came-from">Where the numbers came from<a class="anchor" aria-label="anchor" href="#where-the-numbers-came-from"></a>
 </h2>
-<p>Every result prints its source file, licence and the date data.gov.au
-last updated it. <code><a href="../reference/ab_data_info.html">ab_data_info()</a></code> lists every file in the
-bundle, with the latest period each covers.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>Every result prints its source file, licence and the date the
+publisher last updated or released it. <code><a href="../reference/ab_data_info.html">ab_data_info()</a></code> lists
+every file in the bundle, with the latest period each covers.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ab_data_info.html">ab_data_info</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">info</span>, <span class="va">source</span> <span class="op">==</span> <span class="st">"monthly"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edition"</span>, <span class="st">"updated"</span>, <span class="st">"latest"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # ausbudget: Data bundled in ausbudget, refreshed from data.gov.au on 20 December 2026</span></span>
-<span><span class="co">#&gt; # Source:    https://data.gov.au</span></span>
+<span><span class="co">#&gt; # ausbudget: Data bundled in ausbudget, refreshed on 20 December 2026</span></span>
+<span><span class="co">#&gt; # Source:    https://data.gov.au and 1 more (see ab_data_info())</span></span>
 <span><span class="co">#&gt; # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International; Creative Commons Attribution 2.5 Australia</span></span>
-<span><span class="co">#&gt; # Updated:   2026-12-20 (data.gov.au)</span></span>
+<span><span class="co">#&gt; # Updated:   2026-12-20</span></span>
 <span><span class="co">#&gt; # Rows: 10  Columns: 3</span></span>
 <span><span class="co">#&gt;                 edition    updated       latest</span></span>
-<span><span class="co">#&gt; 25           aggregates 2026-11-26 October 2026</span></span>
-<span><span class="co">#&gt; 26 aggregates (profile) 2026-11-26      2026-27</span></span>
-<span><span class="co">#&gt; 27            operating 2026-11-26 October 2026</span></span>
-<span><span class="co">#&gt; 28  operating (profile) 2026-11-26      2026-27</span></span>
-<span><span class="co">#&gt; 29        balance_sheet 2026-11-26 October 2026</span></span>
-<span><span class="co">#&gt; 30            cash_flow 2026-11-26 October 2026</span></span>
-<span><span class="co">#&gt; 31  cash_flow (profile) 2026-11-26      2026-27</span></span>
-<span><span class="co">#&gt; 32             taxation 2026-11-26 October 2026</span></span>
-<span><span class="co">#&gt; 33   taxation (profile) 2026-11-26      2026-27</span></span>
-<span><span class="co">#&gt; 34            functions 2026-11-26 October 2026</span></span></code></pre></div>
-<p>The bundle is refreshed from data.gov.au with
+<span><span class="co">#&gt; 70           aggregates 2026-11-26 October 2026</span></span>
+<span><span class="co">#&gt; 71 aggregates (profile) 2026-11-26      2026-27</span></span>
+<span><span class="co">#&gt; 72            operating 2026-11-26 October 2026</span></span>
+<span><span class="co">#&gt; 73  operating (profile) 2026-11-26      2026-27</span></span>
+<span><span class="co">#&gt; 74        balance_sheet 2026-11-26 October 2026</span></span>
+<span><span class="co">#&gt; 75            cash_flow 2026-11-26 October 2026</span></span>
+<span><span class="co">#&gt; 76  cash_flow (profile) 2026-11-26      2026-27</span></span>
+<span><span class="co">#&gt; 77             taxation 2026-11-26 October 2026</span></span>
+<span><span class="co">#&gt; 78   taxation (profile) 2026-11-26      2026-27</span></span>
+<span><span class="co">#&gt; 79            functions 2026-11-26 October 2026</span></span></code></pre></div>
+<p>The bundle is refreshed from data.gov.au and budget.gov.au with
 <code>data-raw/refresh.R</code> in the package repository, which finds
-new budgets and monthly statements on its own. Install the development
-version for the most recent data.</p>
+new Budgets, MYEFOs, Final Budget Outcomes and monthly statements on its
+own. Install the development version for the most recent data.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

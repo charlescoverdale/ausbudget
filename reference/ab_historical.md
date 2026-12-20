@@ -1,18 +1,19 @@
 # Historical Australian Government fiscal data
 
-Returns one of the eleven historical tables from Budget Paper No. 1
-("Historical Australian Government Data") as a tidy long data frame. The
-same call works across budgets: the statement moved between Statement 10
-and Statement 11 and the published files changed layout four times, but
-the table is chosen by what it measures. The tables are bundled with the
-package, so no internet connection is needed;
+Returns one of the eleven historical tables ("Historical Australian
+Government Data") as a tidy long data frame, as published in any Budget,
+Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget Outcome
+(FBO) since 2017-18. The same call works across editions: the tables sit
+in Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E and FBO
+Appendix B, and are chosen by what they measure. The tables are bundled
+with the package, so no internet connection is needed;
 [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
-shows when they were last refreshed from data.gov.au.
+shows where each came from.
 
 ## Usage
 
 ``` r
-ab_historical(table = "cash", budget = "latest")
+ab_historical(table = "cash", edition = "latest")
 ```
 
 ## Arguments
@@ -24,20 +25,22 @@ ab_historical(table = "cash", budget = "latest")
   such as `"cash"`, `"net_debt"` or `"accrual"`, or its number (1 to
   11).
 
-- budget:
+- edition:
 
-  Which budget's edition of the table: `"latest"` (default), a budget
-  identifier from
-  [`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.md)
-  such as `"2025-26"`, or the year its financial year starts (`2025`).
+  Which edition: `"latest"` (default, the most recent release holding
+  the table), `"budget"`, `"myefo"` or `"fbo"` for the most recent of
+  that kind, an identifier from
+  [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
+  such as `"2025-26"`, `"myefo-2025-26"` or `"fbo-2024-25"`, or the year
+  a budget's financial year starts (`2025`).
 
 ## Value
 
 An `ab_tbl` data frame, one row per year and series, with columns:
 
-- budget:
+- edition:
 
-  Budget edition the figures come from.
+  Edition the figures come from.
 
 - table:
 
@@ -68,17 +71,26 @@ An `ab_tbl` data frame, one row per year and series, with columns:
 
 - estimate:
 
-  `TRUE` for years the budget reports as estimates rather than outcomes.
+  `TRUE` for years the edition reports as estimates rather than
+  outcomes. A Final Budget Outcome has none.
 
 ## Details
 
-Budget Paper No. 1 notes that series are affected by changes in
+The Final Budget Outcome is the audited-basis outcome for the year just
+ended, published each September; use it, or the latest edition, as the
+ground truth for past years. Series are affected by changes in
 accounting standards and classification over time: cash data before
 1999-00 are on a different basis, and accrual data start in 1996-97.
 Read the notes to the statement before comparing across those breaks.
-The 2017-18, March and October 2022-23, and 2024-25 Budgets did not
-publish these tables on data.gov.au, and the 2018-19 to 2020-21 Budgets
-published tables 1, 3 and 4 only.
+
+Tables come from the data.gov.au CSV files where Treasury published them
+(2018-19 to 2026-27 Budgets, except the March and October 2022-23 and
+2024-25 Budgets) and otherwise from the documents on budget.gov.au.
+Where both exist they agree to the published rounding. Tables 6, 9 and
+10 are printed on rotated pages in the 2017-18 to 2021-22 PDF documents
+and are not read from them, so those editions hold eight tables unless
+data.gov.au carries the rest. No copy of the 2022-23 MYEFO is on
+budget.gov.au.
 
 ## See also
 
@@ -91,43 +103,62 @@ Other historical:
 ``` r
 cash <- ab_historical("cash")
 subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
-#> # ausbudget: Budget 2026-27, Budget Paper No. 1, Table 11.1: Receipts, payments, net Future Fund earnings and underlying cash balance
-#> # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/e8615266-48a4-4258-9c3b-9283f4c593cd/download/budget-paper-no.1-tables.zip
+#> # ausbudget: MYEFO 2026-27, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance
+#> # Source:    https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf
 #> # Licence:   Creative Commons Attribution 4.0 International
-#> # Updated:   2026-05-14 (data.gov.au)
+#> # Updated:   2026-12-11
 #> # Rows: 60  Columns: 8
-#>      budget table             sector                  series    unit    year
-#> 421 2026-27  cash general_government underlying_cash_balance pct_gdp 1970-71
-#> 422 2026-27  cash general_government underlying_cash_balance pct_gdp 1971-72
-#> 423 2026-27  cash general_government underlying_cash_balance pct_gdp 1972-73
-#> 424 2026-27  cash general_government underlying_cash_balance pct_gdp 1973-74
-#> 425 2026-27  cash general_government underlying_cash_balance pct_gdp 1974-75
-#> 426 2026-27  cash general_government underlying_cash_balance pct_gdp 1975-76
-#> 427 2026-27  cash general_government underlying_cash_balance pct_gdp 1976-77
-#> 428 2026-27  cash general_government underlying_cash_balance pct_gdp 1977-78
-#> 429 2026-27  cash general_government underlying_cash_balance pct_gdp 1978-79
-#> 430 2026-27  cash general_government underlying_cash_balance pct_gdp 1979-80
-#>     value estimate
-#> 421   2.2    FALSE
-#> 422   2.0    FALSE
-#> 423   0.7    FALSE
-#> 424   1.9    FALSE
-#> 425   0.3    FALSE
-#> 426  -1.8    FALSE
-#> 427  -1.3    FALSE
-#> 428  -1.9    FALSE
-#> 429  -1.8    FALSE
-#> 430  -1.0    FALSE
+#>           edition table             sector                  series    unit
+#> 421 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 422 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 423 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 424 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 425 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 426 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 427 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 428 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 429 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#> 430 myefo-2026-27  cash general_government underlying_cash_balance pct_gdp
+#>        year value estimate
+#> 421 1970-71   2.2    FALSE
+#> 422 1971-72   2.0    FALSE
+#> 423 1972-73   0.7    FALSE
+#> 424 1973-74   1.9    FALSE
+#> 425 1974-75   0.3    FALSE
+#> 426 1975-76  -1.8    FALSE
+#> 427 1976-77  -1.3    FALSE
+#> 428 1977-78  -1.9    FALSE
+#> 429 1978-79  -1.8    FALSE
+#> 430 1979-80  -1.0    FALSE
 #> # ... with 50 more rows
 
+# The audited outcome for 2024-25, from the Final Budget Outcome
+fbo <- ab_historical("cash", edition = "fbo-2024-25")
+subset(fbo, year == "2024-25" & unit == "aud_m")
+#> # ausbudget: Final Budget Outcome 2024-25, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance
+#> # Source:    https://archive.budget.gov.au/2024-25/fbo/download/06_appendix_b.docx
+#> # Licence:   Creative Commons Attribution 4.0 International
+#> # Updated:   2025-09-29
+#> # Rows: 4  Columns: 8
+#>         edition table             sector                   series  unit    year
+#> 55  fbo-2024-25  cash general_government                 receipts aud_m 2024-25
+#> 165 fbo-2024-25  cash general_government                 payments aud_m 2024-25
+#> 330 fbo-2024-25  cash general_government net_future_fund_earnings aud_m 2024-25
+#> 385 fbo-2024-25  cash general_government  underlying_cash_balance aud_m 2024-25
+#>      value estimate
+#> 55  716951    FALSE
+#> 165 726941    FALSE
+#> 330   7321    FALSE
+#> 385  -9990    FALSE
+
 # The same table as published in an earlier budget
-ab_historical("net_debt", budget = "2019-20")
-#> # ausbudget: Budget 2019-20, Budget Paper No. 1, Table 10.4: Net debt and net interest payments
-#> # Source:    https://data.gov.au/data/dataset/2fe0ab1a-3161-477a-9175-5c829d80afab/resource/f9da94df-f572-4ac1-abf4-e8d4b811b8a9/download/budget-paper-no.1-tables.zip
+ab_historical("net_debt", edition = "2019-20")
+#> # ausbudget: Budget 2019-20, historical table 4: Net debt and net interest payments
+#> # Source:    https://data.gov.au/data/dataset/2fe0ab1a-3161-477a-9175-5c829d80afab/resource/f9da94df-f572-4ac1-abf4-e8d4b811b8a9/download/budget-paper-no.1-tables.zip and 1 more (see ab_data_info())
 #> # Licence:   Creative Commons Attribution 3.0 Australia
-#> # Updated:   2019-04-02 (data.gov.au)
+#> # Updated:   2019-04-02
 #> # Rows: 212  Columns: 8
-#>     budget    table             sector   series  unit    year value estimate
+#>    edition    table             sector   series  unit    year value estimate
 #> 1  2019-20 net_debt general_government net_debt aud_m 1970-71   344    FALSE
 #> 2  2019-20 net_debt general_government net_debt aud_m 1971-72  -496    FALSE
 #> 3  2019-20 net_debt general_government net_debt aud_m 1972-73  -790    FALSE

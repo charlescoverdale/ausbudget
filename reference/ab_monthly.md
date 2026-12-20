@@ -56,7 +56,7 @@ subset(m, series == "underlying_cash_balance")
 #> # ausbudget: Monthly Financial Statements: Aggregates - Australian Government general government sector Monthly Financial Statements
 #> # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/1e1e039e-c54d-4c59-973b-7b15cde2ed63/download/6.-aggregates.xlsx
 #> # Licence:   Creative Commons Attribution 3.0 Australia
-#> # Updated:   2026-11-26 (data.gov.au)
+#> # Updated:   2026-11-26
 #> # Rows: 11  Columns: 9
 #>       year     month period_end  ytd status section                  series
 #> 23 2025-26      July 2025-07-31 TRUE actual         underlying_cash_balance

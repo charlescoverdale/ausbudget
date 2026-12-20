@@ -60,9 +60,14 @@ Useful links:
 ## Author
 
 **Maintainer**: Charles Coverdale <charlesfcoverdale@gmail.com>
-([ORCID](https://orcid.org/0009-0005-0405-6153))
+([ORCID](https://orcid.org/0009-0005-0405-6153)) \[copyright holder\]
 
 Authors:
 
 - Charles Coverdale <charlesfcoverdale@gmail.com>
-  ([ORCID](https://orcid.org/0009-0005-0405-6153))
+  ([ORCID](https://orcid.org/0009-0005-0405-6153)) \[copyright holder\]
+
+Other contributors:
+
+- Commonwealth of Australia (bundled budget data, see inst/COPYRIGHTS)
+  \[copyright holder\]

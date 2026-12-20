@@ -17,7 +17,7 @@ program. The line items are bundled with the package."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,8 +89,10 @@ around February).</p></dd>
 <code>appropriation_type</code>, <code>description</code> (<code>NA</code> where the release has
 none), <code>year</code>, <code>basis</code> (what the figure is, e.g.
 <code>"actual_expenses"</code> or <code>"forward_estimate"</code>, where the release says;
-otherwise <code>NA</code>), <code>value</code> (AUD thousand, as published),
-<code>source_document</code> and <code>source_table</code>.</p>
+otherwise <code>NA</code>), <code>value</code> (AUD thousand, as published), <code>nfp</code>
+(<code>TRUE</code> where the release marks the figure "nfp", not for
+publication, which <code>value</code> holds as <code>NA</code>), <code>source_document</code> and
+<code>source_table</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -114,8 +116,8 @@ sum the line items to get total spending.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # ausbudget: Portfolio Budget Statements 2026-27: program expense line items (AUD thousand)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/689b0a92-3c46-4f8f-b9cf-a86dd7e384f0/download/2026-27-pbs-4.updated-2026-06-18-w.-corrigenda.xlsx</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:   Creative Commons Attribution 4.0 International</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Updated:   2026-06-22 (data.gov.au)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Columns: 14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Updated:   2026-06-22</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Columns: 15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       budget  stage portfolio                                         entity</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2540 2026-27 budget  Treasury                Australian Bureau of Statistics</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2541 2026-27 budget  Treasury                Australian Bureau of Statistics</span>
@@ -151,13 +153,13 @@ sum the line items to get total spending.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2543                              Departmental appropriation        &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2544                                    s74 External Revenue        &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2545 Expenses not requiring appropriation in the Budget year        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         year basis  value  source_document source_table</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2540 2026-27  &lt;NA&gt; 729581  2026-27 PBS ABS  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2541 2026-27  &lt;NA&gt;  50731  2026-27 PBS ABS  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2542 2026-27  &lt;NA&gt;  17592  2026-27 PBS ABS  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2543 2026-27  &lt;NA&gt; 332563 2026-27 PBS ACCC  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2544 2026-27  &lt;NA&gt;  14757 2026-27 PBS ACCC  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2545 2026-27  &lt;NA&gt;  24491 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         year basis  value   nfp  source_document source_table</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2540 2026-27  &lt;NA&gt; 729581 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2541 2026-27  &lt;NA&gt;  50731 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2542 2026-27  &lt;NA&gt;  17592 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2543 2026-27  &lt;NA&gt; 332563 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2544 2026-27  &lt;NA&gt;  14757 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2545 2026-27  &lt;NA&gt;  24491 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
