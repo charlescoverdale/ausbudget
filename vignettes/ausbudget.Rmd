@@ -44,8 +44,8 @@ ucb <- subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
 tail(ucb[, c("year", "value", "estimate")], 8)
 ```
 
-Every result has the columns `edition`, `table`, `sector`, `series`,
-`unit`, `year`, `value` and `estimate`. Units are `"aud_m"` (AUD
+`ab_historical()` returns the columns `edition`, `table`, `sector`,
+`series`, `unit`, `year`, `value` and `estimate`. Units are `"aud_m"` (AUD
 million), `"pct_gdp"`, `"pct_real_growth"` and `"aud_real_per_capita"`.
 `estimate` is `TRUE` for the years the edition reports as estimates.
 

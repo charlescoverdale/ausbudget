@@ -101,3 +101,28 @@ test_that("data info lists every bundled file with its update date", {
   expect_false(anyNA(info$updated))
   expect_false(any(info$latest %in% c("-Inf", NA)))
 })
+
+test_that("the table holding a series is found when not given", {
+  a <- ab_vintages("net_debt")
+  b <- ab_vintages("net_debt", table = "net_debt")
+  expect_equal(as.data.frame(a), as.data.frame(b))
+  expect_equal(attr(a, "ab_series")$table, "net_debt")
+  expect_equal(attr(ab_vintages("receipts"), "ab_series")$table, "cash")
+  expect_error(ab_vintages("net_debt", unit = "pct"), "not published in")
+  expect_error(ab_vintages("no_such_series"), "Unknown series")
+  expect_error(ab_vintages(c("receipts", "payments")), "single string")
+})
+
+test_that("edition selectors accept identifiers, years and shortcuts everywhere", {
+  ed <- ab_editions()
+  last_myefo <- ed$edition[ed$type == "myefo"][which.max(ed$released[ed$type == "myefo"])]
+  expect_equal(unique(ab_economy("cpi", editions = "myefo")$edition), last_myefo)
+  expect_equal(unique(ab_economy("cpi", editions = 2024)$edition), "2024-25")
+  expect_setequal(unique(ab_vintages("receipts", editions = c("budget", "myefo"))$edition),
+                  c(ed$edition[ed$type == "budget"][which.max(ed$released[ed$type == "budget"])],
+                    last_myefo))
+  expect_error(ab_economy(editions = "fbo"), "No domestic forecasts")
+  expect_error(ab_vintages("receipts", editions = character(0)), "at least one edition")
+  expect_error(ab_historical(c("cash", "ags")), "single table name")
+  expect_error(ab_historical(NULL), "single table name")
+})

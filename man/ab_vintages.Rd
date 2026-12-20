@@ -7,7 +7,7 @@
 ab_vintages(
   series = "underlying_cash_balance",
   unit = "pct_gdp",
-  table = "cash",
+  table = NULL,
   sector = "general_government",
   type = c("budget", "myefo"),
   editions = NULL
@@ -19,7 +19,9 @@ ab_vintages(
 
 \item{unit}{Unit, e.g. \code{"pct_gdp"} (default) or \code{"aud_m"}.}
 
-\item{table}{Table key holding the series. Default \code{"cash"}.}
+\item{table}{Table key holding the series. Default \code{NULL} finds it:
+the cash table (table 1) if it holds the series in that unit,
+otherwise the one table that does.}
 
 \item{sector}{Institutional sector. Default \code{"general_government"}.}
 
@@ -27,9 +29,11 @@ ab_vintages(
 (default). Final Budget Outcomes report outcomes only; see
 \code{\link[=ab_forecast_errors]{ab_forecast_errors()}}.}
 
-\item{editions}{Edition identifiers from \code{\link[=ab_editions]{ab_editions()}} to include.
-Default \code{NULL} uses every edition of the chosen types that holds
-the table.}
+\item{editions}{Editions to include: identifiers from
+\code{\link[=ab_editions]{ab_editions()}}, a year (\code{2024} for the 2024-25 Budget) or
+\code{"budget"}, \code{"myefo"} or \code{"latest"} for the most recent of that
+kind. Default \code{NULL} uses every edition of the chosen types that
+holds the table.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{type},

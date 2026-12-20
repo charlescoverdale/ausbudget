@@ -17,8 +17,10 @@
 #' @param table `"domestic"` (default) for the detailed domestic
 #'   economy forecasts, or `"parameters"` for the major economic
 #'   parameters, which run two years further.
-#' @param editions Edition identifiers from [ab_editions()] to keep.
-#'   Default `NULL` keeps every Budget and MYEFO.
+#' @param editions Editions to keep: identifiers from [ab_editions()],
+#'   a year (`2024` for the 2024-25 Budget) or `"budget"`, `"myefo"` or
+#'   `"latest"` for the most recent of that kind. Default `NULL` keeps
+#'   every Budget and MYEFO.
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `type`
 #'   (`"budget"` or `"myefo"`), `released`, `table`, `series`, `label`,
@@ -67,17 +69,12 @@ ab_economy <- function(series = NULL, table = c("domestic", "parameters"),
     }
     d <- d[d$series %in% series, , drop = FALSE]
   }
-  if (!is.null(editions)) {
-    bad <- setdiff(editions, d$edition)
-    if (length(bad)) {
-      cli::cli_abort(c(
-        "No {table} forecasts held for edition{?s} {.val {bad}}.",
-        "i" = "Editions held: {.val {unique(d$edition)}}."
-      ))
-    }
-    d <- d[d$edition %in% editions, , drop = FALSE]
-  }
   ed <- ab_bundle_get("editions")
+  if (!is.null(editions)) {
+    pool <- ed[ed$edition %in% d$edition, , drop = FALSE]
+    keep <- ab_resolve_editions(editions, pool, paste(table, "forecasts"))
+    d <- d[d$edition %in% keep, , drop = FALSE]
+  }
   d$type <- ed$type[match(d$edition, ed$edition)]
   d$released <- ed$released[match(d$edition, ed$edition)]
   d$horizon <- ab_fy_start(d$year) -

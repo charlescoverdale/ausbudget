@@ -36,9 +36,9 @@ pak::pak("charlescoverdale/ausbudget")
 | The underlying cash balance since 1970-71, AUD m and % of GDP | `ab_historical("cash")` |
 | Net debt and net interest; AGS on issue; net worth | `ab_historical("net_debt")`, `"ags"`, `"net_worth"` |
 | Tax and non-tax receipts; accrual revenue and expenses | `ab_historical("receipts")`, `"accrual"` |
-| The audited-basis outcome for the year just ended | `ab_historical("cash", edition = "fbo")` |
+| The outcome for the year just ended, from the Final Budget Outcome | `ab_historical("cash", edition = "fbo")` |
 | The same table as published in an earlier Budget or MYEFO | `ab_historical("cash", edition = "myefo-2023-24")` |
-| Every Budget's and MYEFO's forecast path for one series | `ab_vintages("net_debt", table = "net_debt")` |
+| Every Budget's and MYEFO's forecast path for one series | `ab_vintages("net_debt")` |
 | How far forecasts missed, against the Final Budget Outcome | `ab_forecast_errors("receipts", unit = "pct_gdp", outcome = "first")` |
 | Treasury's GDP, CPI, wages and unemployment forecasts, every vintage | `ab_economy("real_gdp")`, `ab_economy(table = "parameters")` |
 | This year's result to date against the budget profile | `ab_monthly()` and `ab_monthly(profile = TRUE)` |
@@ -60,8 +60,8 @@ Outcome, the ground truth for past years:
 library(ausbudget)
 
 fbo <- ab_historical("cash", edition = "fbo")
-subset(fbo, year >= "2022-23" & series == "underlying_cash_balance")[
-  , c("year", "unit", "value")]
+subset(fbo, series == "underlying_cash_balance" & year >= "2022-23",
+       select = c(year, unit, value))
 #> # ausbudget: Final Budget Outcome 2025-26, historical table 1: Receipts, payments, net Future Fund earnings and underlying cash balance
 #> # Source:    https://archive.budget.gov.au/2025-26/fbo/download/06_appendix_b.docx
 #> # Licence:   Creative Commons Attribution 4.0 International
@@ -86,7 +86,7 @@ MYEFOs have been too hopeful about the years after:
 ```r
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp",
                           outcome = "first")
-aggregate(error ~ type + horizon, data = err, FUN = mean)
+aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2))
 #>     type horizon error
 #> 1 budget      -1  0.67
 #> 2 budget       0  1.43
@@ -105,8 +105,9 @@ aggregate(error ~ type + horizon, data = err, FUN = mean)
   deficits since 1970-71, forecast vintages, net debt, the year to date
   and the largest programs.
 - [How good are budget forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.html):
-  receipts and net debt errors by horizon, and whether receipts or
-  payments drove each miss.
+  receipts and net debt errors against the Final Budget Outcome, whether
+  receipts or payments drove each miss, how much the MYEFO improves on
+  the Budget, and the inflation and GDP forecasts behind them.
 - [Tracking the budget during the year](https://charlescoverdale.github.io/ausbudget/articles/tracking.html):
   the monthly result against profile, tax heads, and how much of a
   year's receipts are usually in by each month.
@@ -114,7 +115,8 @@ aggregate(error ~ type + horizon, data = err, FUN = mean)
   one program across budgets, growth over the forward estimates, and
   how concentrated administered spending is.
 - [Getting started](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html):
-  every function, with the conventions.
+  every function, with the conventions. Also in the package:
+  `vignette("ausbudget")`.
 
 ## Why a package
 
@@ -150,8 +152,8 @@ script `data-raw/refresh.R` rebuilds the bundle from data.gov.au and
 budget.gov.au, finds new Budgets, MYEFOs and Final Budget Outcomes on
 its own, and refuses to drop anything already bundled; the development
 version is refreshed when a new monthly statement or edition appears.
-Where Treasury published both a CSV and a PDF, the two agree to the
-published rounding.
+Where Treasury published both a CSV and a document, the two agree to
+the published rounding.
 
 ## Conventions
 
@@ -160,7 +162,9 @@ published rounding.
   converted) and AUD thousand in the Portfolio Budget Statements, as
   published.
 - `estimate` is `TRUE` for years an edition reports as estimates (a
-  Final Budget Outcome has none). In the historical tables "na" becomes
+  Final Budget Outcome has none). The underlying cash balance excludes
+  net Future Fund earnings up to 2019-20 and includes them from
+  2020-21. In the historical tables "na" becomes
   `NA` and "-" (nil) becomes 0. Economic forecasts published as
   fractions ("2 1/4") become decimals (2.25).
 - Portfolio Budget Statements figures marked "nfp" (not for
@@ -206,6 +210,9 @@ data.gov.au budget tables and Portfolio Budget Statements (some older
 editions 2.5 or 3.0 Australia) and for budget documents from the
 2024-25 Budget on; 3.0 Australia for earlier budget documents and the
 Monthly Financial Statements. Each result records the licence of the
-file it came from, and `inst/COPYRIGHTS` sets out the detail. The
-package code is MIT licensed. ausbudget is not affiliated with
-Treasury, Finance, data.gov.au or budget.gov.au.
+file it came from, and `inst/COPYRIGHTS` sets out the detail.
+
+The licences require attribution, so cite the publication when you use
+a figure, for example "Source: Australian Government, Final Budget
+Outcome 2025-26". The package code is MIT licensed. ausbudget is not
+affiliated with Treasury, Finance, data.gov.au or budget.gov.au.

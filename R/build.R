@@ -213,6 +213,12 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
       )
     }
     got <- got[!vapply(got, is.null, logical(1))]
+    # Where data.gov.au's CSV leaves a cell blank that the document
+    # prints (usually "-", nil), take the document's figure.
+    if (length(have)) {
+      hist[[d$edition]] <- ab_fill_from_doc(hist[[d$edition]], found[intersect(names(found), have)],
+                                            d$edition, fe)
+    }
     docs$tables[i] <- length(unique(c(have, names(got))))
     if (!length(got)) next
     add <- do.call(rbind, got)
@@ -429,4 +435,25 @@ ab_bundle_diff <- function(old, new) {
     out <- c(out, "Source details: changed")
   }
   out
+}
+
+#' Fill blank CSV cells from the same edition's document
+#' @noRd
+ab_fill_from_doc <- function(csv, found, edition, first_estimate) {
+  if (!length(found)) {
+    return(csv)
+  }
+  key <- c("table", "sector", "series", "unit", "year")
+  for (k in names(found)) {
+    doc <- tryCatch(ab_hist_long(found[[k]], ab_match_table(k), edition, first_estimate),
+      ab_layout_changed = function(e) NULL
+    )
+    if (is.null(doc)) next
+    blank <- which(csv$table == k & is.na(csv$value))
+    if (!length(blank)) next
+    m <- match(do.call(paste, csv[blank, key]), do.call(paste, doc[, key]))
+    ok <- !is.na(m) & !is.na(doc$value[m])
+    csv$value[blank[ok]] <- doc$value[m[ok]]
+  }
+  csv
 }

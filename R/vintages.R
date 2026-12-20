@@ -10,14 +10,18 @@
 #' @param series Series name, e.g. `"underlying_cash_balance"`. See
 #'   [ab_tables()] for the series in each table.
 #' @param unit Unit, e.g. `"pct_gdp"` (default) or `"aud_m"`.
-#' @param table Table key holding the series. Default `"cash"`.
+#' @param table Table key holding the series. Default `NULL` finds it:
+#'   the cash table (table 1) if it holds the series in that unit,
+#'   otherwise the one table that does.
 #' @param sector Institutional sector. Default `"general_government"`.
 #' @param type Which kinds of edition: `"budget"`, `"myefo"` or both
 #'   (default). Final Budget Outcomes report outcomes only; see
 #'   [ab_forecast_errors()].
-#' @param editions Edition identifiers from [ab_editions()] to include.
-#'   Default `NULL` uses every edition of the chosen types that holds
-#'   the table.
+#' @param editions Editions to include: identifiers from
+#'   [ab_editions()], a year (`2024` for the 2024-25 Budget) or
+#'   `"budget"`, `"myefo"` or `"latest"` for the most recent of that
+#'   kind. Default `NULL` uses every edition of the chosen types that
+#'   holds the table.
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `type`,
 #'   `released` (publication date), `year`, `horizon`, `value` and
@@ -35,7 +39,7 @@
 #' ucb <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
 #' subset(ucb, horizon == 0 & type == "budget")
 ab_vintages <- function(series = "underlying_cash_balance",
-                        unit = "pct_gdp", table = "cash",
+                        unit = "pct_gdp", table = NULL,
                         sector = "general_government",
                         type = c("budget", "myefo"), editions = NULL) {
   spec <- ab_match_series(series, unit, table, sector)
@@ -43,14 +47,8 @@ ab_vintages <- function(series = "underlying_cash_balance",
   ed <- ab_bundle_get("editions")
   pool <- ed[ed$type %in% type, , drop = FALSE]
   if (!is.null(editions)) {
-    bad <- setdiff(editions, pool$edition)
-    if (length(bad)) {
-      cli::cli_abort(c(
-        "Unknown or excluded edition{?s} {.val {bad}}.",
-        "i" = "Editions of type {.val {type}}: {.val {pool$edition}}."
-      ))
-    }
-    pool <- pool[pool$edition %in% editions, , drop = FALSE]
+    keep <- ab_resolve_editions(editions, pool, "historical tables")
+    pool <- pool[pool$edition %in% keep, , drop = FALSE]
   }
   d <- ab_series_rows(spec, series, unit, sector)
   d <- d[d$edition %in% pool$edition, , drop = FALSE]
@@ -127,7 +125,7 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #' # Against the first published outcome (the Final Budget Outcome)
 #' first <- ab_forecast_errors("receipts", unit = "aud_m", outcome = "first")
 ab_forecast_errors <- function(series = "underlying_cash_balance",
-                               unit = "pct_gdp", table = "cash",
+                               unit = "pct_gdp", table = NULL,
                                sector = "general_government",
                                type = c("budget", "myefo"),
                                outcome = c("latest", "first"),
@@ -188,6 +186,13 @@ ab_forecast_errors <- function(series = "underlying_cash_balance",
 #' Check that a table carries a series, and return the table spec
 #' @noRd
 ab_match_series <- function(series, unit, table, sector) {
+  for (a in c("series", "unit", "sector")) {
+    x <- get(a)
+    if (!is.character(x) || length(x) != 1L || is.na(x)) {
+      cli::cli_abort("{.arg {a}} must be a single string.")
+    }
+  }
+  if (is.null(table)) table <- ab_find_table(series, unit, sector)
   spec <- ab_match_table(table)
   ok <- spec$cols$series == series & spec$cols$unit == unit &
     spec$cols$sector == sector
@@ -203,6 +208,69 @@ ab_match_series <- function(series, unit, table, sector) {
     ))
   }
   spec
+}
+
+#' Find the table holding a series: cash first, else the only one
+#' @noRd
+ab_find_table <- function(series, unit, sector) {
+  reg <- ab_table_registry()
+  has <- vapply(reg, function(t) {
+    any(t$cols$series == series & t$cols$unit == unit & t$cols$sector == sector)
+  }, logical(1))
+  if (has[["cash"]]) {
+    return("cash")
+  }
+  hit <- names(reg)[has]
+  if (length(hit) == 1L) {
+    return(hit)
+  }
+  if (length(hit) > 1L) {
+    cli::cli_abort(c(
+      "Series {.val {series}} in {.val {unit}} is in several tables: {.val {hit}}.",
+      "i" = "Choose one with {.arg table}."
+    ))
+  }
+  other <- unique(unlist(lapply(reg, function(t) {
+    t$cols$unit[t$cols$series == series & t$cols$sector == sector]
+  })))
+  if (length(other)) {
+    cli::cli_abort(c(
+      "Series {.val {series}} is not published in {.val {unit}}.",
+      "i" = "Units available: {.val {other}}."
+    ))
+  }
+  cli::cli_abort(c(
+    "Unknown series {.val {series}} for sector {.val {sector}}.",
+    "i" = "See {.fn ab_tables} for the series in each table."
+  ))
+}
+
+#' Resolve edition selectors against a pool of editions
+#'
+#' Each element may be an identifier, a year, or "latest", "budget",
+#' "myefo" or "fbo" for the most recent of that kind within the pool.
+#' @noRd
+ab_resolve_editions <- function(editions, pool, what) {
+  if (!length(editions) || anyNA(editions)) {
+    cli::cli_abort("{.arg editions} must name at least one edition, or be {.code NULL} for all.")
+  }
+  out <- vapply(editions, function(x) {
+    y <- tolower(as.character(x))
+    if (grepl("^\\d{4}$", y)) y <- ab_fy_label(as.integer(y))
+    if (y %in% c("latest", "budget", "myefo", "fbo")) {
+      p <- if (y == "latest") pool else pool[pool$type == y, , drop = FALSE]
+      return(if (nrow(p)) p$edition[which.max(p$released)] else NA_character_)
+    }
+    y
+  }, character(1), USE.NAMES = FALSE)
+  bad <- editions[is.na(out) | !out %in% pool$edition]
+  if (length(bad)) {
+    cli::cli_abort(c(
+      "No {what} held for edition{?s} {.val {bad}}.",
+      "i" = "Editions held: {.val {pool$edition}}."
+    ))
+  }
+  unique(out)
 }
 
 #' Rows of one series from every edition

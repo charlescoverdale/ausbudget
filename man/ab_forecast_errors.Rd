@@ -7,7 +7,7 @@
 ab_forecast_errors(
   series = "underlying_cash_balance",
   unit = "pct_gdp",
-  table = "cash",
+  table = NULL,
   sector = "general_government",
   type = c("budget", "myefo"),
   outcome = c("latest", "first"),
@@ -20,7 +20,9 @@ ab_forecast_errors(
 
 \item{unit}{Unit, e.g. \code{"pct_gdp"} (default) or \code{"aud_m"}.}
 
-\item{table}{Table key holding the series. Default \code{"cash"}.}
+\item{table}{Table key holding the series. Default \code{NULL} finds it:
+the cash table (table 1) if it holds the series in that unit,
+otherwise the one table that does.}
 
 \item{sector}{Institutional sector. Default \code{"general_government"}.}
 

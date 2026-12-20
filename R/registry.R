@@ -460,6 +460,12 @@ ab_tables <- function() {
 #' @noRd
 ab_match_table <- function(table) {
   reg <- ab_table_registry()
+  if (length(table) != 1L || is.na(table)) {
+    cli::cli_abort(c(
+      "{.arg table} must be a single table name or number.",
+      "i" = "Use one of {.val {names(reg)}}, or a number from 1 to 11."
+    ))
+  }
   if (is.numeric(table) && length(table) == 1L) {
     hit <- which(vapply(reg, function(t) t$number, integer(1)) == as.integer(table))
     if (length(hit) == 1L) {

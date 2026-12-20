@@ -16,8 +16,10 @@ wording.}
 economy forecasts, or \code{"parameters"} for the major economic
 parameters, which run two years further.}
 
-\item{editions}{Edition identifiers from \code{\link[=ab_editions]{ab_editions()}} to keep.
-Default \code{NULL} keeps every Budget and MYEFO.}
+\item{editions}{Editions to keep: identifiers from \code{\link[=ab_editions]{ab_editions()}},
+a year (\code{2024} for the 2024-25 Budget) or \code{"budget"}, \code{"myefo"} or
+\code{"latest"} for the most recent of that kind. Default \code{NULL} keeps
+every Budget and MYEFO.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{type}
