@@ -8,21 +8,23 @@ ab_data_info()
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{source}
-(\code{"historical"}, \code{"monthly"} or \code{"pbs"}), \code{edition} (the budget,
-statement or release), \code{file} (the data.gov.au resource name),
-\code{updated} (date data.gov.au last updated the file), \code{latest}
-(the most recent year, or month for the monthly statements),
-\code{licence} and \code{url}. The date of the last refresh is in the
-header.
+(\code{"historical"}, \code{"economy"}, \code{"monthly"} or \code{"pbs"}), \code{edition}
+(the Budget, MYEFO, Final Budget Outcome, statement or release),
+\code{file} (the resource or document name), \code{updated} (date the
+publisher last updated the file, or the release date for a
+budget.gov.au document), \code{latest} (the most recent year, or month
+for the monthly statements), \code{licence} and \code{url}. The date of the
+last refresh is in the header.
 }
 \description{
-ausbudget ships the budget tables, monthly statements and Portfolio
-Budget Statements line items with the package, so it works without
-an internet connection and gives the same answer on every machine.
-The maintainer refreshes them from data.gov.au with
-\code{data-raw/refresh.R}. This function lists every file held, with the
-date data.gov.au last updated it, so you can cite exactly which
-release a number came from.
+ausbudget ships the historical tables and economic forecasts of every
+Budget, MYEFO and Final Budget Outcome, the monthly statements and
+the Portfolio Budget Statements line items with the package, so it
+works without an internet connection and gives the same answer on
+every machine. The maintainer refreshes them from data.gov.au and
+budget.gov.au with \code{data-raw/refresh.R}. This function lists every
+file held, with its date, so you can cite exactly which release a
+number came from.
 }
 \examples{
 info <- ab_data_info()
@@ -31,6 +33,7 @@ info[info$source == "monthly", c("edition", "updated", "latest")]
 \seealso{
 Other budgets:
 \code{\link[=ab_budgets]{ab_budgets()}},
+\code{\link[=ab_editions]{ab_editions()}},
 \code{\link[=ab_tables]{ab_tables()}}
 }
 \concept{budgets}

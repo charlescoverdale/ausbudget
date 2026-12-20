@@ -2,14 +2,15 @@
 % Please edit documentation in R/vintages.R
 \name{ab_vintages}
 \alias{ab_vintages}
-\title{One series as published in every budget}
+\title{One series as published in every Budget and MYEFO}
 \usage{
 ab_vintages(
   series = "underlying_cash_balance",
   unit = "pct_gdp",
   table = "cash",
   sector = "general_government",
-  budgets = NULL
+  type = c("budget", "myefo"),
+  editions = NULL
 )
 }
 \arguments{
@@ -22,32 +23,34 @@ ab_vintages(
 
 \item{sector}{Institutional sector. Default \code{"general_government"}.}
 
-\item{budgets}{Budget identifiers to include. Default \code{NULL} uses
-every budget that published the table.}
+\item{type}{Which kinds of edition: \code{"budget"}, \code{"myefo"} or both
+(default). Final Budget Outcomes report outcomes only; see
+\code{\link[=ab_forecast_errors]{ab_forecast_errors()}}.}
+
+\item{editions}{Edition identifiers from \code{\link[=ab_editions]{ab_editions()}} to include.
+Default \code{NULL} uses every edition of the chosen types that holds
+the table.}
 }
 \value{
-An \code{ab_tbl} data frame with columns \code{budget}, \code{released}
-(date the budget was delivered), \code{year}, \code{horizon} (years after
-the budget year: -1 is the year under way, 0 the budget year, 1
-to 3 the forward estimates; negative values below -1 are
-history), \code{value} and \code{estimate}. The October 2020 Budget was
-delivered after the 2019-20 outcome, so its first estimate is the
-budget year itself (horizon 0) and it has no horizon -1.
+An \code{ab_tbl} data frame with columns \code{edition}, \code{type},
+\code{released} (publication date), \code{year}, \code{horizon}, \code{value} and
+\code{estimate}. \code{horizon} counts years from the edition's own
+financial year: in a Budget, -1 is the year under way, 0 the budget
+year and 1 to 3 the forward estimates; in a MYEFO, 0 is the year
+under way (about half elapsed) and 1 to 3 the years after. Negative
+values below the first estimate are history. The October 2020 and
+October 2022 Budgets were delivered after the previous year's
+outcome, so their first estimate is the budget year itself.
 }
 \description{
-Each budget's historical tables end with the estimates for the
-current year, the budget year and three forward years. Stacking the
-same series from successive budgets gives its forecast vintages:
-what each budget expected, next to what later happened.
-}
-\details{
-Tables 2 and 5 to 11 are on data.gov.au from the 2021-22
-Budget only; tables 1, 3 and 4 go back to 2018-19. Budgets
-without the table are skipped with a message.
+Each Budget's and MYEFO's historical tables end with the estimates for
+the current year and the forward years. Stacking the same series from
+successive editions gives its forecast vintages: what each Budget and
+each mid-year update expected, next to what later happened.
 }
 \examples{
 ucb <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
-subset(ucb, horizon == 0)
+subset(ucb, horizon == 0 & type == "budget")
 }
 \seealso{
 Other historical:

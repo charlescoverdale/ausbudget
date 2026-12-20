@@ -3,8 +3,8 @@ test_that("ab_budgets lists budgets in date order", {
   expect_s3_class(b, "data.frame")
   expect_true(all(c("budget", "released", "historical", "slug") %in% names(b)))
   expect_false(is.unsorted(b$released))
-  expect_true(all(b$historical == !is.na(b$hist_statement)))
-  expect_setequal(b$budget[b$historical],
+  expect_true(all(b$historical))
+  expect_setequal(b$budget[!is.na(b$hist_statement)],
                   c("2018-19", "2019-20", "2020-21", "2021-22", "2023-24",
                     "2025-26", "2026-27"))
 })
@@ -36,8 +36,6 @@ test_that("ab_match_budget resolves identifiers", {
   expect_equal(ab_match_budget(2025)$budget, "2025-26")
   expect_equal(ab_match_budget("2019")$budget, "2019-20")
   expect_equal(ab_match_budget("2022-23-oct")$budget, "2022-23-oct")
-  expect_error(ab_match_budget("2024-25", historical = TRUE),
-               class = "ab_not_published")
   expect_error(ab_match_budget("1999-00"), "Unknown budget")
   expect_error(ab_match_budget(c("2025-26", "2026-27")), "single value")
 })

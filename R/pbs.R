@@ -24,8 +24,10 @@
 #'   `appropriation_type`, `description` (`NA` where the release has
 #'   none), `year`, `basis` (what the figure is, e.g.
 #'   `"actual_expenses"` or `"forward_estimate"`, where the release says;
-#'   otherwise `NA`), `value` (AUD thousand, as published),
-#'   `source_document` and `source_table`.
+#'   otherwise `NA`), `value` (AUD thousand, as published), `nfp`
+#'   (`TRUE` where the release marks the figure "nfp", not for
+#'   publication, which `value` holds as `NA`), `source_document` and
+#'   `source_table`.
 #'
 #' @details Program names and outcome statements change between
 #'   budgets as entities restructure, so matching programs across years
@@ -84,10 +86,12 @@ ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
 ab_fetch_pbs <- function(id, slug, stage, cache = TRUE) {
   pkg <- ab_ckan_package(slug)
   res <- ab_ckan_find(pkg, c("line.?items?", "program.?expense"),
-                      exclude = "\\.zip$")
+    exclude = "\\.zip$"
+  )
   if (is.null(res)) {
     cli::cli_abort("No program expense line items in {.val {slug}}.",
-                   class = "ab_not_published")
+      class = "ab_not_published"
+    )
   }
   path <- ab_resource_file(res, cache = cache)
   df <- ab_parse_pbs(ab_read_table_file(path), budget = id, stage = stage)
@@ -104,14 +108,20 @@ ab_fetch_pbs <- function(id, slug, stage, cache = TRUE) {
 ab_read_table_file <- function(path) {
   sig <- readBin(path, "raw", n = 4L)
   is_zip <- identical(sig[1:2], as.raw(c(0x50, 0x4b)))
-  if (!is_zip) return(ab_read_csv_matrix(path))
+  if (!is_zip) {
+    return(ab_read_csv_matrix(path))
+  }
   for (s in readxl::excel_sheets(path)) {
-    x <- readxl::read_excel(path, sheet = s, col_names = FALSE,
-                            col_types = "text", .name_repair = "minimal")
+    x <- readxl::read_excel(path,
+      sheet = s, col_names = FALSE,
+      col_types = "text", .name_repair = "minimal"
+    )
     m <- as.matrix(x)
     m[is.na(m)] <- ""
     dimnames(m) <- NULL
-    if (any(tolower(trimws(m[seq_len(min(nrow(m), 20L)), ])) == "portfolio")) return(m)
+    if (any(tolower(trimws(m[seq_len(min(nrow(m), 20L)), ])) == "portfolio")) {
+      return(m)
+    }
   }
   cli::cli_abort("No sheet with a {.val Portfolio} header in {.file {basename(path)}}.")
 }
@@ -120,24 +130,30 @@ ab_read_table_file <- function(path) {
 #' @noRd
 ab_parse_pbs <- function(m, budget, stage) {
   top <- seq_len(min(nrow(m), 20L))
-  hr <- which(vapply(top, function(i) any(tolower(trimws(m[i, ])) == "portfolio"),
-                     logical(1)))
+  hr <- which(vapply(
+    top, function(i) any(tolower(trimws(m[i, ])) == "portfolio"),
+    logical(1)
+  ))
   if (length(hr) == 0L) {
     cli::cli_abort("No {.val Portfolio} header row in the line-items file.",
-                   class = "ab_layout_changed")
+      class = "ab_layout_changed"
+    )
   }
   hr <- hr[1L]
   raw_names <- trimws(m[hr, ])
   nm <- ab_snake(raw_names)
-  alias <- c(department_agency = "entity", agency_name = "entity",
-             agency = "entity", entity_name = "entity")
+  alias <- c(
+    department_agency = "entity", agency_name = "entity",
+    agency = "entity", entity_name = "entity"
+  )
   nm[nm %in% names(alias)] <- alias[nm[nm %in% names(alias)]]
   # Year headers are "2025-26", or carry the basis of the figure, e.g.
   # "2023-24_Actual_expenses" or "2024-25 Revised_estimated_expenses".
   year_cols <- which(grepl("^\\d{4}-\\d{2}($|[ _])", raw_names))
   if (length(year_cols) == 0L) {
     cli::cli_abort("No year columns in the line-items file.",
-                   class = "ab_layout_changed")
+      class = "ab_layout_changed"
+    )
   }
   body <- m[-seq_len(hr), , drop = FALSE]
   get <- function(col) {
@@ -166,11 +182,17 @@ ab_parse_pbs <- function(m, budget, stage) {
   basis[!nzchar(basis)] <- NA_character_
   long$year <- rep(substr(yr, 1L, 7L), each = nrow(ids))
   long$basis <- rep(basis, each = nrow(ids))
-  long$value <- ab_parse_number(as.vector(body[, year_cols, drop = FALSE]))
-  long <- long[, c("budget", "stage", "portfolio", "entity", "outcome",
-                   "program", "expense_type", "appropriation_type",
-                   "description", "year", "basis", "value", "source_document",
-                   "source_table")]
+  raw <- trimws(as.vector(body[, year_cols, drop = FALSE]))
+  long$value <- ab_parse_number(raw)
+  # "nfp": not for publication (commercial-in-confidence or national
+  # security), as distinct from a blank cell
+  long$nfp <- !is.na(raw) & tolower(raw) == "nfp"
+  long <- long[, c(
+    "budget", "stage", "portfolio", "entity", "outcome",
+    "program", "expense_type", "appropriation_type",
+    "description", "year", "basis", "value", "nfp", "source_document",
+    "source_table"
+  )]
   rownames(long) <- NULL
   long
 }

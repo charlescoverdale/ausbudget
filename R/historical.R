@@ -2,25 +2,27 @@
 
 #' Historical Australian Government fiscal data
 #'
-#' Returns one of the eleven historical tables from Budget Paper No. 1
-#' ("Historical Australian Government Data") as a tidy long data
-#' frame. The same call works across budgets: the statement moved
-#' between Statement 10 and Statement 11 and the published files
-#' changed layout four times, but the table is chosen by what it
-#' measures. The tables are bundled with the package, so no internet
-#' connection is needed; [ab_data_info()] shows when they were last
-#' refreshed from data.gov.au.
+#' Returns one of the eleven historical tables ("Historical Australian
+#' Government Data") as a tidy long data frame, as published in any
+#' Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget
+#' Outcome (FBO) since 2017-18. The same call works across editions:
+#' the tables sit in Budget Paper No. 1 Statement 10 or 11, MYEFO
+#' Appendix E and FBO Appendix B, and are chosen by what they measure.
+#' The tables are bundled with the package, so no internet connection
+#' is needed; [ab_data_info()] shows where each came from.
 #'
 #' @param table Which table: a key from [ab_tables()] such as
 #'   `"cash"`, `"net_debt"` or `"accrual"`, or its number (1 to 11).
-#' @param budget Which budget's edition of the table: `"latest"`
-#'   (default), a budget identifier from [ab_budgets()] such as
-#'   `"2025-26"`, or the year its financial year starts (`2025`).
+#' @param edition Which edition: `"latest"` (default, the most recent
+#'   release holding the table), `"budget"`, `"myefo"` or `"fbo"` for
+#'   the most recent of that kind, an identifier from [ab_editions()]
+#'   such as `"2025-26"`, `"myefo-2025-26"` or `"fbo-2024-25"`, or the
+#'   year a budget's financial year starts (`2025`).
 #'
 #' @return An `ab_tbl` data frame, one row per year and series, with
 #'   columns:
 #'   \describe{
-#'     \item{budget}{Budget edition the figures come from.}
+#'     \item{edition}{Edition the figures come from.}
 #'     \item{table}{Table key.}
 #'     \item{sector}{Institutional sector, `"general_government"`
 #'       except in the sector tables.}
@@ -31,18 +33,27 @@
 #'     \item{year}{Financial year, e.g. `"2024-25"`.}
 #'     \item{value}{Numeric value; `NA` where the source marks the
 #'       figure as not available, 0 where it marks it as nil.}
-#'     \item{estimate}{`TRUE` for years the budget reports as estimates
-#'       rather than outcomes.}
+#'     \item{estimate}{`TRUE` for years the edition reports as
+#'       estimates rather than outcomes. A Final Budget Outcome has
+#'       none.}
 #'   }
 #'
-#' @details Budget Paper No. 1 notes that series are affected by
-#'   changes in accounting standards and classification over time:
-#'   cash data before 1999-00 are on a different basis, and accrual
-#'   data start in 1996-97. Read the notes to the statement before
-#'   comparing across those breaks. The 2017-18, March and October
-#'   2022-23, and 2024-25 Budgets did not publish these tables on
-#'   data.gov.au, and the 2018-19 to 2020-21 Budgets published tables
-#'   1, 3 and 4 only.
+#' @details The Final Budget Outcome is the audited-basis outcome for
+#'   the year just ended, published each September; use it, or the
+#'   latest edition, as the ground truth for past years. Series are
+#'   affected by changes in accounting standards and classification
+#'   over time: cash data before 1999-00 are on a different basis, and
+#'   accrual data start in 1996-97. Read the notes to the statement
+#'   before comparing across those breaks.
+#'
+#'   Tables come from the data.gov.au CSV files where Treasury published
+#'   them (2018-19 to 2026-27 Budgets, except the March and October
+#'   2022-23 and 2024-25 Budgets) and otherwise from the documents on
+#'   budget.gov.au. Where both exist they agree to the published
+#'   rounding. Tables 6, 9 and 10 are printed on rotated pages in the
+#'   2017-18 to 2021-22 PDF documents and are not read from them, so
+#'   those editions hold eight tables unless data.gov.au carries the
+#'   rest. No copy of the 2022-23 MYEFO is on budget.gov.au.
 #'
 #' @family historical
 #' @export
@@ -50,28 +61,34 @@
 #' cash <- ab_historical("cash")
 #' subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
 #'
+#' # The audited outcome for 2024-25, from the Final Budget Outcome
+#' fbo <- ab_historical("cash", edition = "fbo-2024-25")
+#' subset(fbo, year == "2024-25" & unit == "aud_m")
+#'
 #' # The same table as published in an earlier budget
-#' ab_historical("net_debt", budget = "2019-20")
-ab_historical <- function(table = "cash", budget = "latest") {
+#' ab_historical("net_debt", edition = "2019-20")
+ab_historical <- function(table = "cash", edition = "latest") {
   spec <- ab_match_table(table)
-  b <- ab_match_budget(budget, historical = TRUE)
+  e <- ab_match_edition(edition, table = spec$key)
   h <- ab_bundle_get("hist")
-  df <- h[h$budget == b$budget & h$table == spec$key, , drop = FALSE]
+  df <- h[h$edition == e$edition & h$table == spec$key, , drop = FALSE]
   if (nrow(df) == 0L) {
     tabs <- ab_tables()
-    have <- sort(tabs$number[tabs$table %in% unique(h$table[h$budget == b$budget])])
+    # nolint next: object_usage_linter. `have` is used in the cli message.
+    have <- sort(tabs$number[tabs$table %in% unique(h$table[h$edition == e$edition])])
     cli::cli_abort(c(
-      "{b$label} did not publish table {spec$number} ({.val {spec$key}}) in machine-readable form.",
-      "i" = "Tables available for this budget: {.val {have}}."
+      "{e$label} is not held with table {spec$number} ({.val {spec$key}}).",
+      "i" = "Tables held for this edition: {.val {have}}."
     ), class = "ab_not_published")
   }
   rownames(df) <- NULL
-  src <- ab_source_row("historical", b$budget)
+  src <- ab_sources_for("historical", e$edition)
   new_ab_tbl(
     df,
-    title = paste0(b$label, ", Budget Paper No. 1, Table ",
-                   b$hist_statement, ".", spec$number, ": ", spec$title),
-    source = src$url, licence = src$licence, updated = src$updated
+    title = paste0(e$label, ", historical table ", spec$number, ": ", spec$title),
+    source = if (nrow(src)) paste(unique(src$url), collapse = " ; ") else "https://budget.gov.au",
+    licence = if (nrow(src)) paste(unique(src$licence), collapse = "; ") else NULL,
+    updated = if (nrow(src)) max(src$updated) else NULL
   )
 }
 
@@ -80,14 +97,18 @@ ab_historical <- function(table = "cash", budget = "latest") {
 #' @noRd
 ab_bp1_files <- function(b, cache = TRUE) {
   key <- paste0("bp1_", b$budget)
-  if (!is.null(.ab_env[[key]])) return(.ab_env[[key]])
+  if (!is.null(.ab_env[[key]])) {
+    return(.ab_env[[key]])
+  }
 
   pkg <- ab_ckan_package(b$slug)
   res <- ab_ckan_find(pkg, c("paper.?no\\.?\\s*1\\b", "bp1"),
-                      exclude = "paper.?no\\.?\\s*4|bp4|pbs")
+    exclude = "paper.?no\\.?\\s*4|bp4|pbs"
+  )
   if (is.null(res)) {
     cli::cli_abort("No Budget Paper No. 1 tables found in {.val {b$slug}}.",
-                   class = "ab_not_published")
+      class = "ab_not_published"
+    )
   }
   zip <- ab_resource_file(res, cache = cache)
   exdir <- file.path(tempdir(), "ausbudget", ab_digest(zip))
@@ -95,8 +116,10 @@ ab_bp1_files <- function(b, cache = TRUE) {
     dir.create(exdir, recursive = TRUE)
     utils::unzip(zip, exdir = exdir)
   }
-  csvs <- list.files(exdir, pattern = "\\.csv$", recursive = TRUE,
-                     full.names = TRUE, ignore.case = TRUE)
+  csvs <- list.files(exdir,
+    pattern = "\\.csv$", recursive = TRUE,
+    full.names = TRUE, ignore.case = TRUE
+  )
   statement <- b$hist_statement
   if (is.na(statement)) statement <- ab_detect_hist_statement(csvs)
   files <- if (is.na(statement)) character(0) else ab_index_hist_files(csvs, statement)
@@ -165,7 +188,9 @@ ab_table_ids <- function(paths) {
 ab_detect_hist_statement <- function(paths) {
   id <- ab_table_ids(paths)
   id <- id[!is.na(id$statement), , drop = FALSE]
-  if (nrow(id) == 0L) return(NA_integer_)
+  if (nrow(id) == 0L) {
+    return(NA_integer_)
+  }
   n <- tapply(id$table, id$statement, function(t) length(unique(t)))
   cand <- as.integer(names(n)[n >= 8L])
   if (length(cand) == 0L) NA_integer_ else max(cand)
@@ -178,8 +203,8 @@ ab_detect_hist_statement <- function(paths) {
 #' @noRd
 ab_read_csv_matrix <- function(path) {
   bytes <- readBin(path, "raw", n = file.info(path)$size)
-  if (length(bytes) >= 3L &&
-      identical(bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) {
+  has_bom <- length(bytes) >= 3L && identical(bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf)))
+  if (has_bom) {
     bytes <- bytes[-(1:3)]
   }
   bytes <- bytes[bytes != as.raw(0)]
@@ -190,13 +215,15 @@ ab_read_csv_matrix <- function(path) {
   Encoding(txt) <- "UTF-8"
   con <- textConnection(txt)
   on.exit(close(con), add = TRUE)
-  n <- max(utils::count.fields(con, sep = ",", quote = "\"",
-                               blank.lines.skip = TRUE), na.rm = TRUE)
-  x <- utils::read.csv(text = txt, header = FALSE, colClasses = "character",
-                       col.names = paste0("V", seq_len(n)), fill = TRUE,
-                       na.strings = character(0), quote = "\"",
-                       comment.char = "", blank.lines.skip = TRUE,
-                       check.names = FALSE, encoding = "UTF-8")
+  fields <- utils::count.fields(con, sep = ",", quote = "\"", blank.lines.skip = TRUE)
+  n <- max(fields, na.rm = TRUE)
+  x <- utils::read.csv(
+    text = txt, header = FALSE, colClasses = "character",
+    col.names = paste0("V", seq_len(n)), fill = TRUE,
+    na.strings = character(0), quote = "\"",
+    comment.char = "", blank.lines.skip = TRUE,
+    check.names = FALSE, encoding = "UTF-8"
+  )
   m <- as.matrix(x)
   m[is.na(m)] <- ""
   dimnames(m) <- NULL
@@ -211,11 +238,20 @@ ab_read_csv_matrix <- function(path) {
 #' 2025-26 files, trailing commas in 2021-22) are dropped.
 #' @noRd
 ab_parse_hist_csv <- function(path) {
-  m <- ab_read_csv_matrix(path)
+  ab_parse_hist_matrix(ab_read_csv_matrix(path), basename(path))
+}
+
+#' Split a historical table's cells into header, years and values
+#' @noRd
+ab_parse_hist_matrix <- function(m, file) {
+  m[] <- gsub("\u2013|\u2212", "-", m)
+  m[] <- gsub("\u00a0", " ", m)
   first <- trimws(m[, 1])
   is_year <- grepl("^\\d{4}\\s*-\\s*\\d{2}", first)
   if (!any(is_year)) {
-    cli::cli_abort("No financial-year rows found in {.file {basename(path)}}.")
+    cli::cli_abort("No financial-year rows found in {.file {file}}.",
+      class = "ab_layout_changed"
+    )
   }
   first_data <- which(is_year)[1L]
   header <- m[seq_len(first_data - 1L), , drop = FALSE]
@@ -223,23 +259,37 @@ ab_parse_hist_csv <- function(path) {
   year <- sub("^(\\d{4})\\s*-\\s*(\\d{2}).*$", "\\1-\\2", trimws(data[, 1]))
   vals <- data[, -1, drop = FALSE]
   keep <- apply(vals, 2, function(v) any(nzchar(trimws(v))))
+  vals <- vals[, keep, drop = FALSE]
+  # Merged cells in some Word tables put a column's figure one cell to
+  # the left or right from row to row. When every row has the same
+  # number of figures, closing up the gaps realigns them.
+  filled <- matrix(nzchar(trimws(vals)), nrow(vals))
+  n <- rowSums(filled)
+  if (length(n) && all(n == n[1L]) && n[1L] < ncol(vals)) {
+    vals <- t(vapply(
+      seq_len(nrow(vals)), function(i) vals[i, filled[i, ]],
+      character(n[1L])
+    ))
+    if (n[1L] == 1L) vals <- t(vals)
+  }
   list(
     year = year,
-    values = vals[, keep, drop = FALSE],
-    header = tolower(paste(header[nzchar(header)], collapse = " ")),
-    file = basename(path)
+    values = vals,
+    header = tolower(paste(header[nzchar(trimws(header))], collapse = " ")),
+    file = file
   )
 }
 
 #' Turn a parsed historical table into the long data frame
 #' @noRd
-ab_hist_long <- function(parsed, spec, b) {
+ab_hist_long <- function(parsed, spec, edition, first_estimate) {
   cols <- spec$cols
   nv <- ncol(parsed$values)
   if (nv != nrow(cols)) {
     cli::cli_abort(c(
-      "Table {.val {spec$key}} in Budget {b$budget} has {nv} value column{?s}; ausbudget expects {nrow(cols)}.",
-      "i" = "The published layout may have changed. Please report it at {.url https://github.com/charlescoverdale/ausbudget/issues}."
+      "Table {.val {spec$key}} in edition {edition} has {nv} value column{?s}; ausbudget expects {nrow(cols)}.",
+      "i" = "The published layout may have changed.",
+      "i" = "Please report it at {.url https://github.com/charlescoverdale/ausbudget/issues}."
     ), class = "ab_layout_changed")
   }
   ok <- vapply(spec$check, function(p) grepl(p, parsed$header, perl = TRUE), logical(1))
@@ -250,13 +300,14 @@ ab_hist_long <- function(parsed, spec, b) {
     ), class = "ab_layout_changed")
   }
   if (anyDuplicated(parsed$year)) {
-    cli::cli_abort("Table {.val {spec$key}} in Budget {b$budget} repeats a year.",
-                   class = "ab_layout_changed")
+    cli::cli_abort("Table {.val {spec$key}} in edition {edition} repeats a year.",
+      class = "ab_layout_changed"
+    )
   }
   ny <- length(parsed$year)
-  est_from <- ab_fy_start(b$first_estimate)
+  est_from <- ab_fy_start(first_estimate)
   df <- data.frame(
-    budget = b$budget,
+    edition = edition,
     table = spec$key,
     sector = rep(cols$sector, each = ny),
     series = rep(cols$series, each = ny),

@@ -1,7 +1,7 @@
 parse_fixture <- function(file, table, budget) {
   spec <- ab_match_table(table)
   b <- ab_match_budget(budget, historical = TRUE)
-  ab_hist_long(ab_parse_hist_csv(fixture(file)), spec, b)
+  ab_hist_long(ab_parse_hist_csv(fixture(file)), spec, b$budget, b$first_estimate)
 }
 
 val <- function(d, series, unit, year, sector = "general_government") {

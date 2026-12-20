@@ -9,6 +9,8 @@ ab_forecast_errors(
   unit = "pct_gdp",
   table = "cash",
   sector = "general_government",
+  type = c("budget", "myefo"),
+  outcome = c("latest", "first"),
   vintages = NULL
 )
 }
@@ -22,31 +24,45 @@ ab_forecast_errors(
 
 \item{sector}{Institutional sector. Default \code{"general_government"}.}
 
-\item{vintages}{Optional output of \code{\link[=ab_vintages]{ab_vintages()}}. Outcomes are
-taken from the most recent budget it contains, so do not drop the
-latest budget from it.}
+\item{type}{Which kinds of edition: \code{"budget"}, \code{"myefo"} or both
+(default). Final Budget Outcomes report outcomes only; see
+\code{\link[=ab_forecast_errors]{ab_forecast_errors()}}.}
+
+\item{outcome}{Which outcome to compare with: \code{"latest"} (default),
+the figure in the most recent edition that reports the year as an
+outcome, revisions included; or \code{"first"}, the first published
+outcome, normally the Final Budget Outcome for that year, which is
+closest to the data the forecasters were aiming at.}
+
+\item{vintages}{Optional output of \code{\link[=ab_vintages]{ab_vintages()}}, to compute errors
+for a subset of editions. Its series is used.}
 }
 \value{
-An \code{ab_tbl} data frame with columns \code{budget}, \code{released},
-\code{year}, \code{horizon}, \code{forecast}, \code{outcome} and \code{error}, for every
-estimate whose outcome is now known.
+An \code{ab_tbl} data frame with columns \code{edition}, \code{type},
+\code{released}, \code{year}, \code{horizon}, \code{forecast}, \code{outcome},
+\code{outcome_edition} (where the outcome comes from) and \code{error}, for
+every estimate whose outcome is now known.
 }
 \description{
-Compares each budget's estimates with the outcome later published,
-taken from the latest budget's historical tables. The error is the
-outcome minus the forecast, so a positive error on the underlying
-cash balance means the budget turned out better than forecast.
+Compares each Budget's and MYEFO's estimates with the outcome later
+published. The error is the outcome minus the forecast, so a positive
+error on the underlying cash balance means the year turned out better
+than forecast.
 }
 \details{
-Outcomes come from the most recent budget, which
-incorporates revisions and any reclassification since the forecast
-was made. Some of the error is therefore definitional rather than
-a forecasting miss; the Budget Paper No. 1 notes describe the
-breaks. Shares of GDP also move with revisions to GDP itself.
+Outcomes come from the bundled Budgets, MYEFOs and Final
+Budget Outcomes, so every year from 2016-17 has one. With
+\code{outcome = "latest"} some of the error is definitional (later
+reclassification or accounting changes) rather than a forecasting
+miss; \code{outcome = "first"} removes most of that. Shares of GDP also
+move with revisions to GDP itself.
 }
 \examples{
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")
-aggregate(error ~ horizon, data = err, FUN = mean)
+aggregate(error ~ type + horizon, data = err, FUN = mean)
+
+# Against the first published outcome (the Final Budget Outcome)
+first <- ab_forecast_errors("receipts", unit = "aud_m", outcome = "first")
 }
 \seealso{
 Other historical:

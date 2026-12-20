@@ -1,0 +1,9 @@
+linters: lintr::linters_with_defaults(
+    line_length_linter = lintr::line_length_linter(120),
+    object_name_linter = lintr::object_name_linter(c("snake_case", "SNAKE_CASE", "symbols"))
+  )
+exclusions: list(
+    "data-raw",
+    "tests/testthat" = list(object_usage_linter = Inf)
+  )
+encoding: "UTF-8"

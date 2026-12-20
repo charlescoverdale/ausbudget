@@ -13,12 +13,11 @@ A data frame with columns \code{table} (key passed to
 names) and \code{units}.
 }
 \description{
-The historical Australian Government data statement in Budget Paper
-No. 1 has carried the same eleven tables, in the same order, since
-the 2018-19 Budget, although the statement moved between Statement
-10 and Statement 11. ausbudget names each table by what it measures.
-Budgets up to 2020-21 published only tables 1, 3 and 4 in
-machine-readable form.
+The historical Australian Government data published with every
+Budget (Budget Paper No. 1 Statement 10 or 11), MYEFO (Appendix E)
+and Final Budget Outcome (Appendix B) has carried the same eleven
+tables, in the same order, since 2017-18. ausbudget names each table
+by what it measures.
 }
 \examples{
 ab_tables()
@@ -26,6 +25,7 @@ ab_tables()
 \seealso{
 Other budgets:
 \code{\link[=ab_budgets]{ab_budgets()}},
-\code{\link[=ab_data_info]{ab_data_info()}}
+\code{\link[=ab_data_info]{ab_data_info()}},
+\code{\link[=ab_editions]{ab_editions()}}
 }
 \concept{budgets}

@@ -9,8 +9,9 @@ test_that("PBS line items reshape to long form", {
   expect_type(d$value, "double")
   expect_named(d, c("budget", "stage", "portfolio", "entity", "outcome",
                     "program", "expense_type", "appropriation_type",
-                    "description", "year", "basis", "value",
+                    "description", "year", "basis", "value", "nfp",
                     "source_document", "source_table"))
+  expect_false(any(d$nfp))
 })
 
 test_that("year headers with a basis suffix are split", {
@@ -26,6 +27,7 @@ test_that("year headers with a basis suffix are split", {
   expect_equal(d$year, c("2023-24", "2024-25"))
   expect_equal(d$basis, c("actual_expenses", "revised_estimated_expenses"))
   expect_equal(d$value, c(1000, NA))
+  expect_equal(d$nfp, c(FALSE, TRUE))
   expect_equal(unique(d$appropriation_type), "Departmental appropriation")
   expect_equal(unique(d$entity), "ATO")
 })

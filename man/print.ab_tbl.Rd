@@ -18,7 +18,8 @@ Invisibly returns \code{x}.
 }
 \description{
 Prints a short provenance header (title, source, licence, the date
-data.gov.au last updated the file, and size), then the data frame.
+the publisher last updated or released the file, and size), then the
+data frame.
 }
 \examples{
 x <- data.frame(year = c("2024-25", "2025-26"), value = c(-1.0, -1.5))

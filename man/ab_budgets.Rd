@@ -10,22 +10,21 @@ ab_budgets()
 A data frame with columns \code{budget} (identifier used by the
 other functions), \code{label}, \code{released} (date delivered),
 \code{historical} (whether the historical tables are held),
-\code{hist_statement} (the Budget Paper No. 1 statement that holds them),
-\code{pbs} (whether Portfolio Budget Statements line items are held)
-and \code{slug} (the data.gov.au dataset).
+\code{hist_statement} (the Budget Paper No. 1 statement that holds them,
+where data.gov.au carries it), \code{pbs} (whether Portfolio Budget
+Statements line items are held) and \code{slug} (the data.gov.au
+dataset).
 }
 \description{
 One row per budget, with the date it was delivered, the data.gov.au
-dataset that carries its tables, and which parts of it are
-available in machine-readable form. The historical tables of Budget
-Paper No. 1 are on data.gov.au for seven budgets: the March and
-October 2022-23 Budgets and the 2024-25 Budget published other
-tables only.
+dataset that carries its Portfolio Budget Statements tables, and
+which parts of it are held. \code{\link[=ab_editions]{ab_editions()}} lists the MYEFOs and
+Final Budget Outcomes as well.
 }
 \details{
 The data for every budget listed are bundled with the package.
-When a new budget is released, the maintainer's refresh finds it on
-data.gov.au and it appears here in the next version.
+When a new budget is released, the maintainer's refresh finds it and
+it appears here in the next version.
 }
 \examples{
 ab_budgets()
@@ -33,6 +32,7 @@ ab_budgets()
 \seealso{
 Other budgets:
 \code{\link[=ab_data_info]{ab_data_info()}},
+\code{\link[=ab_editions]{ab_editions()}},
 \code{\link[=ab_tables]{ab_tables()}}
 }
 \concept{budgets}

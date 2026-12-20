@@ -1,22 +1,28 @@
 Package: ausbudget
 Title: Australian Commonwealth Budget Tables as Tidy Data
-Version: 0.0.0.9000
-Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
-      comment = c(ORCID = "0009-0005-0405-6153"))
-Description: The machine-readable tables behind the Australian
-    Government Budget, as published on 'data.gov.au'
-    <https://data.gov.au/>, bundled as tidy long data frames so they
-    work offline and give the same answer on every machine. Covers the
-    historical Australian Government data tables in Budget Paper No. 1
-    (cash and accrual aggregates, net debt, Australian Government
-    Securities on issue, net worth and institutional sector tables,
-    back to 1970-71), the Department of Finance Monthly Financial
-    Statements, and Portfolio Budget Statements program expense line
-    items. Tables are matched by what they measure rather than by
-    statement number, so the same call works across budgets that
-    renumbered them. Forecast vintages are assembled from successive
-    budgets, with helpers for forecast-error analysis.
+Version: 0.1.0
+Authors@R: c(
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre", "cph"),
+      comment = c(ORCID = "0009-0005-0405-6153")),
+    person("Commonwealth of Australia", role = "cph",
+      comment = "bundled budget data, see inst/COPYRIGHTS")
+  )
+Description: The Australian Government's budget numbers, bundled as tidy
+    long data frames so they work offline and give the same answer on
+    every machine. Covers the historical fiscal tables (cash and accrual
+    aggregates, net debt, Australian Government Securities on issue, net
+    worth and institutional sector tables, back to 1970-71) and
+    Treasury's economic forecasts from every Budget and Mid-Year
+    Economic and Fiscal Outlook since 2017-18, the outcomes reported in
+    each Final Budget Outcome, the Department of Finance Monthly
+    Financial Statements, and Portfolio Budget Statements program
+    expense line items. Sources are the machine-readable releases on
+    'data.gov.au' <https://data.gov.au/> and the budget documents on
+    'budget.gov.au' <https://budget.gov.au/>. Tables are matched by
+    what they measure rather than by statement number, so the same call
+    works across releases that renumbered them, and forecast vintages
+    are stacked across releases with helpers for scoring forecasts
+    against outcomes.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -30,10 +36,12 @@ Suggests:
     httr2 (>= 1.0.0),
     jsonlite,
     knitr,
+    pdftools,
     readxl (>= 1.4.0),
     rmarkdown,
     testthat (>= 3.0.0),
-    withr
+    withr,
+    xml2
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://charlescoverdale.github.io/ausbudget/, https://github.com/charlescoverdale/ausbudget

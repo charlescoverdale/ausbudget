@@ -7,7 +7,7 @@
 #' Stop unless the packages needed to refresh the data are installed
 #' @noRd
 ab_require_builder <- function() {
-  need <- c("httr2", "jsonlite", "readxl")
+  need <- c("httr2", "jsonlite", "readxl", "xml2", "pdftools")
   miss <- need[!vapply(need, requireNamespace, logical(1), quietly = TRUE)]
   if (length(miss)) {
     cli::cli_abort("Refreshing the data needs {.pkg {miss}}.")
@@ -42,15 +42,23 @@ ab_paes_pool <- function() {
   last <- max(ab_fy_start(r$year))
   now <- as.integer(format(Sys.Date(), "%Y"))
   for (y in seq.int(last + 1L, length.out = max(0L, now - last))) {
-    slug <- sprintf("portfolio-additional-estimates-statements-paes-%s-tables-and-data",
-                    ab_fy_label(y))
-    found <- tryCatch({
-      ab_ckan_package(slug)
-      TRUE
-    }, ab_not_published = function(e) FALSE, ab_unavailable = function(e) FALSE)
+    slug <- sprintf(
+      "portfolio-additional-estimates-statements-paes-%s-tables-and-data",
+      ab_fy_label(y)
+    )
+    found <- tryCatch(
+      {
+        ab_ckan_package(slug)
+        TRUE
+      },
+      ab_not_published = function(e) FALSE,
+      ab_unavailable = function(e) FALSE
+    )
     if (found) {
-      r <- rbind(r, data.frame(year = ab_fy_label(y), slug = slug,
-                               stringsAsFactors = FALSE))
+      r <- rbind(r, data.frame(
+        year = ab_fy_label(y), slug = slug,
+        stringsAsFactors = FALSE
+      ))
     }
   }
   r
@@ -59,10 +67,10 @@ ab_paes_pool <- function() {
 #' Download and parse everything the package bundles
 #'
 #' @param cache Keep downloads in the cache between refreshes.
-#' @return A list with `registry`, `hist`, `mfs`, `pbs`, `sources` and
-#'   `built`, the shape of `ab_bundle`.
+#' @return A list with `registry`, `editions`, `hist`, `economy`, `mfs`,
+#'   `pbs`, `sources` and `built`, the shape of `ab_bundle`.
 #' @noRd
-ab_build_data <- function(cache = TRUE) {
+ab_build_data <- function(cache = TRUE, old = NULL) {
   ab_require_builder()
   reg <- ab_budget_pool(discover = TRUE)
   reg$historical <- FALSE
@@ -71,11 +79,46 @@ ab_build_data <- function(cache = TRUE) {
   pbs <- list()
   src <- list()
   skip <- function(e) NULL
+  # When data.gov.au cannot be reached, keep what the current bundle
+  # holds from it, so budget.gov.au can still be refreshed.
+  carried <- new.env(parent = emptyenv())
+  carried$down <- character(0)
+  unavailable <- function(what) {
+    function(e) {
+      carried$down <- c(carried$down, what)
+      structure(list(), class = "ab_carry")
+    }
+  }
+  carry_src <- function(source, edition) {
+    s <- old$sources
+    if (is.null(s)) {
+      return(NULL)
+    }
+    s[s$source == source & s$edition == edition & grepl("data\\.gov\\.au", s$url), , drop = FALSE]
+  }
 
   for (i in seq_len(nrow(reg))) {
     b <- reg[i, , drop = FALSE]
     cli::cli_progress_step("Budget {b$budget}")
-    files <- tryCatch(ab_bp1_files(b, cache = cache), ab_not_published = skip)
+    files <- tryCatch(ab_bp1_files(b, cache = cache),
+      ab_not_published = skip,
+      ab_unavailable = unavailable(paste("Budget", b$budget, "tables"))
+    )
+    if (inherits(files, "ab_carry")) {
+      h <- old$hist
+      key <- if ("edition" %in% names(h)) "edition" else "budget"
+      d <- h[h[[key]] == b$budget, , drop = FALSE]
+      names(d)[names(d) == "budget"] <- "edition"
+      if (nrow(d)) {
+        hist[[b$budget]] <- d
+        j <- match(b$budget, old$registry$budget)
+        reg$historical[i] <- TRUE
+        reg$hist_statement[i] <- old$registry$hist_statement[j]
+        reg$first_estimate[i] <- old$registry$first_estimate[j]
+        src[[length(src) + 1L]] <- carry_src("historical", b$budget)
+      }
+      files <- character(0)
+    }
     if (length(files) > 0L) {
       b$hist_statement <- attr(files, "statement")
       if (is.na(b$first_estimate)) {
@@ -87,10 +130,11 @@ ab_build_data <- function(cache = TRUE) {
         path <- files[as.character(spec$number)]
         if (is.na(path)) next
         got[[k]] <- tryCatch(
-          ab_hist_long(ab_parse_hist_csv(path), spec, b),
+          ab_hist_long(ab_parse_hist_csv(path), spec, b$budget, b$first_estimate),
           ab_layout_changed = function(e) {
             cli::cli_warn(c("Skipped table {spec$number} of {b$label}.",
-                            "x" = conditionMessage(e)))
+              "x" = conditionMessage(e)
+            ))
             NULL
           }
         )
@@ -109,7 +153,18 @@ ab_build_data <- function(cache = TRUE) {
       }
     }
     p <- tryCatch(ab_fetch_pbs(b$budget, b$slug, "budget", cache = cache),
-                  ab_not_published = skip)
+      ab_not_published = skip,
+      ab_unavailable = unavailable(paste("PBS", b$budget))
+    )
+    if (inherits(p, "ab_carry")) {
+      p <- old$pbs[old$pbs$budget == b$budget & old$pbs$stage == "budget", , drop = FALSE]
+      if (nrow(p)) {
+        pbs[[paste(b$budget, "budget")]] <- p
+        reg$pbs[i] <- TRUE
+        src[[length(src) + 1L]] <- carry_src("pbs", paste(b$budget, "budget"))
+      }
+      p <- NULL
+    }
     if (!is.null(p) && nrow(p) > 0L) {
       rec <- attr(p, "source")
       rec$latest <- max(p$year)
@@ -120,11 +175,97 @@ ab_build_data <- function(cache = TRUE) {
     }
   }
 
+  # Budgets, MYEFOs and Final Budget Outcomes from budget.gov.au: every
+  # table of a MYEFO or Final Budget Outcome, and for a budget the
+  # tables data.gov.au does not carry. The CSV figures are kept where
+  # both exist, since they carry more decimal places.
+  docs <- ab_doc_pool(discover = TRUE)
+  docs$first_estimate <- ab_edition_first_estimate(docs$edition, docs$type, docs$year)
+  docs$tables <- 0L
+  docs$licence <- NA_character_
+  parsed_docs <- list()
+  for (i in seq_len(nrow(docs))) {
+    d <- docs[i, , drop = FALSE]
+    cli::cli_progress_step("{d$label} (budget.gov.au)")
+    path <- tryCatch(ab_doc_fetch(d, cache = cache), ab_unavailable = function(e) {
+      cli::cli_warn(c("Could not download {d$label}.", "x" = conditionMessage(e)))
+      NULL
+    })
+    if (is.null(path)) next
+    docs$licence[i] <- ab_doc_licence(path, d$released)
+    tabs <- ab_doc_tables(path)
+    parsed_docs[[d$edition]] <- tabs
+    have <- unique(hist[[d$edition]]$table)
+    fe <- if (d$edition %in% reg$budget && !is.na(reg$first_estimate[reg$budget == d$edition])) {
+      reg$first_estimate[reg$budget == d$edition]
+    } else {
+      d$first_estimate
+    }
+    found <- ab_doc_hist(tabs, basename(d$url))
+    got <- list()
+    for (k in setdiff(names(found), have)) {
+      got[[k]] <- tryCatch(
+        ab_hist_long(found[[k]], ab_match_table(k), d$edition, fe),
+        ab_layout_changed = function(e) {
+          cli::cli_warn(c("Skipped table {k} of {d$label}.", "x" = conditionMessage(e)))
+          NULL
+        }
+      )
+    }
+    got <- got[!vapply(got, is.null, logical(1))]
+    docs$tables[i] <- length(unique(c(have, names(got))))
+    if (!length(got)) next
+    add <- do.call(rbind, got)
+    rownames(add) <- NULL
+    hist[[d$edition]] <- rbind(hist[[d$edition]], add)
+    if (d$edition %in% reg$budget) {
+      j <- match(d$edition, reg$budget)
+      reg$historical[j] <- TRUE
+      if (is.na(reg$first_estimate[j])) reg$first_estimate[j] <- fe
+    }
+    src[[length(src) + 1L]] <- data.frame(
+      source = "historical", edition = d$edition, file = basename(d$url),
+      updated = d$released, latest = max(add$year[!add$estimate]),
+      licence = docs$licence[i], url = d$url,
+      stringsAsFactors = FALSE
+    )
+  }
+  docs$released[match(reg$budget, docs$edition, nomatch = 0L)] <-
+    reg$released[reg$budget %in% docs$edition]
+
+  # Economic forecasts (Budget Statements 1 and 2, MYEFO Parts 1 and 2)
+  econ <- list()
+  for (i in which(docs$type != "fbo" & docs$edition %in% names(parsed_docs))) {
+    d <- docs[i, , drop = FALSE]
+    e <- ab_doc_econ(
+      parsed_docs[[d$edition]], d$edition, d$type, d$year,
+      d$first_estimate
+    )
+    if (is.null(e) || nrow(e) == 0L) next
+    econ[[d$edition]] <- e
+    src[[length(src) + 1L]] <- data.frame(
+      source = "economy", edition = d$edition, file = basename(d$url),
+      updated = d$released, latest = max(e$year),
+      licence = docs$licence[i], url = d$url,
+      stringsAsFactors = FALSE
+    )
+  }
+
   paes <- ab_paes_pool()
   for (i in seq_len(nrow(paes))) {
     cli::cli_progress_step("Additional Estimates {paes$year[i]}")
     p <- tryCatch(ab_fetch_pbs(paes$year[i], paes$slug[i], "additional", cache = cache),
-                  ab_not_published = skip)
+      ab_not_published = skip,
+      ab_unavailable = unavailable(paste("PAES", paes$year[i]))
+    )
+    if (inherits(p, "ab_carry")) {
+      p <- old$pbs[old$pbs$budget == paes$year[i] & old$pbs$stage == "additional", , drop = FALSE]
+      if (nrow(p)) {
+        pbs[[paste(paes$year[i], "additional")]] <- p
+        src[[length(src) + 1L]] <- carry_src("pbs", paste(paes$year[i], "additional"))
+      }
+      p <- NULL
+    }
     if (!is.null(p) && nrow(p) > 0L) {
       rec <- attr(p, "source")
       rec$latest <- max(p$year)
@@ -138,7 +279,19 @@ ab_build_data <- function(cache = TRUE) {
   for (st in names(ab_mfs_resources())) {
     for (prof in c(FALSE, TRUE)) {
       cli::cli_progress_step("Monthly statements: {st}{if (prof) ' (profile)' else ''}")
-      d <- ab_fetch_monthly(st, profile = prof, cache = cache)
+      d <- tryCatch(ab_fetch_monthly(st, profile = prof, cache = cache),
+        ab_unavailable = unavailable(paste("Monthly statements", st))
+      )
+      if (inherits(d, "ab_carry")) {
+        d <- old$mfs[old$mfs$statement == st & old$mfs$profile == prof, , drop = FALSE]
+        if (nrow(d)) {
+          mfs[[length(mfs) + 1L]] <- d
+          src[[length(src) + 1L]] <- carry_src(
+            "monthly", paste0(st, if (prof) " (profile)" else "")
+          )
+        }
+        next
+      }
       if (is.null(d) || nrow(d) == 0L) next
       rec <- attr(d, "source")
       attr(d, "source") <- NULL
@@ -154,9 +307,35 @@ ab_build_data <- function(cache = TRUE) {
     rownames(out) <- NULL
     out
   }
+  held <- docs$tables > 0L | docs$edition %in% names(econ)
+  editions <- docs[held, c(
+    "edition", "type", "year", "label", "released",
+    "first_estimate", "tables"
+  )]
+  csv_only <- setdiff(names(hist), editions$edition)
+  if (length(csv_only)) {
+    b <- reg[match(csv_only, reg$budget), , drop = FALSE]
+    editions <- rbind(editions, data.frame(
+      edition = b$budget, type = "budget", year = substr(b$budget, 1L, 7L),
+      label = b$label, released = b$released, first_estimate = b$first_estimate,
+      tables = vapply(csv_only, function(e) length(unique(hist[[e]]$table)), integer(1)),
+      stringsAsFactors = FALSE
+    ))
+  }
+  editions <- editions[order(editions$released), , drop = FALSE]
+  rownames(editions) <- NULL
+  down <- carried$down
+  if (length(down)) {
+    cli::cli_warn(c(
+      "data.gov.au was unavailable; kept the bundled copy of {length(down)} part{?s}.",
+      "i" = "{down}"
+    ))
+  }
   list(
     registry = reg,
+    editions = editions,
     hist = bind(hist),
+    economy = bind(econ),
     mfs = bind(mfs),
     pbs = bind(pbs),
     sources = bind(src),
@@ -169,10 +348,21 @@ ab_build_data <- function(cache = TRUE) {
 #'   are identical (the build date is ignored).
 #' @noRd
 ab_bundle_diff <- function(old, new) {
-  if (is.null(old)) return("Initial build of the bundled data.")
+  if (is.null(old)) {
+    return("Initial build of the bundled data.")
+  }
   out <- character(0)
   added <- setdiff(new$registry$budget, old$registry$budget)
   if (length(added)) out <- c(out, paste("New budget:", added))
+  added <- setdiff(new$editions$edition, old$editions$edition)
+  if (length(added) && !is.null(old$editions)) {
+    out <- c(out, paste("New edition:", added))
+  }
+  editions_changed <- !is.null(old$editions) &&
+    !isTRUE(all.equal(old$editions, new$editions, check.attributes = FALSE))
+  if (editions_changed) {
+    out <- c(out, "Editions list: changed")
+  }
   by_key <- function(x, key) split(x, x[[key]], drop = TRUE)
   cmp <- function(o, n, what) {
     lines <- character(0)
@@ -187,15 +377,25 @@ ab_bundle_diff <- function(old, new) {
         rownames(a) <- NULL
         rownames(b) <- NULL
         if (!identical(a, b)) {
-          lines <- c(lines, sprintf("%s %s: changed (%d rows, was %d)", what, k,
-                                    nrow(b), nrow(a)))
+          lines <- c(lines, sprintf(
+            "%s %s: changed (%d rows, was %d)", what, k,
+            nrow(b), nrow(a)
+          ))
         }
       }
     }
     lines
   }
-  out <- c(out, cmp(by_key(old$hist, "budget"), by_key(new$hist, "budget"),
-                    "Historical tables, budget"))
+  hkey <- function(x) by_key(x, if ("edition" %in% names(x)) "edition" else "budget")
+  out <- c(out, cmp(hkey(old$hist), hkey(new$hist), "Historical tables, edition"))
+  if (!is.null(old$economy)) {
+    out <- c(out, cmp(
+      by_key(old$economy, "edition"), by_key(new$economy, "edition"),
+      "Economic forecasts, edition"
+    ))
+  } else if (!is.null(new$economy)) {
+    out <- c(out, sprintf("Economic forecasts: added (%d rows)", nrow(new$economy)))
+  }
   mkey <- function(x) {
     x$key <- paste0(x$statement, ifelse(x$profile, " (profile)", ""))
     by_key(x, "key")
@@ -217,6 +417,16 @@ ab_bundle_diff <- function(old, new) {
   moved <- moved[lo[moved] != ln[moved]]
   if (length(moved)) {
     out <- c(out, sprintf("Latest period, %s: %s -> %s", moved, lo[moved], ln[moved]))
+  }
+  # Provenance alone (a corrected licence or a moved file)
+  prov <- function(s) {
+    s <- s[, intersect(c("source", "edition", "file", "licence", "url"), names(s))]
+    s <- s[do.call(order, unname(as.list(s))), ]
+    rownames(s) <- NULL
+    s
+  }
+  if (!identical(prov(old$sources), prov(new$sources))) {
+    out <- c(out, "Source details: changed")
   }
   out
 }

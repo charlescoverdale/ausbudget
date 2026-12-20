@@ -24,8 +24,10 @@ An \code{ab_tbl} data frame with columns \code{budget}, \code{stage},
 \code{appropriation_type}, \code{description} (\code{NA} where the release has
 none), \code{year}, \code{basis} (what the figure is, e.g.
 \code{"actual_expenses"} or \code{"forward_estimate"}, where the release says;
-otherwise \code{NA}), \code{value} (AUD thousand, as published),
-\code{source_document} and \code{source_table}.
+otherwise \code{NA}), \code{value} (AUD thousand, as published), \code{nfp}
+(\code{TRUE} where the release marks the figure "nfp", not for
+publication, which \code{value} holds as \code{NA}), \code{source_document} and
+\code{source_table}.
 }
 \description{
 Returns the program expense line items that the Department of

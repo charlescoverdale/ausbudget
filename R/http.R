@@ -2,8 +2,10 @@
 
 #' @noRd
 ab_user_agent <- function() {
-  paste0("ausbudget R package/", utils::packageVersion("ausbudget"),
-         " (+https://github.com/charlescoverdale/ausbudget)")
+  paste0(
+    "ausbudget R package/", utils::packageVersion("ausbudget"),
+    " (+https://github.com/charlescoverdale/ausbudget)"
+  )
 }
 
 #' Build a request with the package's defaults
@@ -26,7 +28,8 @@ ab_request <- function(url, timeout = 120) {
 ab_abort_unavailable <- function(message, ..., .envir = parent.frame()) {
   cli::cli_abort(
     c(message,
-      "i" = "data.gov.au may be temporarily unavailable; try again later."),
+      "i" = "The source may be temporarily unavailable; try again later."
+    ),
     class = "ab_unavailable", ..., .envir = .envir
   )
 }
@@ -84,8 +87,9 @@ ab_download <- function(url, version = "", cache = TRUE) {
 #' Refuse a download that is not the file it claims to be
 #'
 #' A maintenance or error page served with HTTP 200 would otherwise be
-#' cached and fail on every later call. Zip and Excel files must start
-#' with the zip signature; nothing may be an HTML page.
+#' cached and fail on every later call. Zip, Excel and Word files must
+#' start with the zip signature and PDFs with "%PDF"; nothing may be an
+#' HTML page.
 #' @noRd
 ab_check_download <- function(path, url, ext = "") {
   size <- file.info(path)$size
@@ -98,9 +102,13 @@ ab_check_download <- function(path, url, ext = "") {
     head <- head[-(1:3)]
   }
   is_html <- !is_zip && grepl("^\\s*<(!doctype html|html)",
-                               rawToChar(head[head != as.raw(0)]),
-                               ignore.case = TRUE, useBytes = TRUE)
-  if (is_html || (ext %in% c(".zip", ".xlsx") && !is_zip)) {
+    rawToChar(head[head != as.raw(0)]),
+    ignore.case = TRUE, useBytes = TRUE
+  )
+  is_pdf <- length(head) >= 4L && identical(head[1:4], charToRaw("%PDF"))
+  not_data <- is_html || (ext %in% c(".zip", ".xlsx", ".docx") && !is_zip) ||
+    (ext == ".pdf" && !is_pdf)
+  if (not_data) {
     ab_abort_unavailable("{.url {url}} returned a web page, not a data file.")
   }
   invisible(path)

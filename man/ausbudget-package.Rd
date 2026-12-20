@@ -57,11 +57,16 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
+\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
+  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID}) [copyright holder]
+}
+
+Other contributors:
+\itemize{
+  \item Commonwealth of Australia (bundled budget data, see inst/COPYRIGHTS) [copyright holder]
 }
 
 }

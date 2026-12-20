@@ -3,18 +3,24 @@
 #' @noRd
 ab_budget_registry <- function() {
   data.frame(
-    budget = c("2017-18", "2018-19", "2019-20", "2020-21", "2021-22",
-               "2022-23", "2022-23-oct", "2023-24", "2024-25", "2025-26",
-               "2026-27"),
-    label = c("Budget 2017-18", "Budget 2018-19", "Budget 2019-20",
-              "Budget 2020-21", "Budget 2021-22",
-              "Budget 2022-23 (March)", "Budget 2022-23 (October)",
-              "Budget 2023-24", "Budget 2024-25", "Budget 2025-26",
-              "Budget 2026-27"),
-    released = as.Date(c("2017-05-09", "2018-05-08", "2019-04-02",
-                         "2020-10-06", "2021-05-11", "2022-03-29",
-                         "2022-10-25", "2023-05-09", "2024-05-14",
-                         "2025-03-25", "2026-05-12")),
+    budget = c(
+      "2017-18", "2018-19", "2019-20", "2020-21", "2021-22",
+      "2022-23", "2022-23-oct", "2023-24", "2024-25", "2025-26",
+      "2026-27"
+    ),
+    label = c(
+      "Budget 2017-18", "Budget 2018-19", "Budget 2019-20",
+      "Budget 2020-21", "Budget 2021-22",
+      "Budget 2022-23 (March)", "Budget 2022-23 (October)",
+      "Budget 2023-24", "Budget 2024-25", "Budget 2025-26",
+      "Budget 2026-27"
+    ),
+    released = as.Date(c(
+      "2017-05-09", "2018-05-08", "2019-04-02",
+      "2020-10-06", "2021-05-11", "2022-03-29",
+      "2022-10-25", "2023-05-09", "2024-05-14",
+      "2025-03-25", "2026-05-12"
+    )),
     slug = c(
       "budget-2017-18-tables-and-data",
       "budget-2018-19",
@@ -35,8 +41,10 @@ ab_budget_registry <- function() {
     # First financial year the historical tables report as an estimate.
     # A March, April or May budget estimates the year then under way; the
     # October 2020 budget came after the 2019-20 outcome was published.
-    first_estimate = c(NA, "2017-18", "2018-19", "2020-21", "2020-21", NA,
-                       NA, "2022-23", NA, "2024-25", "2025-26"),
+    first_estimate = c(
+      NA, "2017-18", "2018-19", "2020-21", "2020-21", NA,
+      NA, "2022-23", NA, "2024-25", "2025-26"
+    ),
     stringsAsFactors = FALSE
   )
 }
@@ -61,13 +69,17 @@ ab_budget_pool <- function(discover = TRUE) {
 #' the registry is used as it stands.
 #' @noRd
 ab_discover_budgets <- function() {
-  if (!is.null(.ab_env$discovered)) return(.ab_env$discovered)
+  if (!is.null(.ab_env$discovered)) {
+    return(.ab_env$discovered)
+  }
   q <- utils::URLencode('title:budget AND title:"portfolio budget statements"',
-                        reserved = TRUE)
+    reserved = TRUE
+  )
   url <- paste0(CKAN_BASE, "/package_search?rows=100&q=", q)
   found <- tryCatch(ab_ckan_json(url, what = "budget datasets"),
-                    ab_unavailable = function(e) NULL,
-                    ab_not_published = function(e) NULL)
+    ab_unavailable = function(e) NULL,
+    ab_not_published = function(e) NULL
+  )
   after <- max(ab_fy_start(ab_budget_registry()$budget))
   out <- ab_budgets_from_search(found$results, after)
   if (!is.null(found)) .ab_env$discovered <- out
@@ -81,13 +93,18 @@ ab_discover_budgets <- function() {
 ab_budgets_from_search <- function(results, after) {
   empty <- ab_budget_registry()[0, , drop = FALSE]
   empty$discovered <- logical(0)
-  if (length(results) == 0L) return(empty)
+  if (length(results) == 0L) {
+    return(empty)
+  }
   title <- vapply(results, function(x) x$title %||% "", character(1))
   pat <- "^Budget\\s+(\\d{4})\\s*-\\s*\\d{2,4}\\s+and\\s+Portfolio\\s+Budget\\s+Statements"
   start <- suppressWarnings(as.integer(
-    sub(paste0(pat, ".*$"), "\\1", title, ignore.case = TRUE, perl = TRUE)))
+    sub(paste0(pat, ".*$"), "\\1", title, ignore.case = TRUE, perl = TRUE)
+  ))
   ok <- grepl(pat, title, ignore.case = TRUE, perl = TRUE) & !is.na(start) & start > after
-  if (!any(ok)) return(empty)
+  if (!any(ok)) {
+    return(empty)
+  }
   results <- results[ok]
   title <- title[ok]
   start <- start[ok]
@@ -143,9 +160,11 @@ ab_cols <- function(...) {
 
 #' @noRd
 ab_sector3 <- function(gg, pnfc, nfps) {
-  c(paste0("general_government/", gg, "/aud_m"),
+  c(
+    paste0("general_government/", gg, "/aud_m"),
     paste0("public_non_financial_corporations/", pnfc, "/aud_m"),
-    paste0("non_financial_public_sector/", nfps, "/aud_m"))
+    paste0("non_financial_public_sector/", nfps, "/aud_m")
+  )
 }
 
 #' The eleven historical tables, keyed by what they measure
@@ -159,117 +178,161 @@ ab_table_registry <- function() {
     cash = list(
       number = 1L, start = "1970-71",
       title = "Receipts, payments, net Future Fund earnings and underlying cash balance",
-      cols = ab_cols("receipts/aud_m", "receipts/pct_gdp", "payments/aud_m",
-                     "payments/pct_real_growth", "payments/pct_gdp",
-                     "net_future_fund_earnings/aud_m",
-                     "underlying_cash_balance/aud_m",
-                     "underlying_cash_balance/pct_gdp"),
-      check = "future fund"),
+      cols = ab_cols(
+        "receipts/aud_m", "receipts/pct_gdp", "payments/aud_m",
+        "payments/pct_real_growth", "payments/pct_gdp",
+        "net_future_fund_earnings/aud_m",
+        "underlying_cash_balance/aud_m",
+        "underlying_cash_balance/pct_gdp"
+      ),
+      title_re = "net future fund earnings and underlying cash balance",
+      check = "future fund"
+    ),
     headline = list(
       number = 2L, start = "1970-71",
       title = "Net cash flows from investments in financial assets for policy purposes and headline cash balance",
-      cols = ab_cols("receipts/aud_m", "payments/aud_m",
-                     "net_policy_investments/aud_m",
-                     "net_policy_investments/pct_gdp",
-                     "headline_cash_balance/aud_m",
-                     "headline_cash_balance/pct_gdp"),
-      check = "headline"),
+      cols = ab_cols(
+        "receipts/aud_m", "payments/aud_m",
+        "net_policy_investments/aud_m",
+        "net_policy_investments/pct_gdp",
+        "headline_cash_balance/aud_m",
+        "headline_cash_balance/pct_gdp"
+      ),
+      title_re = "headline cash balance",
+      check = "headline"
+    ),
     receipts = list(
       number = 3L, start = "1970-71",
       title = "Taxation receipts, non-taxation receipts and total receipts",
-      cols = ab_cols("tax_receipts/aud_m", "tax_receipts/pct_gdp",
-                     "non_tax_receipts/aud_m", "non_tax_receipts/pct_gdp",
-                     "total_receipts/aud_m", "total_receipts/pct_gdp"),
-      check = "non.?tax\\w*\\s+receipts"),
+      cols = ab_cols(
+        "tax_receipts/aud_m", "tax_receipts/pct_gdp",
+        "non_tax_receipts/aud_m", "non_tax_receipts/pct_gdp",
+        "total_receipts/aud_m", "total_receipts/pct_gdp"
+      ),
+      title_re = "taxation receipts, non.?taxation receipts and total receipts",
+      check = "non.?tax\\w*\\s+receipts"
+    ),
     net_debt = list(
       number = 4L, start = "1970-71",
       title = "Net debt and net interest payments",
-      cols = ab_cols("net_debt/aud_m", "net_debt/pct_gdp",
-                     "net_interest_payments/aud_m",
-                     "net_interest_payments/pct_gdp"),
-      check = "net debt"),
+      cols = ab_cols(
+        "net_debt/aud_m", "net_debt/pct_gdp",
+        "net_interest_payments/aud_m",
+        "net_interest_payments/pct_gdp"
+      ),
+      title_re = "net debt and net interest payments(?!.*per capita)",
+      check = "net debt"
+    ),
     ags = list(
       number = 5L, start = "1970-71",
       title = "Face value of Australian Government Securities (AGS) on issue and interest paid",
-      cols = ab_cols("ags_on_issue/aud_m", "ags_on_issue/pct_gdp",
-                     "ags_treasurers_direction/aud_m",
-                     "ags_treasurers_direction/pct_gdp",
-                     "interest_paid/aud_m", "interest_paid/pct_gdp"),
-      check = "ags|securities"),
+      cols = ab_cols(
+        "ags_on_issue/aud_m", "ags_on_issue/pct_gdp",
+        "ags_treasurers_direction/aud_m",
+        "ags_treasurers_direction/pct_gdp",
+        "interest_paid/aud_m", "interest_paid/pct_gdp"
+      ),
+      title_re = "securities|\\(ags\\)",
+      check = "ags|securities"
+    ),
     accrual = list(
       number = 6L, start = "1996-97",
       title = "Revenue, expenses, net operating balance, net capital investment and fiscal balance",
-      cols = ab_cols("revenue/aud_m", "revenue/pct_gdp",
-                     "expenses/aud_m", "expenses/pct_gdp",
-                     "net_operating_balance/aud_m",
-                     "net_operating_balance/pct_gdp",
-                     "net_capital_investment/aud_m",
-                     "net_capital_investment/pct_gdp",
-                     "fiscal_balance/aud_m", "fiscal_balance/pct_gdp"),
-      check = "operating balance"),
+      cols = ab_cols(
+        "revenue/aud_m", "revenue/pct_gdp",
+        "expenses/aud_m", "expenses/pct_gdp",
+        "net_operating_balance/aud_m",
+        "net_operating_balance/pct_gdp",
+        "net_capital_investment/aud_m",
+        "net_capital_investment/pct_gdp",
+        "fiscal_balance/aud_m", "fiscal_balance/pct_gdp"
+      ),
+      title_re = "net operating balance",
+      check = "operating balance"
+    ),
     net_worth = list(
       number = 7L, start = "1999-00",
       title = "Net worth and net financial worth",
-      cols = ab_cols("net_worth/aud_m", "net_worth/pct_gdp",
-                     "net_financial_worth/aud_m",
-                     "net_financial_worth/pct_gdp"),
-      check = "financial worth"),
+      cols = ab_cols(
+        "net_worth/aud_m", "net_worth/pct_gdp",
+        "net_financial_worth/aud_m",
+        "net_financial_worth/pct_gdp"
+      ),
+      title_re = "net worth and net financial worth",
+      check = "financial worth"
+    ),
     revenue = list(
       number = 8L, start = "1999-00",
       title = "Accrual taxation revenue, non-taxation revenue and total revenue",
-      cols = ab_cols("tax_revenue/aud_m", "tax_revenue/pct_gdp",
-                     "non_tax_revenue/aud_m", "non_tax_revenue/pct_gdp",
-                     "total_revenue/aud_m", "total_revenue/pct_gdp"),
-      check = "non.?tax\\w*\\s+revenue"),
+      cols = ab_cols(
+        "tax_revenue/aud_m", "tax_revenue/pct_gdp",
+        "non_tax_revenue/aud_m", "non_tax_revenue/pct_gdp",
+        "total_revenue/aud_m", "total_revenue/pct_gdp"
+      ),
+      title_re = "taxation revenue, non.?taxation revenue and total revenue",
+      check = "non.?tax\\w*\\s+revenue"
+    ),
     sector_cash = list(
       number = 9L, start = "1988-89",
       title = "Cash receipts, payments and surplus by institutional sector",
       cols = ab_cols(ab_sector3(
         c("receipts", "payments", "underlying_cash_balance"),
         c("receipts", "payments", "cash_surplus"),
-        c("receipts", "payments", "cash_surplus"))),
-      check = c("corporations", "receipts")),
+        c("receipts", "payments", "cash_surplus")
+      )),
+      title_re = "cash receipts, payments and surplus by institutional sector",
+      check = c("corporations", "receipts")
+    ),
     sector_accrual = list(
       number = 10L, start = "1996-97",
       title = "Accrual revenue, expenses and fiscal balance by institutional sector",
       cols = ab_cols(ab_sector3(
         c("revenue", "expenses", "fiscal_balance"),
         c("revenue", "expenses", "fiscal_balance"),
-        c("revenue", "expenses", "fiscal_balance"))),
-      check = c("corporations", "revenue")),
+        c("revenue", "expenses", "fiscal_balance")
+      )),
+      title_re = "accrual revenue, expenses and fiscal balance by institutional sector",
+      check = c("corporations", "revenue")
+    ),
     real_per_capita = list(
       number = 11L, start = "1970-71",
-      title = "Receipts, payments, underlying cash balance, net debt and net interest payments in real per capita terms",
-      cols = ab_cols("tax_receipts/aud_real_per_capita",
-                     "non_tax_receipts/aud_real_per_capita",
-                     "total_receipts/aud_real_per_capita",
-                     "payments/aud_real_per_capita",
-                     "underlying_cash_balance/aud_real_per_capita",
-                     "net_debt/aud_real_per_capita",
-                     "net_interest_payments/aud_real_per_capita"),
-      check = c("receipts", "net debt"))
+      title = paste(
+        "Receipts, payments, underlying cash balance, net debt and net interest",
+        "payments in real per capita terms"
+      ),
+      cols = ab_cols(
+        "tax_receipts/aud_real_per_capita",
+        "non_tax_receipts/aud_real_per_capita",
+        "total_receipts/aud_real_per_capita",
+        "payments/aud_real_per_capita",
+        "underlying_cash_balance/aud_real_per_capita",
+        "net_debt/aud_real_per_capita",
+        "net_interest_payments/aud_real_per_capita"
+      ),
+      title_re = "per capita",
+      check = c("receipts", "net debt")
+    )
   )
 }
 
 #' List the budget editions ausbudget knows about
 #'
 #' One row per budget, with the date it was delivered, the data.gov.au
-#' dataset that carries its tables, and which parts of it are
-#' available in machine-readable form. The historical tables of Budget
-#' Paper No. 1 are on data.gov.au for seven budgets: the March and
-#' October 2022-23 Budgets and the 2024-25 Budget published other
-#' tables only.
+#' dataset that carries its Portfolio Budget Statements tables, and
+#' which parts of it are held. [ab_editions()] lists the MYEFOs and
+#' Final Budget Outcomes as well.
 #'
 #' The data for every budget listed are bundled with the package.
-#' When a new budget is released, the maintainer's refresh finds it on
-#' data.gov.au and it appears here in the next version.
+#' When a new budget is released, the maintainer's refresh finds it and
+#' it appears here in the next version.
 #'
 #' @return A data frame with columns `budget` (identifier used by the
 #'   other functions), `label`, `released` (date delivered),
 #'   `historical` (whether the historical tables are held),
-#'   `hist_statement` (the Budget Paper No. 1 statement that holds them),
-#'   `pbs` (whether Portfolio Budget Statements line items are held)
-#'   and `slug` (the data.gov.au dataset).
+#'   `hist_statement` (the Budget Paper No. 1 statement that holds them,
+#'   where data.gov.au carries it), `pbs` (whether Portfolio Budget
+#'   Statements line items are held) and `slug` (the data.gov.au
+#'   dataset).
 #' @family budgets
 #' @export
 #' @examples
@@ -288,14 +351,88 @@ ab_budgets <- function() {
   )
 }
 
+#' List the Budgets, MYEFOs and Final Budget Outcomes held
+#'
+#' Every release whose historical tables or economic forecasts ausbudget
+#' holds. A Budget sets the forecasts; the Mid-Year Economic and Fiscal
+#' Outlook (MYEFO, each December) revises them; the Final Budget
+#' Outcome (FBO, each September) reports the outcome for the year just
+#' ended.
+#'
+#' @param type Optional filter: any of `"budget"`, `"myefo"`, `"fbo"`.
+#'
+#' @return A data frame, in release order, with columns `edition` (the
+#'   identifier passed to [ab_historical()] and friends), `type`,
+#'   `year` (the financial year the release belongs to), `label`,
+#'   `released` (publication date), `first_estimate` (first year the
+#'   edition reports as an estimate; for a Final Budget Outcome, the year
+#'   after its own) and `tables` (number of historical tables held).
+#' @family budgets
+#' @export
+#' @examples
+#' ab_editions()
+#' ab_editions("fbo")
+ab_editions <- function(type = NULL) {
+  e <- ab_bundle_get("editions")
+  if (!is.null(type)) {
+    bad <- setdiff(type, c("budget", "myefo", "fbo"))
+    if (length(bad)) {
+      cli::cli_abort("{.arg type} must be {.val budget}, {.val myefo} or {.val fbo}, not {.val {bad}}.")
+    }
+    e <- e[e$type %in% type, , drop = FALSE]
+  }
+  rownames(e) <- NULL
+  e
+}
+
+#' Resolve an edition argument to its row of the editions table
+#'
+#' Accepts "latest", a type ("budget", "myefo", "fbo") for the most
+#' recent of that kind, an identifier ("2026-27", "myefo-2025-26",
+#' "fbo-2024-25", "2022-23-oct") or the year a budget's financial year
+#' starts (2026 or "2026"). With `table`, only editions holding that
+#' historical table are considered.
+#' @noRd
+ab_match_edition <- function(edition, table = NULL) {
+  if (length(edition) != 1L || is.na(edition)) {
+    cli::cli_abort("{.arg edition} must be a single value.")
+  }
+  e <- ab_bundle_get("editions")
+  pool <- e
+  if (!is.null(table)) {
+    h <- ab_bundle_get("hist")
+    pool <- e[e$edition %in% unique(h$edition[h$table == table]), , drop = FALSE]
+  }
+  x <- tolower(as.character(edition))
+  if (grepl("^\\d{4}$", x)) x <- ab_fy_label(as.integer(x))
+  if (x %in% c("latest", "budget", "myefo", "fbo")) {
+    p <- if (x == "latest") pool else pool[pool$type == x, , drop = FALSE]
+    if (nrow(p) == 0L) cli::cli_abort("No {x} edition holds table {.val {table}}.")
+    return(p[which.max(p$released), , drop = FALSE])
+  }
+  hit <- pool[pool$edition == x, , drop = FALSE]
+  if (nrow(hit) == 1L) {
+    return(hit)
+  }
+  if (x %in% e$edition) {
+    cli::cli_abort(c(
+      "{e$label[e$edition == x]} is not held with table {.val {table}}.",
+      "i" = "Editions with this table: {.val {pool$edition}}."
+    ), class = "ab_not_published")
+  }
+  cli::cli_abort(c(
+    "Unknown edition {.val {edition}}.",
+    "i" = "Known editions: {.val {e$edition}}."
+  ))
+}
+
 #' List the historical tables
 #'
-#' The historical Australian Government data statement in Budget Paper
-#' No. 1 has carried the same eleven tables, in the same order, since
-#' the 2018-19 Budget, although the statement moved between Statement
-#' 10 and Statement 11. ausbudget names each table by what it measures.
-#' Budgets up to 2020-21 published only tables 1, 3 and 4 in
-#' machine-readable form.
+#' The historical Australian Government data published with every
+#' Budget (Budget Paper No. 1 Statement 10 or 11), MYEFO (Appendix E)
+#' and Final Budget Outcome (Appendix B) has carried the same eleven
+#' tables, in the same order, since 2017-18. ausbudget names each table
+#' by what it measures.
 #'
 #' @return A data frame with columns `table` (key passed to
 #'   [ab_historical()]), `number` (position in the statement), `title`,
@@ -325,7 +462,9 @@ ab_match_table <- function(table) {
   reg <- ab_table_registry()
   if (is.numeric(table) && length(table) == 1L) {
     hit <- which(vapply(reg, function(t) t$number, integer(1)) == as.integer(table))
-    if (length(hit) == 1L) return(c(list(key = names(reg)[hit]), reg[[hit]]))
+    if (length(hit) == 1L) {
+      return(c(list(key = names(reg)[hit]), reg[[hit]]))
+    }
   }
   if (is.character(table) && length(table) == 1L && table %in% names(reg)) {
     return(c(list(key = table), reg[[table]]))
@@ -356,7 +495,9 @@ ab_match_budget <- function(budget, historical = FALSE, reg = ab_runtime_registr
     return(pool[which.max(pool$released), , drop = FALSE])
   }
   hit <- pool[pool$budget == b, , drop = FALSE]
-  if (nrow(hit) == 1L) return(hit)
+  if (nrow(hit) == 1L) {
+    return(hit)
+  }
   if (b %in% r$budget && historical) {
     cli::cli_abort(c(
       "data.gov.au has no machine-readable historical tables for Budget {b}.",

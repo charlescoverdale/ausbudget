@@ -7,36 +7,47 @@ source("_setup.R")
 showcase_setup("forecasts")
 ```
 
-Every budget publishes estimates for the year under way, the budget
-year and three forward years, and every later budget reports what
-actually happened. `ab_vintages()` lines those estimates up and
-`ab_forecast_errors()` scores them, which is the starting point for a
-forecast-performance review of the kind Treasury publishes after each
-large revision.
+Every Budget publishes estimates for the year under way, the budget
+year and three forward years; every MYEFO revises them in December;
+and every September the Final Budget Outcome reports what actually
+happened. `ab_vintages()` lines the estimates up and
+`ab_forecast_errors()` scores them against the Final Budget Outcome,
+which is the starting point for a forecast-performance review of the
+kind Treasury publishes after each large revision.
 
 ```{r data}
 library(ausbudget)
 
-receipts <- ab_forecast_errors("receipts", unit = "aud_m")
-receipts_gdp <- ab_forecast_errors("receipts", unit = "pct_gdp")
-payments_gdp <- ab_forecast_errors("payments", unit = "pct_gdp")
-balance_gdp <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")
-net_debt <- ab_vintages("net_debt", unit = "pct_gdp", table = "net_debt")
+# Budgets only, scored against the first published outcome (the FBO)
+score <- function(series, unit, type = "budget") {
+  ab_forecast_errors(series, unit = unit, type = type, outcome = "first")
+}
+receipts <- score("receipts", "aud_m")
+receipts_gdp <- score("receipts", "pct_gdp")
+payments_gdp <- score("payments", "pct_gdp")
+balance_gdp <- score("underlying_cash_balance", "pct_gdp")
+balance_myefo <- score("underlying_cash_balance", "pct_gdp", type = "myefo")
+net_debt <- ab_vintages("net_debt", unit = "pct_gdp", table = "net_debt",
+                        type = "budget")
 ```
 
 ```{r sample, include = FALSE}
-bs <- ab_budgets()
-have <- bs$label[bs$historical & bs$released >= as.Date("2018-01-01")]
-miss <- bs$label[!bs$historical & bs$released >= as.Date("2018-01-01")]
-and_list <- function(x) if (length(x) < 2) x else
-  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+ed <- ab_editions()
+n_type <- table(ed$type)
+first_fbo <- min(ed$year[ed$type == "fbo"])
+last_fbo <- max(ed$year[ed$type == "fbo"])
 ```
 
-Machine-readable historical tables exist for `r length(have)`
-budgets, from 2018-19 on; none were published on data.gov.au for
-`r and_list(sub("^Budget ", "", miss))`. The sample is short and
-spans the pandemic, so treat the averages below as a description of
-recent budgets, not a settled bias.
+The package holds `r n_type[["budget"]]` Budgets, `r n_type[["myefo"]]`
+MYEFOs and `r n_type[["fbo"]]` Final Budget Outcomes, from 2017-18 on.
+Each estimate is compared with the first published outcome for its
+year, normally that year's Final Budget Outcome (`r first_fbo` to
+`r last_fbo`), so later reclassifications do not count as forecast
+errors. Sections 1 to 3 score the Budgets, section 4 asks how much the
+MYEFO improves on them, and section 5 looks at the economic forecasts
+underneath. The sample is short and spans the pandemic, so
+treat the averages as a description of recent budgets, not a settled
+bias.
 
 ## 1. Receipts have come in above forecast
 
@@ -48,8 +59,8 @@ h0 <- by_h$error_bn[by_h$horizon == 0]
 h3 <- by_h$error_bn[by_h$horizon == 3]
 n_low <- sum(receipts$error_bn > 0)
 n_all <- nrow(receipts)
-first_b <- min(receipts$budget)
-last_b <- max(receipts$budget)
+first_b <- min(receipts$edition)
+last_b <- max(receipts$edition)
 gdp_h0 <- mean(receipts_gdp$error[receipts_gdp$horizon == 0])
 h_lab <- c(`-1` = "Year under\nway", `0` = "Budget\nyear", `1` = "Year 1",
            `2` = "Year 2", `3` = "Year 3")
@@ -75,7 +86,7 @@ ggplot(receipts, aes(h, error_bn)) +
       "Outcome minus forecast for total receipts, AUD billion, by years ahead of the budget, for every estimate in the %s to %s Budgets whose outcome is known. Dots are single estimates; bars are averages, and the budget-year average is AUD %.0f billion. %d of %d estimates were too low.",
       first_b, last_b, h0, n_low, n_all)),
     x = NULL, y = NULL,
-    caption = "Source: Budget Paper No. 1 historical tables via data.gov.au. ausbudget::ab_forecast_errors(\"receipts\", unit = \"aud_m\")."
+    caption = "Source: Budget Paper No. 1 historical tables and Final Budget Outcomes. ausbudget::ab_forecast_errors(\"receipts\", \"aud_m\")."
   ) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
@@ -92,24 +103,24 @@ budget-year error is `r sprintf("%+.1f", gdp_h0)` percentage points.
 ## 2. Net debt has come in below forecast
 
 ```{r debt-facts, include = FALSE}
-latest_b <- net_debt$budget[which.max(net_debt$released)]
-outcome <- subset(net_debt, budget == latest_b & !estimate & year >= "2016-17")
+fbo <- ab_historical("net_debt", edition = "fbo")
+outcome <- subset(fbo, series == "net_debt" & unit == "pct_gdp" & year >= "2016-17")
 paths <- subset(net_debt, estimate)
-nd_err <- ab_forecast_errors(vintages = net_debt)
+nd_err <- ab_forecast_errors(vintages = net_debt, outcome = "first")
 share_below <- mean(nd_err$error < 0)
 worst <- nd_err[which.min(nd_err$error), ]
 covid <- c("2020-21", "2021-22")
-paths$group <- ifelse(paths$budget %in% covid, "pandemic", "other")
-starts <- do.call(rbind, lapply(split(paths, paths$budget), function(d) d[order(d$year)[1], ]))
+paths$group <- ifelse(paths$edition %in% covid, "pandemic", "other")
+starts <- do.call(rbind, lapply(split(paths, paths$edition), function(d) d[order(d$year)[1], ]))
 starts <- starts[starts$group == "pandemic", ]
 ```
 
 ```{r debt, echo = FALSE, fig.height = 5, fig.alt = sprintf("Line chart of each budget's net debt forecast, per cent of GDP, against the outcome. %.0f per cent of estimates with a known outcome were too high; the largest miss was %.1f points.", 100 * share_below, -worst$error)}
 ggplot() +
-  geom_line(data = paths, aes(year, value, group = budget, colour = group), linewidth = 0.7) +
+  geom_line(data = paths, aes(year, value, group = edition, colour = group), linewidth = 0.7) +
   geom_point(data = paths, aes(year, value, colour = group), size = 1.3) +
   geom_line(data = outcome, aes(year, value, group = 1), colour = ink, linewidth = 1.2) +
-  geom_text(data = starts, aes(year, value, label = paste(budget, "Budget")),
+  geom_text(data = starts, aes(year, value, label = paste(edition, "Budget")),
             colour = warm, size = 3.2, family = "Lato", hjust = 1.1) +
   annotate("text", x = "2019-20", y = outcome$value[outcome$year == "2019-20"] + 1.2,
            label = "Outcome", colour = ink, size = 3.3, family = "Lato",
@@ -120,24 +131,24 @@ ggplot() +
   labs(
     title = sprintf("%.0f%% of net debt forecasts have been too high", 100 * share_below),
     subtitle = wrap(sprintf(
-      "General government net debt, per cent of GDP: each budget's estimates against the outcome (black). The largest miss: the %s Budget expected %.1f per cent for %s; the outcome was %.1f per cent.",
-      worst$budget, worst$forecast, worst$year, worst$outcome)),
+      "General government net debt, per cent of GDP: each Budget's estimates against the outcome in the latest Final Budget Outcome (black). The largest miss: the %s Budget expected %.1f per cent for %s; the outcome was %.1f per cent.",
+      worst$edition, worst$forecast, worst$year, worst$outcome)),
     x = NULL, y = NULL,
-    caption = "Source: Budget Paper No. 1 historical tables via data.gov.au. ausbudget::ab_vintages(\"net_debt\", table = \"net_debt\")."
+    caption = "Source: Budget Paper No. 1 historical tables and Final Budget Outcomes. ausbudget::ab_vintages(\"net_debt\", table = \"net_debt\", type = \"budget\")."
   ) +
   theme_showcase()
 ```
 
 Net debt is a stock, so a run of better-than-expected deficits
-accumulates. The pandemic budgets braced for net debt above
-`r sprintf("%.0f", max(paths$value[paths$group == "pandemic"]))` per
+accumulates. The pandemic budgets braced for net debt as high as
+`r sprintf("%.1f", max(paths$value[paths$group == "pandemic"]))` per
 cent of GDP; it peaked at
 `r sprintf("%.1f", max(outcome$value))` per cent.
 
 ## 3. Where the budget-year miss came from
 
 ```{r decomp-facts, include = FALSE}
-k <- c("budget", "year", "horizon")
+k <- c("edition", "year", "horizon")
 d <- merge(receipts_gdp[receipts_gdp$horizon == 0, c(k, "error")],
            payments_gdp[payments_gdp$horizon == 0, c(k, "error")],
            by = k, suffixes = c("_rec", "_pay"))
@@ -145,22 +156,22 @@ d <- merge(d, balance_gdp[balance_gdp$horizon == 0, c(k, "error")], by = k)
 d$receipts <- d$error_rec
 d$payments <- -d$error_pay
 long <- rbind(
-  data.frame(budget = d$budget, part = "Receipts", value = d$receipts),
-  data.frame(budget = d$budget, part = "Payments", value = d$payments)
+  data.frame(edition = d$edition, part = "Receipts", value = d$receipts),
+  data.frame(edition = d$edition, part = "Payments", value = d$payments)
 )
 long$part <- factor(long$part, levels = c("Receipts", "Payments"))
 share_pay <- sum(abs(d$payments)) / (sum(abs(d$payments)) + sum(abs(d$receipts)))
 big <- d[which.max(abs(d$error)), ]
-p19 <- d[d$budget == "2019-20", ]
-p20 <- d[d$budget == "2020-21", ]
+p19 <- d[d$edition == "2019-20", ]
+p20 <- d[d$edition == "2020-21", ]
 pay_share <- function(r) 100 * abs(r$payments) / (abs(r$payments) + abs(r$receipts))
 ```
 
 ```{r decomp, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Bar chart splitting each budget's error on the underlying cash balance in the budget year into receipts and payments. Payments account for %.0f per cent of the absolute error.", 100 * share_pay)}
-ggplot(long, aes(budget, value, fill = part)) +
+ggplot(long, aes(edition, value, fill = part)) +
   geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
   geom_col(position = position_dodge(width = 0.7), width = 0.65) +
-  geom_point(data = d, aes(budget, error), inherit.aes = FALSE, shape = 23,
+  geom_point(data = d, aes(edition, error), inherit.aes = FALSE, shape = 23,
              size = 3.2, fill = "white", colour = ink, stroke = 1) +
   annotate("text", x = 0.55, y = max(long$value) * 0.95, hjust = 0, family = "Lato",
            size = 3.1, label = "Receipts", colour = accent, fontface = "bold") +
@@ -174,9 +185,9 @@ ggplot(long, aes(budget, value, fill = part)) +
     title = sprintf("Payments drove %.0f%% of the budget-year misses", 100 * share_pay),
     subtitle = wrap(sprintf(
       "Contribution to the error on the underlying cash balance in the budget year, percentage points of GDP. Positive means the balance came in better than forecast. The largest miss: the %s Budget, %s points.",
-      big$budget, minus(sprintf("%+.1f", big$error)))),
+      big$edition, minus(sprintf("%+.1f", big$error)))),
     x = "Budget", y = NULL,
-    caption = "Source: Budget Paper No. 1 historical tables via data.gov.au. ausbudget::ab_forecast_errors() for receipts, payments and the underlying cash balance."
+    caption = "Source: Budget Paper No. 1 historical tables and Final Budget Outcomes. ausbudget::ab_forecast_errors() for receipts, payments and the underlying cash balance."
   ) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
@@ -192,20 +203,115 @@ the pandemic support came after the forecasts were set. The October
 balance came in `r sprintf("%.1f", p20$error)` points better than it
 expected.
 
+## 4. The mid-year update narrows the miss
+
+```{r myefo-facts, include = FALSE}
+b0 <- balance_gdp[balance_gdp$horizon == 0, c("year", "error")]
+m0 <- balance_myefo[balance_myefo$horizon == 0, c("year", "error")]
+mm <- merge(b0, m0, by = "year", suffixes = c("_budget", "_myefo"))
+mae_b <- mean(abs(mm$error_budget))
+mae_m <- mean(abs(mm$error_myefo))
+n_better <- sum(abs(mm$error_myefo) <= abs(mm$error_budget))
+mm_long <- rbind(
+  data.frame(year = mm$year, stage = "Budget", error = mm$error_budget),
+  data.frame(year = mm$year, stage = "MYEFO", error = mm$error_myefo)
+)
+```
+
+```{r myefo, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Dumbbell chart of the error on each year's underlying cash balance at the Budget and at the MYEFO seven months later. The mean absolute error falls from %.1f to %.1f points of GDP; the MYEFO was at least as close in %d of %d years.", mae_b, mae_m, n_better, nrow(mm))}
+ggplot(mm) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_segment(aes(x = year, xend = year, y = error_budget, yend = error_myefo),
+               colour = pale, linewidth = 1.6) +
+  geom_point(data = mm_long, aes(year, error, colour = stage), size = 3.4) +
+  annotate("text", x = 0.6, y = max(mm_long$error) * 0.98, hjust = 0, family = "Lato",
+           size = 3.2, label = "Budget", colour = warm, fontface = "bold") +
+  annotate("text", x = 0.6, y = max(mm_long$error) * 0.84, hjust = 0, family = "Lato",
+           size = 3.2, label = "MYEFO", colour = accent, fontface = "bold") +
+  scale_colour_manual(values = c(Budget = warm, MYEFO = accent)) +
+  scale_y_continuous(labels = function(x) minus(ifelse(x == 0, "0", sprintf("%+g", x)))) +
+  labs(
+    title = sprintf("MYEFO cuts the average budget-year miss from %.1f to %.1f points of GDP",
+                    mae_b, mae_m),
+    subtitle = wrap(sprintf(
+      "Error on the underlying cash balance for the year a Budget is delivered for, at the Budget and at the MYEFO about seven months later, percentage points of GDP (outcome minus forecast). The MYEFO was at least as close in %d of %d years. There is no 2022-23 MYEFO on budget.gov.au.",
+      n_better, nrow(mm))),
+    x = NULL, y = NULL,
+    caption = "Source: Budget Paper No. 1, MYEFO Appendix E and Final Budget Outcomes. ausbudget::ab_forecast_errors(type = \"myefo\")."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.x = element_blank())
+```
+
+By December the first five months of the year's accounts are in and
+the surprise of the moment (a pandemic, a commodity price boom) is
+known, so the MYEFO misses by less. It still leans the same way as the Budget: in most years both
+expected a worse balance than the outcome.
+
+## 5. The economic forecasts behind the fiscal ones
+
+```{r econ-facts, include = FALSE}
+g <- ab_economy(c("real_gdp", "cpi"))
+out <- g[g$status == "outcome", ]
+out <- out[order(out$released, decreasing = TRUE), ]
+out <- out[!duplicated(out[, c("series", "year")]), c("series", "year", "value")]
+fc <- g[g$type == "budget" & g$horizon == 0, c("edition", "series", "year", "value")]
+ec <- merge(fc, out, by = c("series", "year"), suffixes = c("_forecast", "_outcome"))
+ec$panel <- ifelse(ec$series == "cpi", "Consumer price index", "Real GDP")
+ec$error <- ec$value_outcome - ec$value_forecast
+cpi_run <- ec[ec$series == "cpi" & ec$year %in% c("2020-21", "2021-22", "2022-23") &
+                ec$edition != "2022-23-oct", ]
+cpi_gap <- max(cpi_run$error)
+```
+
+```{r econ, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Two panels comparing each Budget's forecast for the budget year with the outcome, for real GDP growth and consumer price inflation. Inflation outran the forecast in each of 2020-21 to 2022-23, by up to %.1f points.", cpi_gap)}
+ggplot(ec, aes(year)) +
+  geom_segment(aes(xend = year, y = value_forecast, yend = value_outcome),
+               colour = pale, linewidth = 1.2) +
+  geom_point(aes(y = value_forecast), shape = 21, fill = "white", colour = warm,
+             size = 2.6, stroke = 1.1) +
+  geom_point(aes(y = value_outcome), colour = ink, size = 2.6) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_continuous(labels = pct_lab) +
+  scale_x_discrete(labels = function(x) ifelse(as.integer(substr(x, 1, 4)) %% 2 == 1, x, "")) +
+  labs(
+    title = sprintf("Inflation outran three Budgets in a row, by up to %.1f points", cpi_gap),
+    subtitle = wrap("Each Budget's forecast for the budget year (open red) against the outcome (black), per cent. Consumer price index through the year to the June quarter; real GDP year-average growth. The October 2022 Budget appears alongside the March one for 2022-23."),
+    x = NULL, y = NULL,
+    caption = "Source: Budget Paper No. 1 Statement 2 and later Budgets and MYEFOs for outcomes. ausbudget::ab_economy(c(\"real_gdp\", \"cpi\"))."
+  ) +
+  theme_showcase() +
+  theme(strip.text = element_text(colour = ink, face = "bold", hjust = 0),
+        panel.grid.major.x = element_blank())
+```
+
+The 2021-22 Budget expected inflation of 1.75 per cent for the year
+ahead; it came in at 6.1 per cent, which is a large part of why
+receipts beat forecast in section 1. Real GDP was forecast within a
+point in most years outside the pandemic.
+
 ## Summary by horizon
 
 ```{r table, echo = FALSE}
-tab <- do.call(rbind, lapply(split(balance_gdp, balance_gdp$horizon), function(x) {
+both <- rbind(balance_gdp, balance_myefo)
+both$key <- paste(both$type, both$horizon)
+tab <- do.call(rbind, lapply(split(both, both$key), function(x) {
   data.frame(
-    Horizon = unname(gsub("\n", " ", h_lab[as.character(x$horizon[1])])),
+    Edition = ifelse(x$type[1] == "budget", "Budget", "MYEFO"),
+    Horizon = if (x$type[1] == "budget") {
+      unname(gsub("\n", " ", h_lab[as.character(x$horizon[1])]))
+    } else {
+      c(`0` = "Year under way", `1` = "Year 1", `2` = "Year 2", `3` = "Year 3")[[as.character(x$horizon[1])]]
+    },
     Estimates = nrow(x),
     `Mean error` = sprintf("%+.1f", mean(x$error)),
     `Mean absolute error` = sprintf("%.1f", mean(abs(x$error))),
     check.names = FALSE
   )
 }))
-knitr::kable(tab, row.names = FALSE, align = "lrrr",
-             caption = "Underlying cash balance forecast errors, percentage points of GDP (outcome minus forecast).")
+tab <- tab[order(tab$Edition, match(tab$Horizon, c("Year under way", "Budget year", "Year 1", "Year 2", "Year 3"))), ]
+knitr::kable(tab, row.names = FALSE, align = "llrrr",
+             caption = "Underlying cash balance forecast errors against the first published outcome, percentage points of GDP (outcome minus forecast).")
 ```
 
 To repeat the analysis for any other series, swap the series and
@@ -213,5 +319,7 @@ unit: `ab_tables()` lists what each table holds.
 
 ```{r eval = FALSE}
 ab_forecast_errors("tax_receipts", unit = "pct_gdp", table = "receipts")
-ab_forecast_errors("net_interest_payments", unit = "aud_m", table = "net_debt")
+ab_forecast_errors("net_interest_payments", unit = "aud_m", table = "net_debt",
+                   outcome = "first")
+ab_economy("unemployment_rate")
 ```

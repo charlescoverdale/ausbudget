@@ -9,28 +9,32 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-options(width = 80)
+old_options <- options(width = 80)
 ```
 
-ausbudget ships the machine-readable tables published with the
-Australian Government Budget on data.gov.au as tidy long data frames.
-The data are bundled with the package, so everything below runs
-offline.
+ausbudget holds the Australian Government's budget tables as tidy long
+data frames: the historical fiscal tables and economic forecasts of
+every Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) and Final
+Budget Outcome (FBO) since 2017-18, the Monthly Financial Statements
+and the Portfolio Budget Statements line items. The data are bundled
+with the package, so everything below runs offline.
 
 ## What is available
 
 ```{r}
 library(ausbudget)
 
-ab_budgets()[, c("budget", "label", "historical", "pbs")]
+ed <- ab_editions()
+ed[, c("edition", "type", "released", "tables")]
 ab_tables()[, c("table", "number", "start")]
 ```
 
-The historical statement of Budget Paper No. 1 ("Historical Australian
-Government Data") moved between Statement 10 and Statement 11 from one
-budget to the next, and its files changed layout four times since
-2018-19. ausbudget names each table by what it measures, so the same
-call works for any budget.
+A Budget sets the forecasts; the MYEFO, each December, revises them;
+the Final Budget Outcome, each September, reports the outcome for the
+year just ended. All three publish the same eleven historical tables
+(Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E, FBO Appendix
+B). ausbudget names each table by what it measures, so the same call
+works for any edition.
 
 ## Long-run fiscal aggregates
 
@@ -40,32 +44,54 @@ ucb <- subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
 tail(ucb[, c("year", "value", "estimate")], 8)
 ```
 
-Every result has the columns `budget`, `table`, `sector`, `series`,
-`label`, `unit`, `year`, `value` and `estimate`. Units are `"aud_m"`
-(AUD million), `"pct_gdp"`, `"pct_real_growth"` and
-`"aud_real_per_capita"`. `estimate` is `TRUE` for the years the budget
-reports as estimates.
+Every result has the columns `edition`, `table`, `sector`, `series`,
+`unit`, `year`, `value` and `estimate`. Units are `"aud_m"` (AUD
+million), `"pct_gdp"`, `"pct_real_growth"` and `"aud_real_per_capita"`.
+`estimate` is `TRUE` for the years the edition reports as estimates.
 
-Any table can be read as an earlier budget published it:
+The Final Budget Outcome is the ground truth for the year just ended:
 
 ```{r}
-nd <- ab_historical("net_debt", budget = "2021-22")
-subset(nd, series == "net_debt" & unit == "pct_gdp" & year >= "2019-20")[
-  , c("year", "value", "estimate")]
+fbo <- ab_historical("cash", edition = "fbo")
+subset(fbo, year == max(year) & unit == "aud_m")[, c("year", "series", "value")]
+```
+
+Any table can be read as an earlier edition published it:
+
+```{r}
+nd <- ab_historical("net_debt", edition = "2021-22")
+subset(nd, series == "net_debt" & unit == "pct_gdp" & year >= "2019-20",
+       select = c(year, value, estimate))
 ```
 
 ## Forecast vintages
 
-Each budget ends its historical tables with estimates for the year
-under way and four more. `ab_vintages()` stacks one series across
-budgets; `ab_forecast_errors()` compares each estimate with the
-outcome in the latest budget. The horizon counts years after the
-budget year, so `-1` is the year under way and `0` the budget year.
+Each Budget and MYEFO ends its historical tables with estimates for
+the year under way and the years after. `ab_vintages()` stacks one
+series across editions; `ab_forecast_errors()` compares each estimate
+with the outcome. The horizon counts years from the edition's own
+financial year: in a Budget, `-1` is the year under way and `0` the
+budget year; in a MYEFO, `0` is the year under way.
 
 ```{r}
-ucb <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
-err <- ab_forecast_errors(vintages = ucb)
-aggregate(error ~ horizon, data = err, FUN = function(x) round(mean(x), 2))
+err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp",
+                          outcome = "first")
+aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2))
+```
+
+`outcome = "first"` compares with the first published outcome, normally
+the Final Budget Outcome; the default, `"latest"`, uses the most recent
+figure, revisions included.
+
+## Economic forecasts
+
+`ab_economy()` holds Treasury's economic forecasts from every Budget
+and MYEFO: the detailed domestic economy table and the major economic
+parameters over the forward estimates.
+
+```{r}
+cpi <- ab_economy("cpi")
+subset(cpi, year == "2025-26")[, c("edition", "horizon", "status", "value")]
 ```
 
 ## During the year
@@ -78,10 +104,10 @@ expected.
 year <- max(ab_monthly("aggregates")$year)
 actual <- ab_monthly("aggregates", years = year)
 profile <- ab_monthly("aggregates", profile = TRUE, years = year)
-subset(actual, series == "underlying_cash_balance")[
-  , c("month", "status", "value")]
-subset(profile, series == "underlying_cash_balance")[
-  , c("month", "status", "value")]
+subset(actual, series == "underlying_cash_balance",
+       select = c(month, status, value))
+subset(profile, series == "underlying_cash_balance",
+       select = c(month, status, value))
 ```
 
 Other statements: `"operating"`, `"balance_sheet"`, `"cash_flow"`,
@@ -118,15 +144,20 @@ c(budget = admin_bn(ab_pbs("2025-26")),
 
 ## Where the numbers came from
 
-Every result prints its source file, licence and the date data.gov.au
-last updated it. `ab_data_info()` lists every file in the bundle, with
-the latest period each covers.
+Every result prints its source file, licence and the date the
+publisher last updated or released it. `ab_data_info()` lists every
+file in the bundle, with the latest period each covers.
 
 ```{r}
 info <- ab_data_info()
 subset(info, source == "monthly")[, c("edition", "updated", "latest")]
 ```
 
-The bundle is refreshed from data.gov.au with `data-raw/refresh.R` in
-the package repository, which finds new budgets and monthly statements
-on its own. Install the development version for the most recent data.
+The bundle is refreshed from data.gov.au and budget.gov.au with
+`data-raw/refresh.R` in the package repository, which finds new
+Budgets, MYEFOs, Final Budget Outcomes and monthly statements on its
+own. Install the development version for the most recent data.
+
+```{r, include = FALSE}
+options(old_options)
+```

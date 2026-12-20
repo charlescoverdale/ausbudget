@@ -8,7 +8,8 @@
 #' @noRd
 ab_cache_dir <- function() {
   d <- getOption("ausbudget.cache_dir",
-                 default = tools::R_user_dir("ausbudget", "cache"))
+    default = tools::R_user_dir("ausbudget", "cache")
+  )
   if (!dir.exists(d)) dir.create(d, recursive = TRUE)
   d
 }

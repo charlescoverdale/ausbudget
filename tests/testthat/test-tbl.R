@@ -4,10 +4,13 @@ test_that("print shows provenance and truncates", {
                   title = "Demo", source = "https://data.gov.au",
                   licence = "CC BY 4.0", updated = as.Date("2026-05-14"))
   out <- capture.output(print(x))
-  expect_true(any(grepl("Updated:   2026-05-14 \\(data.gov.au\\)", out)))
+  expect_true(any(grepl("Updated:   2026-05-14$", out)))
   expect_match(out[1], "ausbudget: Demo")
   expect_true(any(grepl("Licence:   CC BY 4.0", out)))
   expect_true(any(grepl("10 more rows", out)))
+  attr(x, "ab_source") <- "https://a.example ; https://b.example ; https://c.example"
+  out <- capture.output(print(x))
+  expect_true(any(grepl("Source:    https://a.example and 2 more", out, fixed = TRUE)))
 })
 
 test_that("subsetting keeps the class and provenance", {

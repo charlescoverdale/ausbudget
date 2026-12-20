@@ -6,18 +6,30 @@ MFS_SLUG <- "australian-government-general-government-sector-monthly-financial-s
 #' @noRd
 ab_mfs_resources <- function() {
   list(
-    aggregates = list(actual = c("^Aggregates - ", "aggregates\\.xlsx"),
-                      profile = c("^Aggregates Monthly Profiles", "aggregates-mp")),
-    operating = list(actual = c("^Income Statement", "operating-statement\\.xlsx"),
-                     profile = c("^Operating Statement Monthly Profiles", "operating-statement-mp")),
-    balance_sheet = list(actual = c("^Balance Sheet", "balance-sheet"),
-                         profile = NULL),
-    cash_flow = list(actual = c("^Cashflow Statement - ", "cashflow-statement\\.xlsx"),
-                     profile = c("^Cashflow Statement Monthly Profiles", "cashflow-statement-mp")),
-    taxation = list(actual = c("^Notes? 1 and 2 Taxation", "note-1-and-2\\.xlsx"),
-                    profile = c("^Notes? 1 and 2 Monthly Profiles", "note-1-and-2-mp")),
-    functions = list(actual = c("^Note 3 Function", "note-3-function"),
-                     profile = NULL)
+    aggregates = list(
+      actual = c("^Aggregates - ", "aggregates\\.xlsx"),
+      profile = c("^Aggregates Monthly Profiles", "aggregates-mp")
+    ),
+    operating = list(
+      actual = c("^Income Statement", "operating-statement\\.xlsx"),
+      profile = c("^Operating Statement Monthly Profiles", "operating-statement-mp")
+    ),
+    balance_sheet = list(
+      actual = c("^Balance Sheet", "balance-sheet"),
+      profile = NULL
+    ),
+    cash_flow = list(
+      actual = c("^Cashflow Statement - ", "cashflow-statement\\.xlsx"),
+      profile = c("^Cashflow Statement Monthly Profiles", "cashflow-statement-mp")
+    ),
+    taxation = list(
+      actual = c("^Notes? 1 and 2 Taxation", "note-1-and-2\\.xlsx"),
+      profile = c("^Notes? 1 and 2 Monthly Profiles", "note-1-and-2-mp")
+    ),
+    functions = list(
+      actual = c("^Note 3 Function", "note-3-function"),
+      profile = NULL
+    )
   )
 }
 
@@ -99,38 +111,48 @@ ab_monthly <- function(statement = "aggregates", profile = FALSE,
 ab_fetch_monthly <- function(statement, profile = FALSE, cache = TRUE) {
   pats <- ab_mfs_resources()
   p <- if (isTRUE(profile)) pats[[statement]]$profile else pats[[statement]]$actual
-  if (is.null(p)) return(NULL)
+  if (is.null(p)) {
+    return(NULL)
+  }
   pkg <- ab_ckan_package(MFS_SLUG)
   res <- ab_ckan_find(pkg, p, exclude = if (isTRUE(profile)) NULL else "monthly profiles|-mp\\.")
   if (is.null(res)) {
     cli::cli_abort("No {.val {statement}} workbook found in the Monthly Financial Statements dataset.",
-                   class = "ab_not_published")
+      class = "ab_not_published"
+    )
   }
   path <- ab_resource_file(res, cache = cache)
   sheets <- readxl::excel_sheets(path)
   sheets <- sort(sheets[grepl("^\\d{4}-\\d{2}$", sheets)])
   out <- lapply(sheets, function(s) {
-    x <- readxl::read_excel(path, sheet = s, col_names = FALSE,
-                            col_types = "text", .name_repair = "minimal")
+    x <- readxl::read_excel(path,
+      sheet = s, col_names = FALSE,
+      col_types = "text", .name_repair = "minimal"
+    )
     m <- as.matrix(x)
     m[is.na(m)] <- ""
     ab_parse_mfs_sheet(m, year = s)
   })
   df <- do.call(rbind, out)
   if (is.null(df)) df <- ab_parse_mfs_sheet(matrix("", 0, 2), year = character(0))
-  df <- cbind(statement = rep(statement, nrow(df)),
-              profile = rep(isTRUE(profile), nrow(df)), df,
-              stringsAsFactors = FALSE)
+  df <- cbind(
+    statement = rep(statement, nrow(df)),
+    profile = rep(isTRUE(profile), nrow(df)), df,
+    stringsAsFactors = FALSE
+  )
   rownames(df) <- NULL
   attr(df, "source") <- ab_source_record(
     "monthly", paste0(statement, if (isTRUE(profile)) " (profile)" else ""),
-    res, pkg)
+    res, pkg
+  )
   df
 }
 
 #' @noRd
-MONTHS <- c("january", "february", "march", "april", "may", "june", "july",
-            "august", "september", "october", "november", "december")
+MONTHS <- c(
+  "january", "february", "march", "april", "may", "june", "july",
+  "august", "september", "october", "november", "december"
+)
 
 #' Parse one financial year's sheet of a Monthly Financial Statements workbook
 #'
@@ -143,18 +165,28 @@ MONTHS <- c("january", "february", "march", "april", "may", "june", "july",
 #' @param year Financial year of the sheet, "2026-27".
 #' @noRd
 ab_parse_mfs_sheet <- function(m, year) {
-  empty <- data.frame(year = character(0), month = character(0),
-                      period_end = as.Date(character(0)), ytd = logical(0),
-                      status = character(0), section = character(0),
-                      series = character(0), label = character(0),
-                      value = numeric(0), stringsAsFactors = FALSE)
-  if (nrow(m) == 0L || ncol(m) < 2L) return(empty)
-  hdr_pat <- paste0("(?i)actual|profile|budget|myefo|\\$[mb]\\b|\\b(",
-                    paste(MONTHS, collapse = "|"), ")\\b")
+  empty <- data.frame(
+    year = character(0), month = character(0),
+    period_end = as.Date(character(0)), ytd = logical(0),
+    status = character(0), section = character(0),
+    series = character(0), label = character(0),
+    value = numeric(0), stringsAsFactors = FALSE
+  )
+  if (nrow(m) == 0L || ncol(m) < 2L) {
+    return(empty)
+  }
+  hdr_pat <- paste0(
+    "(?i)actual|profile|budget|myefo|\\$[mb]\\b|\\b(",
+    paste(MONTHS, collapse = "|"), ")\\b"
+  )
   top <- seq_len(min(nrow(m), 15L))
-  is_hdr <- vapply(top, function(i) any(grepl(hdr_pat, m[i, -1], perl = TRUE)),
-                   logical(1))
-  if (!any(is_hdr)) return(empty)
+  is_hdr <- vapply(
+    top, function(i) any(grepl(hdr_pat, m[i, -1], perl = TRUE)),
+    logical(1)
+  )
+  if (!any(is_hdr)) {
+    return(empty)
+  }
   hdr_rows <- top[is_hdr]
   last_hdr <- max(hdr_rows)
   hdr <- apply(m[hdr_rows, , drop = FALSE], 2, function(v) {
@@ -162,10 +194,14 @@ ab_parse_mfs_sheet <- function(m, year) {
   })
   hdr <- gsub("\\s+", " ", trimws(hdr))
   has_month <- grepl(paste0("(?i)\\b(", paste(MONTHS, collapse = "|"), ")\\b"),
-                     hdr, perl = TRUE)
+    hdr,
+    perl = TRUE
+  )
   value_cols <- which(has_month)
   value_cols <- value_cols[value_cols > 1L]
-  if (length(value_cols) == 0L) return(empty)
+  if (length(value_cols) == 0L) {
+    return(empty)
+  }
   label_cols <- seq_len(min(value_cols) - 1L)
 
   h <- hdr[value_cols]
@@ -208,7 +244,9 @@ ab_parse_mfs_sheet <- function(m, year) {
       stringsAsFactors = FALSE
     )
   }
-  if (length(rows) == 0L) return(empty)
+  if (length(rows) == 0L) {
+    return(empty)
+  }
   out <- do.call(rbind, rows)
   # The current year's sheet carries columns for months not yet
   # published; drop any month with no values at all.

@@ -30,6 +30,7 @@ articles:
 reference:
   - title: Budget editions, tables and data
     contents:
+      - ab_editions
       - ab_budgets
       - ab_tables
       - ab_data_info
@@ -38,6 +39,9 @@ reference:
       - ab_historical
       - ab_vintages
       - ab_forecast_errors
+  - title: Economic forecasts
+    contents:
+      - ab_economy
   - title: In-year and agency data
     contents:
       - ab_monthly

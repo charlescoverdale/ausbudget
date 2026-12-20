@@ -1,0 +1,21 @@
+ausbudget bundles data published by the Australian Government in
+R/sysdata.rda. The package code is MIT licensed (see LICENSE); the
+bundled data remain Commonwealth of Australia copyright and are
+redistributed under the licences they were published with:
+
+* Budget Paper No. 1, Mid-Year Economic and Fiscal Outlook and Final
+  Budget Outcome documents (budget.gov.au, archive.budget.gov.au):
+  Creative Commons Attribution 3.0 Australia for documents released
+  before the 2024-25 Budget, Creative Commons Attribution 4.0
+  International from it on.
+* Budget tables and Portfolio Budget Statements line items
+  (data.gov.au): Creative Commons Attribution 4.0 International, some
+  older releases Creative Commons Attribution 2.5 or 3.0 Australia.
+* Department of Finance Monthly Financial Statements (data.gov.au):
+  Creative Commons Attribution 3.0 Australia.
+
+The licence, source URL and publication date of every bundled file are
+listed by ab_data_info() and printed with every result. The data were
+reshaped (tidy long format, standard series names, fractions written as
+decimals) but the figures are as published. ausbudget is not affiliated
+with or endorsed by the Australian Government.

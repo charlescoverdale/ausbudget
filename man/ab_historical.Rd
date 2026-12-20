@@ -4,21 +4,23 @@
 \alias{ab_historical}
 \title{Historical Australian Government fiscal data}
 \usage{
-ab_historical(table = "cash", budget = "latest")
+ab_historical(table = "cash", edition = "latest")
 }
 \arguments{
 \item{table}{Which table: a key from \code{\link[=ab_tables]{ab_tables()}} such as
 \code{"cash"}, \code{"net_debt"} or \code{"accrual"}, or its number (1 to 11).}
 
-\item{budget}{Which budget's edition of the table: \code{"latest"}
-(default), a budget identifier from \code{\link[=ab_budgets]{ab_budgets()}} such as
-\code{"2025-26"}, or the year its financial year starts (\code{2025}).}
+\item{edition}{Which edition: \code{"latest"} (default, the most recent
+release holding the table), \code{"budget"}, \code{"myefo"} or \code{"fbo"} for
+the most recent of that kind, an identifier from \code{\link[=ab_editions]{ab_editions()}}
+such as \code{"2025-26"}, \code{"myefo-2025-26"} or \code{"fbo-2024-25"}, or the
+year a budget's financial year starts (\code{2025}).}
 }
 \value{
 An \code{ab_tbl} data frame, one row per year and series, with
 columns:
 \describe{
-\item{budget}{Budget edition the figures come from.}
+\item{edition}{Edition the figures come from.}
 \item{table}{Table key.}
 \item{sector}{Institutional sector, \code{"general_government"}
 except in the sector tables.}
@@ -29,36 +31,49 @@ GDP), \code{"pct_real_growth"} (per cent real growth) or
 \item{year}{Financial year, e.g. \code{"2024-25"}.}
 \item{value}{Numeric value; \code{NA} where the source marks the
 figure as not available, 0 where it marks it as nil.}
-\item{estimate}{\code{TRUE} for years the budget reports as estimates
-rather than outcomes.}
+\item{estimate}{\code{TRUE} for years the edition reports as
+estimates rather than outcomes. A Final Budget Outcome has
+none.}
 }
 }
 \description{
-Returns one of the eleven historical tables from Budget Paper No. 1
-("Historical Australian Government Data") as a tidy long data
-frame. The same call works across budgets: the statement moved
-between Statement 10 and Statement 11 and the published files
-changed layout four times, but the table is chosen by what it
-measures. The tables are bundled with the package, so no internet
-connection is needed; \code{\link[=ab_data_info]{ab_data_info()}} shows when they were last
-refreshed from data.gov.au.
+Returns one of the eleven historical tables ("Historical Australian
+Government Data") as a tidy long data frame, as published in any
+Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget
+Outcome (FBO) since 2017-18. The same call works across editions:
+the tables sit in Budget Paper No. 1 Statement 10 or 11, MYEFO
+Appendix E and FBO Appendix B, and are chosen by what they measure.
+The tables are bundled with the package, so no internet connection
+is needed; \code{\link[=ab_data_info]{ab_data_info()}} shows where each came from.
 }
 \details{
-Budget Paper No. 1 notes that series are affected by
-changes in accounting standards and classification over time:
-cash data before 1999-00 are on a different basis, and accrual
-data start in 1996-97. Read the notes to the statement before
-comparing across those breaks. The 2017-18, March and October
-2022-23, and 2024-25 Budgets did not publish these tables on
-data.gov.au, and the 2018-19 to 2020-21 Budgets published tables
-1, 3 and 4 only.
+The Final Budget Outcome is the audited-basis outcome for
+the year just ended, published each September; use it, or the
+latest edition, as the ground truth for past years. Series are
+affected by changes in accounting standards and classification
+over time: cash data before 1999-00 are on a different basis, and
+accrual data start in 1996-97. Read the notes to the statement
+before comparing across those breaks.
+
+Tables come from the data.gov.au CSV files where Treasury published
+them (2018-19 to 2026-27 Budgets, except the March and October
+2022-23 and 2024-25 Budgets) and otherwise from the documents on
+budget.gov.au. Where both exist they agree to the published
+rounding. Tables 6, 9 and 10 are printed on rotated pages in the
+2017-18 to 2021-22 PDF documents and are not read from them, so
+those editions hold eight tables unless data.gov.au carries the
+rest. No copy of the 2022-23 MYEFO is on budget.gov.au.
 }
 \examples{
 cash <- ab_historical("cash")
 subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
 
+# The audited outcome for 2024-25, from the Final Budget Outcome
+fbo <- ab_historical("cash", edition = "fbo-2024-25")
+subset(fbo, year == "2024-25" & unit == "aud_m")
+
 # The same table as published in an earlier budget
-ab_historical("net_debt", budget = "2019-20")
+ab_historical("net_debt", edition = "2019-20")
 }
 \seealso{
 Other historical:
