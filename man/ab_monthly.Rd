@@ -4,12 +4,7 @@
 \alias{ab_monthly}
 \title{Monthly Financial Statements of the Australian Government}
 \usage{
-ab_monthly(
-  statement = "aggregates",
-  profile = FALSE,
-  years = NULL,
-  cache = TRUE
-)
+ab_monthly(statement = "aggregates", profile = FALSE, years = NULL)
 }
 \arguments{
 \item{statement}{Which statement: \code{"aggregates"} (default; receipts,
@@ -25,8 +20,6 @@ actual, as the source does; \code{status} says which is which.}
 
 \item{years}{Financial years to return, e.g. \code{c("2024-25", "2025-26")} or \code{2025}. Default \code{NULL} returns every year (from
 2000-01 for the aggregates).}
-
-\item{cache}{Keep downloaded files in the cache. Default \code{TRUE}.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{year} (financial
@@ -36,21 +29,20 @@ profile's name, e.g. \code{"budget profile"}, \code{"myefo profile"}),
 \code{section} (the heading the line sits under), \code{series} (snake-case
 name), \code{label} (published label) and \code{value} in AUD million.
 Workbooks reported in AUD billion are converted to million.
+Finance does not publish a June statement; the year's outcome is
+in the Final Budget Outcome.
 }
 \description{
-Downloads the Department of Finance Monthly Financial Statements
-for the general government sector and returns them as a tidy long
-data frame: one row per line item and month. Figures are
-year-to-date unless \code{ytd} is \code{FALSE}. Use them to track the budget
-during the year, against the monthly profiles published with each
-budget update.
+Returns the Department of Finance Monthly Financial Statements for
+the general government sector as a tidy long data frame: one row
+per line item and month. Figures are year-to-date unless \code{ytd} is
+\code{FALSE}. Use them to track the budget during the year, against the
+monthly profiles published with each budget update. The statements
+are bundled with the package; \code{\link[=ab_data_info]{ab_data_info()}} shows the latest
+month held.
 }
 \examples{
-\donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 m <- ab_monthly("aggregates", years = "2025-26")
 subset(m, series == "underlying_cash_balance")
-options(op)
-}
 }
 \concept{monthly}

@@ -4,10 +4,10 @@ Version: 0.0.0.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Fetch the machine-readable tables behind the Australian
-    Government Budget from the 'data.gov.au' Comprehensive Knowledge
-    Archive Network ('CKAN') API <https://data.gov.au/data/api/3/> and
-    return them as tidy long data frames. Covers the historical
+Description: The machine-readable tables behind the Australian
+    Government Budget, as published on 'data.gov.au'
+    <https://data.gov.au/>, bundled as tidy long data frames so they
+    work offline and give the same answer on every machine. Covers the historical
     Australian Government data tables in Budget Paper No. 1 (cash and
     accrual aggregates, net debt, Australian Government Securities on
     issue, net worth and institutional sector tables, back to 1970-71),
@@ -24,13 +24,13 @@ Language: en-GB
 Roxygen: list(markdown = TRUE)
 Imports:
     cli (>= 3.6.0),
-    httr2 (>= 1.0.0),
-    jsonlite,
-    readxl (>= 1.4.0),
     tools,
     utils
 Suggests:
+    httr2 (>= 1.0.0),
+    jsonlite,
     knitr,
+    readxl (>= 1.4.0),
     rmarkdown,
     testthat (>= 3.0.0),
     withr

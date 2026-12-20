@@ -4,7 +4,7 @@
 \alias{ab_historical}
 \title{Historical Australian Government fiscal data}
 \usage{
-ab_historical(table = "cash", budget = "latest", cache = TRUE)
+ab_historical(table = "cash", budget = "latest")
 }
 \arguments{
 \item{table}{Which table: a key from \code{\link[=ab_tables]{ab_tables()}} such as
@@ -13,9 +13,6 @@ ab_historical(table = "cash", budget = "latest", cache = TRUE)
 \item{budget}{Which budget's edition of the table: \code{"latest"}
 (default), a budget identifier from \code{\link[=ab_budgets]{ab_budgets()}} such as
 \code{"2025-26"}, or the year its financial year starts (\code{2025}).}
-
-\item{cache}{Keep downloaded files in the cache (see
-\code{\link[=ab_cache_info]{ab_cache_info()}}). Default \code{TRUE}.}
 }
 \value{
 An \code{ab_tbl} data frame, one row per year and series, with
@@ -31,35 +28,37 @@ GDP), \code{"pct_real_growth"} (per cent real growth) or
 \code{"aud_real_per_capita"}.}
 \item{year}{Financial year, e.g. \code{"2024-25"}.}
 \item{value}{Numeric value; \code{NA} where the source marks the
-figure as not available.}
+figure as not available, 0 where it marks it as nil.}
 \item{estimate}{\code{TRUE} for years the budget reports as estimates
 rather than outcomes.}
 }
 }
 \description{
-Downloads one of the eleven historical tables from Budget Paper No.
-1 ("Historical Australian Government Data") and returns it as a
-tidy long data frame. The same call works across budgets: the
-statement moved between Statement 10 and Statement 11 and the
-published files changed layout four times, but the table is chosen
-by what it measures.
+Returns one of the eleven historical tables from Budget Paper No. 1
+("Historical Australian Government Data") as a tidy long data
+frame. The same call works across budgets: the statement moved
+between Statement 10 and Statement 11 and the published files
+changed layout four times, but the table is chosen by what it
+measures. The tables are bundled with the package, so no internet
+connection is needed; \code{\link[=ab_data_info]{ab_data_info()}} shows when they were last
+refreshed from data.gov.au.
 }
 \details{
 Budget Paper No. 1 notes that series are affected by
 changes in accounting standards and classification over time:
 cash data before 1999-00 are on a different basis, and accrual
 data start in 1996-97. Read the notes to the statement before
-comparing across those breaks. The October 2022-23 and March
-2022-23 Budgets and the 2024-25 Budget did not publish these
-tables on data.gov.au.
+comparing across those breaks. The 2017-18, March and October
+2022-23, and 2024-25 Budgets did not publish these tables on
+data.gov.au, and the 2018-19 to 2020-21 Budgets published tables
+1, 3 and 4 only.
 }
 \examples{
-\donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 cash <- ab_historical("cash")
 subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
-options(op)
-}
+
+# The same table as published in an earlier budget
+ab_historical("net_debt", budget = "2019-20")
 }
 \seealso{
 Other historical:

@@ -14,7 +14,6 @@
 #' @param sector Institutional sector. Default `"general_government"`.
 #' @param budgets Budget identifiers to include. Default `NULL` uses
 #'   every budget that published the table.
-#' @param cache Keep downloaded files in the cache. Default `TRUE`.
 #'
 #' @return An `ab_tbl` data frame with columns `budget`, `released`
 #'   (date the budget was delivered), `year`, `horizon` (years after
@@ -31,16 +30,11 @@
 #' @family historical
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 #' ucb <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
 #' subset(ucb, horizon == 0)
-#' options(op)
-#' }
 ab_vintages <- function(series = "underlying_cash_balance",
                         unit = "pct_gdp", table = "cash",
-                        sector = "general_government", budgets = NULL,
-                        cache = TRUE) {
+                        sector = "general_government", budgets = NULL) {
   spec <- ab_match_table(table)
   ok <- spec$cols$series == series & spec$cols$unit == unit &
     spec$cols$sector == sector
@@ -52,9 +46,8 @@ ab_vintages <- function(series = "underlying_cash_balance",
       "i" = "Available (sector / series / unit): {.val {avail}}."
     ))
   }
-  reg <- ab_budget_pool(discover = is.null(budgets) ||
-                          !all(budgets %in% ab_budget_registry()$budget))
-  pool <- reg[!is.na(reg$hist_statement) | reg$discovered, , drop = FALSE]
+  reg <- ab_runtime_registry()
+  pool <- reg[reg$historical, , drop = FALSE]
   if (!is.null(budgets)) {
     bad <- setdiff(budgets, pool$budget)
     if (length(bad)) {
@@ -65,41 +58,30 @@ ab_vintages <- function(series = "underlying_cash_balance",
     }
     pool <- pool[pool$budget %in% budgets, , drop = FALSE]
   }
-
-  out <- list()
-  skipped <- character(0)
-  sources <- character(0)
-  licences <- character(0)
-  for (i in seq_len(nrow(pool))) {
-    b <- pool$budget[i]
-    d <- tryCatch(ab_historical(spec$key, budget = b, cache = cache),
-                  ab_not_published = function(e) NULL)
-    if (is.null(d)) {
-      skipped <- c(skipped, b)
-      next
-    }
-    sources <- c(sources, attr(d, "ab_source"))
-    licences <- c(licences, attr(d, "ab_licence"))
-    d <- d[d$series == series & d$unit == unit & d$sector == sector, , drop = FALSE]
-    d$released <- pool$released[i]
-    d$horizon <- ab_fy_start(d$year) - ab_fy_start(b)
-    out[[b]] <- d[, c("budget", "released", "year", "horizon", "value", "estimate")]
-  }
+  h <- ab_bundle_get("hist")
+  d <- h[h$table == spec$key & h$series == series & h$unit == unit &
+           h$sector == sector & h$budget %in% pool$budget, , drop = FALSE]
+  skipped <- setdiff(pool$budget, d$budget)
   if (length(skipped)) {
     cli::cli_inform("Skipped {length(skipped)} budget{?s} without table {.val {spec$key}}: {.val {skipped}}.")
   }
-  if (length(out) == 0L) {
+  if (nrow(d) == 0L) {
     cli::cli_abort("No budget published table {.val {spec$key}}.",
                    class = "ab_not_published")
   }
-  df <- do.call(rbind, out)
-  rownames(df) <- NULL
+  d$released <- pool$released[match(d$budget, pool$budget)]
+  d$horizon <- ab_fy_start(d$year) - ab_fy_start(d$budget)
+  d <- d[order(d$released, d$year),
+         c("budget", "released", "year", "horizon", "value", "estimate")]
+  rownames(d) <- NULL
+  src <- ab_sources_for("historical", unique(d$budget))
   new_ab_tbl(
-    df,
+    d,
     title = paste0("Forecast vintages: ", series, " (", unit, "), ",
-                   length(out), " budgets"),
-    source = paste(unique(sources), collapse = " ; "),
-    licence = paste(unique(licences), collapse = "; ")
+                   length(unique(d$budget)), " budgets"),
+    source = paste(unique(src$url), collapse = " ; "),
+    licence = paste(unique(src$licence), collapse = "; "),
+    updated = max(src$updated)
   )
 }
 
@@ -111,9 +93,9 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #' cash balance means the budget turned out better than forecast.
 #'
 #' @inheritParams ab_vintages
-#' @param vintages Optional output of [ab_vintages()], to avoid
-#'   downloading again. Outcomes are taken from the most recent budget
-#'   it contains, so do not drop the latest budget from it.
+#' @param vintages Optional output of [ab_vintages()]. Outcomes are
+#'   taken from the most recent budget it contains, so do not drop the
+#'   latest budget from it.
 #'
 #' @return An `ab_tbl` data frame with columns `budget`, `released`,
 #'   `year`, `horizon`, `forecast`, `outcome` and `error`, for every
@@ -123,23 +105,19 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #'   incorporates revisions and any reclassification since the forecast
 #'   was made. Some of the error is therefore definitional rather than
 #'   a forecasting miss; the Budget Paper No. 1 notes describe the
-#'   breaks.
+#'   breaks. Shares of GDP also move with revisions to GDP itself.
 #'
 #' @family historical
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 #' err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")
 #' aggregate(error ~ horizon, data = err, FUN = mean)
-#' options(op)
-#' }
 ab_forecast_errors <- function(series = "underlying_cash_balance",
                                unit = "pct_gdp", table = "cash",
                                sector = "general_government",
-                               vintages = NULL, cache = TRUE) {
+                               vintages = NULL) {
   v <- vintages %||% ab_vintages(series = series, unit = unit, table = table,
-                                 sector = sector, cache = cache)
+                                 sector = sector)
   latest <- v$budget[which.max(v$released)]
   actual <- v[v$budget == latest & !v$estimate, c("year", "value")]
   names(actual)[2] <- "outcome"
@@ -154,6 +132,7 @@ ab_forecast_errors <- function(series = "underlying_cash_balance",
     df,
     title = paste0("Forecast errors: ", series, " (", unit, "), outcomes from Budget ", latest),
     source = attr(v, "ab_source"),
-    licence = attr(v, "ab_licence")
+    licence = attr(v, "ab_licence"),
+    updated = attr(v, "ab_updated")
   )
 }

@@ -2,12 +2,12 @@
 
 #' Program expenses from the Portfolio Budget Statements
 #'
-#' Downloads the program expense line items that the Department of
+#' Returns the program expense line items that the Department of
 #' Finance compiles from every entity's Portfolio Budget Statements
-#' (or Portfolio Additional Estimates Statements) and returns them in
-#' long form: one row per line item and year. This is the most
-#' granular public view of where Commonwealth money goes, by
-#' portfolio, entity, outcome and program.
+#' (or Portfolio Additional Estimates Statements), in long form: one
+#' row per line item and year. This is the most granular public view
+#' of where Commonwealth money goes, by portfolio, entity, outcome and
+#' program. The line items are bundled with the package.
 #'
 #' @param budget For `stage = "budget"`, the budget: `"latest"`
 #'   (default), an identifier from [ab_budgets()] such as `"2025-26"`,
@@ -18,7 +18,6 @@
 #' @param stage `"budget"` (Portfolio Budget Statements, default) or
 #'   `"additional"` (Portfolio Additional Estimates Statements, tabled
 #'   around February).
-#' @param cache Keep downloaded files in the cache. Default `TRUE`.
 #'
 #' @return An `ab_tbl` data frame with columns `budget`, `stage`,
 #'   `portfolio`, `entity`, `outcome`, `program`, `expense_type`,
@@ -43,34 +42,46 @@
 #' @family agency
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
-#' pbs <- ab_pbs("2025-26")
-#' head(subset(pbs, portfolio == "Treasury"))
-#' options(op)
-#' }
-ab_pbs <- function(budget = "latest", stage = c("budget", "additional"),
-                   cache = TRUE) {
+#' pbs <- ab_pbs("2026-27")
+#' head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
+ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
   stage <- match.arg(stage)
+  p <- ab_bundle_get("pbs")
+  have <- sort(unique(p$budget[p$stage == stage]))
   if (stage == "budget") {
-    reg <- ab_budget_registry()
     b <- ab_match_budget(budget)
     id <- b$budget
-    slug <- b$slug
+    label <- paste("Portfolio Budget Statements", id)
   } else {
-    reg <- ab_paes_registry()
-    y <- as.character(budget)
-    if (identical(tolower(y), "latest")) y <- reg$year[nrow(reg)]
-    if (grepl("^\\d{4}$", y)) y <- ab_fy_label(as.integer(y))
-    if (!y %in% reg$year) {
-      cli::cli_abort(c(
-        "No Additional Estimates line items for {.val {budget}}.",
-        "i" = "Available: {.val {reg$year}}."
-      ), class = "ab_not_published")
+    id <- as.character(budget)
+    if (length(id) != 1L || is.na(id)) {
+      cli::cli_abort("{.arg budget} must be a single value.")
     }
-    id <- y
-    slug <- reg$slug[reg$year == y]
+    if (identical(tolower(id), "latest")) id <- have[length(have)]
+    if (grepl("^\\d{4}$", id)) id <- ab_fy_label(as.integer(id))
+    label <- paste("Portfolio Additional Estimates Statements", id)
   }
+  d <- p[p$stage == stage & p$budget == id, , drop = FALSE]
+  if (nrow(d) == 0L) {
+    cli::cli_abort(c(
+      "No program expense line items for {.val {id}} ({stage}).",
+      "i" = "Available: {.val {have}}."
+    ), class = "ab_not_published")
+  }
+  rownames(d) <- NULL
+  src <- ab_source_row("pbs", paste(id, stage))
+  new_ab_tbl(
+    d,
+    title = paste0(label, ": program expense line items (AUD thousand)"),
+    source = src$url, licence = src$licence, updated = src$updated
+  )
+}
+
+#' Download and parse one release of program expense line items
+#'
+#' Used by `ab_build_data()` to refresh the bundled data.
+#' @noRd
+ab_fetch_pbs <- function(id, slug, stage, cache = TRUE) {
   pkg <- ab_ckan_package(slug)
   res <- ab_ckan_find(pkg, c("line.?items?", "program.?expense"),
                       exclude = "\\.zip$")
@@ -79,16 +90,9 @@ ab_pbs <- function(budget = "latest", stage = c("budget", "additional"),
                    class = "ab_not_published")
   }
   path <- ab_resource_file(res, cache = cache)
-  m <- ab_read_table_file(path)
-  df <- ab_parse_pbs(m, budget = id, stage = stage)
-  new_ab_tbl(
-    df,
-    title = paste0(if (stage == "budget") "Portfolio Budget Statements " else
-      "Portfolio Additional Estimates Statements ", id,
-      ": program expense line items (AUD thousand)"),
-    source = res$url,
-    licence = ab_licence(pkg)
-  )
+  df <- ab_parse_pbs(ab_read_table_file(path), budget = id, stage = stage)
+  attr(df, "source") <- ab_source_record("pbs", paste(id, stage), res, pkg)
+  df
 }
 
 #' Read a CSV or Excel file into a character matrix

@@ -2,20 +2,20 @@
 
 #' Historical Australian Government fiscal data
 #'
-#' Downloads one of the eleven historical tables from Budget Paper No.
-#' 1 ("Historical Australian Government Data") and returns it as a
-#' tidy long data frame. The same call works across budgets: the
-#' statement moved between Statement 10 and Statement 11 and the
-#' published files changed layout four times, but the table is chosen
-#' by what it measures.
+#' Returns one of the eleven historical tables from Budget Paper No. 1
+#' ("Historical Australian Government Data") as a tidy long data
+#' frame. The same call works across budgets: the statement moved
+#' between Statement 10 and Statement 11 and the published files
+#' changed layout four times, but the table is chosen by what it
+#' measures. The tables are bundled with the package, so no internet
+#' connection is needed; [ab_data_info()] shows when they were last
+#' refreshed from data.gov.au.
 #'
 #' @param table Which table: a key from [ab_tables()] such as
 #'   `"cash"`, `"net_debt"` or `"accrual"`, or its number (1 to 11).
 #' @param budget Which budget's edition of the table: `"latest"`
 #'   (default), a budget identifier from [ab_budgets()] such as
 #'   `"2025-26"`, or the year its financial year starts (`2025`).
-#' @param cache Keep downloaded files in the cache (see
-#'   [ab_cache_info()]). Default `TRUE`.
 #'
 #' @return An `ab_tbl` data frame, one row per year and series, with
 #'   columns:
@@ -30,7 +30,7 @@
 #'       `"aud_real_per_capita"`.}
 #'     \item{year}{Financial year, e.g. `"2024-25"`.}
 #'     \item{value}{Numeric value; `NA` where the source marks the
-#'       figure as not available.}
+#'       figure as not available, 0 where it marks it as nil.}
 #'     \item{estimate}{`TRUE` for years the budget reports as estimates
 #'       rather than outcomes.}
 #'   }
@@ -39,59 +39,39 @@
 #'   changes in accounting standards and classification over time:
 #'   cash data before 1999-00 are on a different basis, and accrual
 #'   data start in 1996-97. Read the notes to the statement before
-#'   comparing across those breaks. The October 2022-23 and March
-#'   2022-23 Budgets and the 2024-25 Budget did not publish these
-#'   tables on data.gov.au.
+#'   comparing across those breaks. The 2017-18, March and October
+#'   2022-23, and 2024-25 Budgets did not publish these tables on
+#'   data.gov.au, and the 2018-19 to 2020-21 Budgets published tables
+#'   1, 3 and 4 only.
 #'
 #' @family historical
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 #' cash <- ab_historical("cash")
 #' subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
-#' options(op)
-#' }
-ab_historical <- function(table = "cash", budget = "latest", cache = TRUE) {
+#'
+#' # The same table as published in an earlier budget
+#' ab_historical("net_debt", budget = "2019-20")
+ab_historical <- function(table = "cash", budget = "latest") {
   spec <- ab_match_table(table)
   b <- ab_match_budget(budget, historical = TRUE)
-  out <- tryCatch(ab_historical_one(spec, b, cache), ab_not_published = function(e) e)
-  if (!inherits(out, "condition")) return(out)
-  # A budget found on data.gov.au after this version of ausbudget was
-  # released may not carry the historical tables (2024-25 did not).
-  # For "latest", fall back to the newest budget known to have them.
-  if (identical(tolower(as.character(budget)), "latest") && isTRUE(b$discovered)) {
-    prev <- ab_match_budget("latest", historical = TRUE, discover = FALSE)
-    cli::cli_inform(c(
-      "i" = "{b$label} has no machine-readable historical tables yet; using {prev$label}."
-    ))
-    return(ab_historical_one(spec, prev, cache))
-  }
-  stop(out)
-}
-
-#' @noRd
-ab_historical_one <- function(spec, b, cache) {
-  files <- ab_bp1_files(b, cache = cache)
-  if (length(files) == 0L) {
-    cli::cli_abort("{b$label} did not publish the historical tables in machine-readable form.",
-                   class = "ab_not_published")
-  }
-  path <- files[as.character(spec$number)]
-  if (is.na(path)) {
+  h <- ab_bundle_get("hist")
+  df <- h[h$budget == b$budget & h$table == spec$key, , drop = FALSE]
+  if (nrow(df) == 0L) {
+    tabs <- ab_tables()
+    have <- sort(tabs$number[tabs$table %in% unique(h$table[h$budget == b$budget])])
     cli::cli_abort(c(
       "{b$label} did not publish table {spec$number} ({.val {spec$key}}) in machine-readable form.",
-      "i" = "Tables available for this budget: {.val {sort(as.integer(names(files)))}}."
+      "i" = "Tables available for this budget: {.val {have}}."
     ), class = "ab_not_published")
   }
-  parsed <- ab_parse_hist_csv(path)
-  df <- ab_hist_long(parsed, spec, b)
+  rownames(df) <- NULL
+  src <- ab_source_row("historical", b$budget)
   new_ab_tbl(
     df,
     title = paste0(b$label, ", Budget Paper No. 1, Table ",
-                   attr(files, "statement"), ".", spec$number, ": ", spec$title),
-    source = attr(files, "source"),
-    licence = attr(files, "licence")
+                   b$hist_statement, ".", spec$number, ": ", spec$title),
+    source = src$url, licence = src$licence, updated = src$updated
   )
 }
 
@@ -121,6 +101,7 @@ ab_bp1_files <- function(b, cache = TRUE) {
   if (is.na(statement)) statement <- ab_detect_hist_statement(csvs)
   files <- if (is.na(statement)) character(0) else ab_index_hist_files(csvs, statement)
   attr(files, "statement") <- statement
+  attr(files, "record") <- ab_source_record("historical", b$budget, res, pkg)
   attr(files, "source") <- res$url
   attr(files, "licence") <- ab_licence(pkg)
   .ab_env[[key]] <- files

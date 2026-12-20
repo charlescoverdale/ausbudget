@@ -9,8 +9,9 @@ ab_budgets()
 \value{
 A data frame with columns \code{budget} (identifier used by the
 other functions), \code{label}, \code{released} (date delivered),
-\code{historical} (whether the historical tables are available),
-\code{hist_statement} (the Budget Paper No. 1 statement that holds them)
+\code{historical} (whether the historical tables are held),
+\code{hist_statement} (the Budget Paper No. 1 statement that holds them),
+\code{pbs} (whether Portfolio Budget Statements line items are held)
 and \code{slug} (the data.gov.au dataset).
 }
 \description{
@@ -22,16 +23,16 @@ October 2022-23 Budgets and the 2024-25 Budget published other
 tables only.
 }
 \details{
-This list is built into the package and needs no internet
-connection. Budgets released after this version of ausbudget are
-still found: \code{budget = "latest"}, or the new budget's year, makes
-the data functions search data.gov.au for it.
+The data for every budget listed are bundled with the package.
+When a new budget is released, the maintainer's refresh finds it on
+data.gov.au and it appears here in the next version.
 }
 \examples{
 ab_budgets()
 }
 \seealso{
 Other budgets:
+\code{\link[=ab_data_info]{ab_data_info()}},
 \code{\link[=ab_tables]{ab_tables()}}
 }
 \concept{budgets}

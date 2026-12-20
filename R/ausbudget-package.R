@@ -1,7 +1,10 @@
 #' ausbudget: Australian Commonwealth Budget Data
 #'
-#' Tidy R access to the machine-readable tables behind the Australian
-#' Government Budget, via the data.gov.au CKAN API.
+#' The machine-readable tables behind the Australian Government
+#' Budget, bundled as tidy data frames. Everything works offline: the
+#' data ship with the package and are refreshed from data.gov.au by
+#' the maintainer. [ab_data_info()] shows what is held and how recent
+#' it is.
 #'
 #' @section Main functions:
 #' - [ab_budgets()], [ab_tables()]: what is available.
@@ -13,7 +16,8 @@
 #'   Statements and the budget's monthly profiles.
 #' - [ab_pbs()]: program expense line items from the Portfolio Budget
 #'   Statements and Additional Estimates.
-#' - [ab_cache_info()], [ab_clear_cache()]: the download cache.
+#' - [ab_data_info()]: the files bundled, with the date data.gov.au
+#'   last updated each.
 #'
 #' @section Conventions:
 #' Financial years are labelled `"2025-26"` (1 July 2025 to 30 June

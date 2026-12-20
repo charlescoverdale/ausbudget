@@ -2,8 +2,9 @@ test_that("print shows provenance and truncates", {
   x <- new_ab_tbl(data.frame(year = sprintf("%d-%02d", 2000:2019, 1:20 %% 100),
                              value = 1:20),
                   title = "Demo", source = "https://data.gov.au",
-                  licence = "CC BY 4.0")
+                  licence = "CC BY 4.0", updated = as.Date("2026-05-14"))
   out <- capture.output(print(x))
+  expect_true(any(grepl("Updated:   2026-05-14 \\(data.gov.au\\)", out)))
   expect_match(out[1], "ausbudget: Demo")
   expect_true(any(grepl("Licence:   CC BY 4.0", out)))
   expect_true(any(grepl("10 more rows", out)))
@@ -16,11 +17,4 @@ test_that("subsetting keeps the class and provenance", {
   expect_equal(attr(y, "ab_title"), "Demo")
   expect_equal(nrow(y), 2L)
   expect_equal(x[["b"]], letters[1:3])
-})
-
-test_that("cache helpers work on an empty cache", {
-  withr::local_options(ausbudget.cache_dir = tempfile("ab_empty_"))
-  info <- ab_cache_info()
-  expect_equal(info$n_files, 0L)
-  expect_message(ab_clear_cache(), "Removed 0 cached files")
 })

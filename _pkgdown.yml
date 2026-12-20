@@ -7,22 +7,32 @@ navbar:
   structure:
     left:  [intro, reference, articles, news]
     right: [search, github]
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/charlescoverdale/ausbudget
+      aria-label: GitHub
 
 articles:
-  - title: Showcase
-    navbar: Showcase
-    contents:
-      - articles/budget
-  - title: Guides
-    navbar: Guides
+  - title: "Get started"
+    navbar: ~
     contents:
       - ausbudget
+  - title: "Showcase"
+    contents:
+      - articles/budget
+  - title: "Analysis guides"
+    contents:
+      - articles/forecasts
+      - articles/tracking
+      - articles/programs
 
 reference:
-  - title: Budget editions and tables
+  - title: Budget editions, tables and data
     contents:
       - ab_budgets
       - ab_tables
+      - ab_data_info
   - title: Historical fiscal data
     contents:
       - ab_historical
@@ -32,8 +42,6 @@ reference:
     contents:
       - ab_monthly
       - ab_pbs
-  - title: Cache and printing
+  - title: Printing
     contents:
-      - ab_cache_info
-      - ab_clear_cache
       - print.ab_tbl

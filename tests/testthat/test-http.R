@@ -1,5 +1,8 @@
-# Offline tests of the HTTP layer: responses are mocked, nothing is
-# downloaded.
+# Offline tests of the download layer used by data-raw/refresh.R:
+# responses are mocked, nothing is downloaded.
+
+skip_if_not_installed("httr2")
+skip_if_not_installed("jsonlite")
 
 mock_json <- function(status, body) {
   function(req) {
@@ -85,7 +88,7 @@ test_that("budgets newer than the registry are found in a CKAN search", {
   expect_equal(nrow(ab_budgets_from_search(list(), after = 2026L)), 0L)
 })
 
-test_that("'latest' uses a discovered budget, and the registry when search fails", {
+test_that("the refresh finds newer budgets, and keeps the registry when search fails", {
   withr::defer(rm(list = ls(.ab_env), envir = .ab_env))
   rm(list = ls(.ab_env), envir = .ab_env)
   body <- jsonlite::toJSON(list(success = TRUE, result = list(results = list(list(
@@ -93,14 +96,15 @@ test_that("'latest' uses a discovered budget, and the registry when search fails
     title = "Budget 2027-2028 and Portfolio Budget Statements (PBS) - Tables and Data",
     metadata_created = "2027-05-11T06:00:00")))), auto_unbox = TRUE)
   httr2::local_mocked_responses(mock_json(200, body))
-  b <- ab_match_budget("latest", historical = TRUE)
-  expect_equal(b$budget, "2027-28")
-  expect_true(b$discovered)
-  expect_equal(ab_match_budget(2027)$budget, "2027-28")
+  pool <- ab_budget_pool(discover = TRUE)
+  expect_true("2027-28" %in% pool$budget)
+  pool$historical <- !is.na(pool$hist_statement) | pool$discovered
+  expect_equal(ab_match_budget("latest", historical = TRUE, reg = pool)$budget, "2027-28")
+  expect_equal(ab_match_budget(2027, reg = pool)$budget, "2027-28")
 
   rm(list = ls(.ab_env), envir = .ab_env)
   httr2::local_mocked_responses(mock_json(500, "{}"))
-  expect_equal(ab_match_budget("latest", historical = TRUE)$budget, "2026-27")
+  expect_equal(ab_budget_pool(discover = TRUE)$budget, ab_budget_registry()$budget)
 })
 
 test_that("the historical statement is found when its number is unknown", {

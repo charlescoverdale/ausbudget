@@ -23,12 +23,13 @@ ab_mfs_resources <- function() {
 
 #' Monthly Financial Statements of the Australian Government
 #'
-#' Downloads the Department of Finance Monthly Financial Statements
-#' for the general government sector and returns them as a tidy long
-#' data frame: one row per line item and month. Figures are
-#' year-to-date unless `ytd` is `FALSE`. Use them to track the budget
-#' during the year, against the monthly profiles published with each
-#' budget update.
+#' Returns the Department of Finance Monthly Financial Statements for
+#' the general government sector as a tidy long data frame: one row
+#' per line item and month. Figures are year-to-date unless `ytd` is
+#' `FALSE`. Use them to track the budget during the year, against the
+#' monthly profiles published with each budget update. The statements
+#' are bundled with the package; [ab_data_info()] shows the latest
+#' month held.
 #'
 #' @param statement Which statement: `"aggregates"` (default; receipts,
 #'   payments, cash and fiscal balances, net debt), `"operating"`,
@@ -42,7 +43,6 @@ ab_mfs_resources <- function() {
 #' @param years Financial years to return, e.g. `c("2024-25",
 #'   "2025-26")` or `2025`. Default `NULL` returns every year (from
 #'   2000-01 for the aggregates).
-#' @param cache Keep downloaded files in the cache. Default `TRUE`.
 #'
 #' @return An `ab_tbl` data frame with columns `year` (financial
 #'   year), `month`, `period_end` (last day of the month), `ytd`
@@ -51,24 +51,55 @@ ab_mfs_resources <- function() {
 #'   `section` (the heading the line sits under), `series` (snake-case
 #'   name), `label` (published label) and `value` in AUD million.
 #'   Workbooks reported in AUD billion are converted to million.
+#'   Finance does not publish a June statement; the year's outcome is
+#'   in the Final Budget Outcome.
 #'
 #' @family monthly
 #' @export
 #' @examples
-#' \donttest{
-#' op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 #' m <- ab_monthly("aggregates", years = "2025-26")
 #' subset(m, series == "underlying_cash_balance")
-#' options(op)
-#' }
 ab_monthly <- function(statement = "aggregates", profile = FALSE,
-                       years = NULL, cache = TRUE) {
+                       years = NULL) {
   pats <- ab_mfs_resources()
   statement <- match.arg(statement, names(pats))
-  p <- if (isTRUE(profile)) pats[[statement]]$profile else pats[[statement]]$actual
-  if (is.null(p)) {
+  profile <- isTRUE(profile)
+  if (profile && is.null(pats[[statement]]$profile)) {
     cli::cli_abort("Finance publishes no monthly profiles for the {.val {statement}} statement.")
   }
+  m <- ab_bundle_get("mfs")
+  d <- m[m$statement == statement & m$profile == profile, , drop = FALSE]
+  have <- sort(unique(d$year))
+  if (!is.null(years)) {
+    want <- as.character(years)
+    four <- grepl("^\\d{4}$", want)
+    want[four] <- ab_fy_label(as.integer(want[four]))
+    missing <- setdiff(want, have)
+    if (length(missing)) {
+      cli::cli_warn("No {statement} statement for {.val {missing}}; available from {have[1]} to {have[length(have)]}.")
+    }
+    d <- d[d$year %in% want, , drop = FALSE]
+  }
+  d <- d[, setdiff(names(d), c("statement", "profile")), drop = FALSE]
+  rownames(d) <- NULL
+  src <- ab_source_row("monthly", paste0(statement, if (profile) " (profile)" else ""))
+  new_ab_tbl(
+    d,
+    title = paste0("Monthly Financial Statements: ", src$file),
+    source = src$url, licence = src$licence, updated = src$updated
+  )
+}
+
+#' Download and parse one Monthly Financial Statements workbook
+#'
+#' Used by `ab_build_data()` to refresh the bundled data.
+#' @return Data frame with `statement` and `profile` columns added, and
+#'   a `source` attribute (one row of the sources table).
+#' @noRd
+ab_fetch_monthly <- function(statement, profile = FALSE, cache = TRUE) {
+  pats <- ab_mfs_resources()
+  p <- if (isTRUE(profile)) pats[[statement]]$profile else pats[[statement]]$actual
+  if (is.null(p)) return(NULL)
   pkg <- ab_ckan_package(MFS_SLUG)
   res <- ab_ckan_find(pkg, p, exclude = if (isTRUE(profile)) NULL else "monthly profiles|-mp\\.")
   if (is.null(res)) {
@@ -77,17 +108,7 @@ ab_monthly <- function(statement = "aggregates", profile = FALSE,
   }
   path <- ab_resource_file(res, cache = cache)
   sheets <- readxl::excel_sheets(path)
-  fy <- grepl("^\\d{4}-\\d{2}$", sheets)
-  sheets <- sort(sheets[fy])
-  if (!is.null(years)) {
-    want <- as.character(years)
-    want[grepl("^\\d{4}$", want)] <- ab_fy_label(as.integer(want[grepl("^\\d{4}$", want)]))
-    missing <- setdiff(want, sheets)
-    if (length(missing)) {
-      cli::cli_warn("No sheet for {.val {missing}}; available from {sheets[1]} to {sheets[length(sheets)]}.")
-    }
-    sheets <- intersect(sheets, want)
-  }
+  sheets <- sort(sheets[grepl("^\\d{4}-\\d{2}$", sheets)])
   out <- lapply(sheets, function(s) {
     x <- readxl::read_excel(path, sheet = s, col_names = FALSE,
                             col_types = "text", .name_repair = "minimal")
@@ -97,13 +118,14 @@ ab_monthly <- function(statement = "aggregates", profile = FALSE,
   })
   df <- do.call(rbind, out)
   if (is.null(df)) df <- ab_parse_mfs_sheet(matrix("", 0, 2), year = character(0))
+  df <- cbind(statement = rep(statement, nrow(df)),
+              profile = rep(isTRUE(profile), nrow(df)), df,
+              stringsAsFactors = FALSE)
   rownames(df) <- NULL
-  new_ab_tbl(
-    df,
-    title = paste0("Monthly Financial Statements: ", res$name %||% statement),
-    source = res$url,
-    licence = ab_licence(pkg)
-  )
+  attr(df, "source") <- ab_source_record(
+    "monthly", paste0(statement, if (isTRUE(profile)) " (profile)" else ""),
+    res, pkg)
+  df
 }
 
 #' @noRd
@@ -149,14 +171,15 @@ ab_parse_mfs_sheet <- function(m, year) {
   h <- hdr[value_cols]
   mon <- tolower(regmatches(h, regexpr(paste0("(?i)\\b(", paste(MONTHS, collapse = "|"), ")\\b"), h, perl = TRUE)))
   mnum <- match(mon, MONTHS)
-  ytd <- grepl("(?i)\\bytd\\b|year to date", h, perl = TRUE) | mnum == 7L
+  # Balance sheet columns are stocks "as at" a date, not year to date
+  asat <- regmatches(h, regexec("(?i)as at\\s+\\d{1,2}\\s+[a-z]+\\s+(\\d{4})", h, perl = TRUE))
+  stock <- lengths(asat) == 2L
+  ytd <- !stock & (grepl("(?i)\\bytd\\b|year to date", h, perl = TRUE) | mnum == 7L)
   scale <- ifelse(grepl("\\$b\\b", h), 1000, 1)
-  status <- tolower(trimws(sub(paste0("(?i)\\s*\\d{4}\\s*-\\s*\\d{2,4}.*$"), "", h, perl = TRUE)))
-  status <- gsub("[*]", "", status)
-  status <- gsub("\\s+", " ", trimws(status))
-  status[!nzchar(status)] <- "actual"
+  status <- ab_mfs_status(h)
   y0 <- ab_fy_start(year)
   cal_year <- ifelse(mnum >= 7L, y0, y0 + 1L)
+  cal_year[stock] <- as.integer(vapply(asat[stock], `[`, character(1), 2L))
   period_end <- ab_month_end(cal_year, mnum)
 
   body <- seq.int(last_hdr + 1L, length.out = max(0L, nrow(m) - last_hdr))
@@ -193,6 +216,29 @@ ab_parse_mfs_sheet <- function(m, year) {
   out <- out[as.logical(has[key]), , drop = FALSE]
   rownames(out) <- NULL
   out
+}
+
+#' Status of a monthly column from its header text
+#'
+#' Headers carry the status with the year, month and unit, in layouts
+#' that changed over time ("ACTUAL 2026-2027 YTD July $b", "Actual YTD
+#' July $m", "Actual as at 31 October 2026 $m", "MYEFO profile YTD
+#' December 2009 $m"). Everything but the status is removed; a bare
+#' header means an actual.
+#' @noRd
+ab_mfs_status <- function(h) {
+  st <- tolower(h)
+  st <- sub("\\bas at\\b.*$", "", st)
+  st <- gsub("\\$\\s*[mb]\\b", "", st)
+  st <- gsub("\\b(ytd|year to date)\\b", "", st)
+  st <- gsub(paste0("\\b(", paste(MONTHS, collapse = "|"), ")\\b"), "", st)
+  st <- gsub("\\d{4}\\s*-\\s*\\d{2,4}", "", st)
+  st <- gsub("\\b\\d{1,4}\\b", "", st)
+  st <- gsub("[*^]", "", st)
+  st <- gsub("\\s+", " ", trimws(st))
+  st <- sub("^revised budget$", "revised budget profile", st)
+  st[!nzchar(st)] <- "actual"
+  st
 }
 
 #' Last day of a calendar month

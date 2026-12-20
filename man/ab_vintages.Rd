@@ -9,8 +9,7 @@ ab_vintages(
   unit = "pct_gdp",
   table = "cash",
   sector = "general_government",
-  budgets = NULL,
-  cache = TRUE
+  budgets = NULL
 )
 }
 \arguments{
@@ -25,8 +24,6 @@ ab_vintages(
 
 \item{budgets}{Budget identifiers to include. Default \code{NULL} uses
 every budget that published the table.}
-
-\item{cache}{Keep downloaded files in the cache. Default \code{TRUE}.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{budget}, \code{released}
@@ -49,12 +46,8 @@ Budget only; tables 1, 3 and 4 go back to 2018-19. Budgets
 without the table are skipped with a message.
 }
 \examples{
-\donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 ucb <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
 subset(ucb, horizon == 0)
-options(op)
-}
 }
 \seealso{
 Other historical:

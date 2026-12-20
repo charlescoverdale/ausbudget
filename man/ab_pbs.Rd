@@ -4,7 +4,7 @@
 \alias{ab_pbs}
 \title{Program expenses from the Portfolio Budget Statements}
 \usage{
-ab_pbs(budget = "latest", stage = c("budget", "additional"), cache = TRUE)
+ab_pbs(budget = "latest", stage = c("budget", "additional"))
 }
 \arguments{
 \item{budget}{For \code{stage = "budget"}, the budget: \code{"latest"}
@@ -17,8 +17,6 @@ the 2022-23 Additional Estimates).}
 \item{stage}{\code{"budget"} (Portfolio Budget Statements, default) or
 \code{"additional"} (Portfolio Additional Estimates Statements, tabled
 around February).}
-
-\item{cache}{Keep downloaded files in the cache. Default \code{TRUE}.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{budget}, \code{stage},
@@ -30,12 +28,12 @@ otherwise \code{NA}), \code{value} (AUD thousand, as published),
 \code{source_document} and \code{source_table}.
 }
 \description{
-Downloads the program expense line items that the Department of
+Returns the program expense line items that the Department of
 Finance compiles from every entity's Portfolio Budget Statements
-(or Portfolio Additional Estimates Statements) and returns them in
-long form: one row per line item and year. This is the most
-granular public view of where Commonwealth money goes, by
-portfolio, entity, outcome and program.
+(or Portfolio Additional Estimates Statements), in long form: one
+row per line item and year. This is the most granular public view
+of where Commonwealth money goes, by portfolio, entity, outcome and
+program. The line items are bundled with the package.
 }
 \details{
 Program names and outcome statements change between
@@ -51,11 +49,7 @@ Guarantee Fund) reappear as the spending entity's expenses. Do not
 sum the line items to get total spending.
 }
 \examples{
-\donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
-pbs <- ab_pbs("2025-26")
-head(subset(pbs, portfolio == "Treasury"))
-options(op)
-}
+pbs <- ab_pbs("2026-27")
+head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
 }
 \concept{agency}

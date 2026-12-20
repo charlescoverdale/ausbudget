@@ -25,6 +25,7 @@ ab_tables()
 }
 \seealso{
 Other budgets:
-\code{\link[=ab_budgets]{ab_budgets()}}
+\code{\link[=ab_budgets]{ab_budgets()}},
+\code{\link[=ab_data_info]{ab_data_info()}}
 }
 \concept{budgets}

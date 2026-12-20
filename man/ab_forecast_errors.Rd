@@ -9,8 +9,7 @@ ab_forecast_errors(
   unit = "pct_gdp",
   table = "cash",
   sector = "general_government",
-  vintages = NULL,
-  cache = TRUE
+  vintages = NULL
 )
 }
 \arguments{
@@ -23,11 +22,9 @@ ab_forecast_errors(
 
 \item{sector}{Institutional sector. Default \code{"general_government"}.}
 
-\item{vintages}{Optional output of \code{\link[=ab_vintages]{ab_vintages()}}, to avoid
-downloading again. Outcomes are taken from the most recent budget
-it contains, so do not drop the latest budget from it.}
-
-\item{cache}{Keep downloaded files in the cache. Default \code{TRUE}.}
+\item{vintages}{Optional output of \code{\link[=ab_vintages]{ab_vintages()}}. Outcomes are
+taken from the most recent budget it contains, so do not drop the
+latest budget from it.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{budget}, \code{released},
@@ -45,15 +42,11 @@ Outcomes come from the most recent budget, which
 incorporates revisions and any reclassification since the forecast
 was made. Some of the error is therefore definitional rather than
 a forecasting miss; the Budget Paper No. 1 notes describe the
-breaks.
+breaks. Shares of GDP also move with revisions to GDP itself.
 }
 \examples{
-\donttest{
-op <- options(ausbudget.cache_dir = tempfile("ausbudget_"))
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")
 aggregate(error ~ horizon, data = err, FUN = mean)
-options(op)
-}
 }
 \seealso{
 Other historical:
