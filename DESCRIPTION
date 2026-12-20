@@ -1,0 +1,41 @@
+Package: ausbudget
+Title: Download and Tidy Australian Commonwealth Budget Data
+Version: 0.0.0.9000
+Authors@R:
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
+Description: Fetch the machine-readable tables behind the Australian
+    Government Budget from the 'data.gov.au' Comprehensive Knowledge
+    Archive Network ('CKAN') API <https://data.gov.au/data/api/3/> and
+    return them as tidy long data frames. Covers the historical
+    Australian Government data tables in Budget Paper No. 1 (cash and
+    accrual aggregates, net debt, Australian Government Securities on
+    issue, net worth and institutional sector tables, back to 1970-71),
+    the Department of Finance Monthly Financial Statements, and
+    Portfolio Budget Statements program expense line items. Tables are
+    matched by what they measure rather than by statement number, so
+    the same call works across budgets that renumbered them. Forecast
+    vintages are assembled from successive budgets, with helpers for
+    forecast-error analysis.
+Depends: R (>= 4.1.0)
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Roxygen: list(markdown = TRUE)
+Imports:
+    cli (>= 3.6.0),
+    httr2 (>= 1.0.0),
+    jsonlite,
+    readxl (>= 1.4.0),
+    tools,
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+URL: https://charlescoverdale.github.io/ausbudget/, https://github.com/charlescoverdale/ausbudget
+BugReports: https://github.com/charlescoverdale/ausbudget/issues
+Config/roxygen2/version: 8.1.0

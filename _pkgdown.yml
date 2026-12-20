@@ -1,0 +1,39 @@
+url: https://charlescoverdale.github.io/ausbudget/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: Showcase
+    navbar: Showcase
+    contents:
+      - articles/budget
+  - title: Guides
+    navbar: Guides
+    contents:
+      - ausbudget
+
+reference:
+  - title: Budget editions and tables
+    contents:
+      - ab_budgets
+      - ab_tables
+  - title: Historical fiscal data
+    contents:
+      - ab_historical
+      - ab_vintages
+      - ab_forecast_errors
+  - title: In-year and agency data
+    contents:
+      - ab_monthly
+      - ab_pbs
+  - title: Cache and printing
+    contents:
+      - ab_cache_info
+      - ab_clear_cache
+      - print.ab_tbl

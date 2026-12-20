@@ -1,0 +1,333 @@
+---
+title: "The Commonwealth budget in five charts"
+---
+
+```{r setup, include = FALSE}
+library(ggplot2)
+
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+grid   <- "#e8ebef"
+
+minus <- function(x) gsub("-", "\u2212", x)
+wrap <- function(x, width = 92) paste(strwrap(x, width), collapse = "\n")
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
+theme_showcase <- function(base = 11) {
+  theme_minimal(base_size = base, base_family = "Lato") +
+    theme(
+      plot.title = element_text(face = "bold", size = rel(1.35), colour = ink,
+                                margin = margin(b = 4)),
+      plot.subtitle = element_text(colour = muted, lineheight = 1.15,
+                                   margin = margin(b = 14)),
+      plot.caption = element_text(colour = muted, size = rel(0.75), hjust = 0,
+                                  margin = margin(t = 12)),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      axis.text = element_text(colour = muted),
+      axis.title = element_text(colour = muted, size = rel(0.85)),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = grid, linewidth = 0.4),
+      legend.position = "none",
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(18, 22, 14, 18)
+    )
+}
+
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4.6,
+  fig.align = "center", fig.path = "figures/budget-",
+  dev = "ragg_png", dpi = 200, out.width = "100%",
+  warning = FALSE, message = FALSE
+)
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+
+fy_axis <- function(x) ifelse(as.integer(substr(x, 1, 4)) %% 10 == 0, x, "")
+```
+
+Five questions about the Australian Government's finances, each
+answered from the tables behind the Budget. Every figure here comes
+from data.gov.au through one ausbudget call; the chart styling is
+hidden, and the full source is in the package repository.
+
+```{r data}
+library(ausbudget)
+
+cash  <- ab_historical("cash")       # Budget 2026-27, Table 11.1
+debt  <- ab_historical("net_debt")   # Budget 2026-27, Table 11.4
+ucb   <- ab_vintages("underlying_cash_balance", unit = "pct_gdp")
+```
+
+## 1. Deficits are the rule
+
+```{r hero-data}
+bal <- subset(cash, series == "underlying_cash_balance" & unit == "pct_gdp")
+actual <- subset(bal, !estimate)
+```
+
+```{r hero-facts, include = FALSE}
+n_years <- nrow(actual)
+n_deficit <- sum(actual$value < 0)
+n_surplus <- sum(actual$value > 0)
+trough <- actual[which.min(actual$value), ]
+last_surplus <- max(actual$year[actual$value > 0])
+first_est <- min(bal$year[bal$estimate])
+last_est <- max(bal$year)
+est_range <- range(bal$value[bal$estimate])
+```
+
+```{r hero, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Bar chart of the underlying cash balance as a share of GDP from 1970-71 to %s. The budget was in deficit in %d of %d years, with the deepest deficit of %.1f per cent of GDP in %s.", last_est, n_deficit, n_years, trough$value, trough$year)}
+bal$sign <- ifelse(bal$value >= 0, "surplus", "deficit")
+ggplot(bal, aes(year, value, fill = sign, alpha = estimate)) +
+  geom_col(width = 0.75) +
+  geom_hline(yintercept = 0, colour = ink, linewidth = 0.3) +
+  scale_fill_manual(values = c(surplus = accent, deficit = warm)) +
+  scale_alpha_manual(values = c(`FALSE` = 1, `TRUE` = 0.35)) +
+  scale_x_discrete(labels = fy_axis) +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "%"))) +
+  annotate("text", x = trough$year, y = trough$value - 0.5,
+           label = minus(sprintf("%s: %.1f%%", trough$year, trough$value)),
+           colour = warm, size = 3.2, family = "Lato", hjust = 1.05) +
+  annotate("text", x = last_est, y = est_range[2] + 1.2,
+           label = "Budget\nestimates", colour = muted, size = 3,
+           family = "Lato", hjust = 1, lineheight = 0.9) +
+  labs(
+    title = sprintf("The budget was in deficit in %d of the last %d years",
+                    n_deficit, n_years),
+    subtitle = wrap(sprintf(
+      "Underlying cash balance, per cent of GDP, 1970-71 to %s. %d years were in surplus, the last in %s. Faded bars from %s are the 2026-27 Budget's estimates.",
+      last_est, n_surplus, last_surplus, first_est)),
+    x = NULL, y = NULL,
+    caption = "Source: Budget 2026-27, Budget Paper No. 1, Table 11.1, via data.gov.au. Fetched with ausbudget::ab_historical(\"cash\")."
+  ) +
+  theme_showcase()
+```
+
+The underlying cash balance is the headline measure of the budget
+bottom line. Of the `r n_years` years from 1970-71 to `r max(actual$year)`,
+`r n_surplus` were in surplus and `r n_deficit` in deficit; the other
+`r n_years - n_surplus - n_deficit` round to zero. The deepest deficit was
+`r sprintf("%.1f", -trough$value)` per cent of GDP in `r trough$year`,
+the first full financial year of the pandemic.
+
+## 2. The pandemic budgets were too gloomy
+
+```{r vintage-data}
+outcome <- subset(cash, series == "underlying_cash_balance" &
+                    unit == "pct_gdp" & !estimate & year >= "2016-17")
+paths <- subset(ucb, estimate)
+err <- ab_forecast_errors(vintages = ucb)
+```
+
+```{r vintage-facts, include = FALSE}
+covid <- subset(err, budget %in% c("2020-21", "2021-22"))
+worst <- covid[which.max(covid$error), ]
+pre <- subset(err, budget %in% c("2018-19", "2019-20") & year == "2020-21")
+```
+
+```{r vintages, echo = FALSE, fig.height = 5, fig.alt = sprintf("Line chart of each budget's forecast for the underlying cash balance against the outcome. The 2020-21 and 2021-22 Budgets forecast deficits up to %.1f percentage points of GDP larger than the outcome.", worst$error)}
+paths$group <- ifelse(paths$budget %in% c("2020-21", "2021-22"), "pandemic", "other")
+starts <- do.call(rbind, lapply(split(paths, paths$budget), function(d) d[order(d$year)[1], ]))
+starts <- starts[starts$group == "pandemic", ]
+ggplot() +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_line(data = paths, aes(year, value, group = budget, colour = group),
+            linewidth = 0.7) +
+  geom_point(data = paths, aes(year, value, colour = group), size = 1.3) +
+  geom_line(data = outcome, aes(year, value, group = 1), colour = ink, linewidth = 1.2) +
+  geom_text(data = starts, aes(year, value, label = paste(budget, "Budget")),
+            colour = warm, size = 3.2, family = "Lato", hjust = 1.1) +
+  annotate("text", x = "2017-18", y = 0.6, label = "Outcome", colour = ink,
+           size = 3.3, family = "Lato", fontface = "bold", vjust = 0) +
+  annotate("text", x = "2027-28", y = -1.9, label = "Other budgets", colour = accent,
+           size = 3.2, family = "Lato") +
+  scale_colour_manual(values = c(pandemic = warm, other = scales::alpha(accent, 0.6))) +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "%"))) +
+  scale_x_discrete(labels = function(x) ifelse(as.integer(substr(x, 1, 4)) %% 2 == 0, x, "")) +
+  labs(
+    title = sprintf("The pandemic budgets were too gloomy, by up to %.1f points of GDP",
+                    worst$error),
+    subtitle = wrap(sprintf(
+      "Underlying cash balance, per cent of GDP: each budget's estimates against the outcome (black). Before the pandemic, the %s and %s Budgets expected a surplus in 2020-21. The outcome was %s per cent.",
+      pre$budget[1], pre$budget[2], minus(sprintf("%.1f", pre$outcome[1])))),
+    x = NULL, y = NULL,
+    caption = "Source: Budget Paper No. 1 historical tables, Budgets 2018-19 to 2026-27, via data.gov.au. Fetched with ausbudget::ab_vintages()."
+  ) +
+  theme_showcase()
+```
+
+Each budget publishes estimates for the year under way and the four
+years after it. Stacking them shows how the outlook moved. The
+`r worst$budget` Budget expected a deficit of
+`r minus(sprintf("%.1f", -worst$forecast))` per cent of GDP in
+`r worst$year`; the outcome was a
+`r if (worst$outcome >= 0) "surplus" else "deficit"` of
+`r sprintf("%.1f", abs(worst$outcome))` per cent, a miss of
+`r sprintf("%.1f", worst$error)` points. Mining
+prices and a faster labour-market recovery lifted receipts well above
+what those budgets assumed.
+
+## 3. Net debt: from net assets to a fifth of GDP
+
+```{r debt-data}
+nd <- subset(debt, series == "net_debt" & unit == "pct_gdp")
+```
+
+```{r debt-facts, include = FALSE}
+nd_act <- subset(nd, !estimate)
+low <- nd_act[which.min(nd_act$value), ]
+peak <- nd_act[which.max(nd_act$value), ]
+latest <- nd_act[nrow(nd_act), ]
+end <- nd[nrow(nd), ]
+```
+
+```{r debt, echo = FALSE, fig.alt = sprintf("Line chart of general government net debt as a share of GDP from 1970-71 to %s. It fell to %.1f per cent in %s, peaked at %.1f per cent in %s and is estimated at %.1f per cent in %s.", end$year, low$value, low$year, peak$value, peak$year, end$value, end$year)}
+ggplot(nd, aes(year, value, group = 1)) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_area(data = nd_act, fill = accent, alpha = 0.12) +
+  geom_line(data = nd_act, colour = accent, linewidth = 1) +
+  geom_line(data = subset(nd, year >= latest$year), colour = accent,
+            linewidth = 1, linetype = "22") +
+  geom_point(data = rbind(low, peak), colour = ink, size = 2) +
+  geom_text(data = rbind(low, peak), family = "Lato", size = 3.2, colour = ink,
+            aes(label = minus(sprintf("%s\n%.1f%%", year, value))),
+            vjust = c(1.4, 0.5), hjust = c(0.5, 1.2), lineheight = 0.9) +
+  scale_x_discrete(labels = fy_axis, expand = expansion(add = c(0.6, 0.6))) +
+  scale_y_continuous(labels = function(x) minus(paste0(x, "%")),
+                     expand = expansion(mult = c(0.15, 0.15))) +
+  labs(
+    title = sprintf("Net debt went from net assets in %s to %.0f%% of GDP in %s",
+                    low$year, peak$value, peak$year),
+    subtitle = wrap(sprintf(
+      "General government net debt, per cent of GDP. Negative values mean financial assets exceeded debt. The dashed line is the 2026-27 Budget's estimate, reaching %.1f per cent in %s.",
+      end$value, end$year)),
+    x = NULL, y = NULL,
+    caption = "Source: Budget 2026-27, Budget Paper No. 1, Table 11.4, via data.gov.au. Fetched with ausbudget::ab_historical(\"net_debt\")."
+  ) +
+  theme_showcase()
+```
+
+Net debt is interest-bearing liabilities less cash, advances and
+investments. It reached its low point, below zero, in `r low$year`,
+then rose through the global financial crisis and the pandemic to
+`r sprintf("%.1f", peak$value)` per cent of GDP in `r peak$year`, and
+stood at `r sprintf("%.1f", latest$value)` per cent in `r latest$year`.
+
+## 4. Tracking the budget during the year
+
+```{r monthly-data}
+actual_m <- ab_monthly("aggregates", years = "2025-26")
+profile_m <- ab_monthly("aggregates", profile = TRUE, years = "2025-26")
+ytd <- merge(
+  subset(actual_m, series == "underlying_cash_balance",
+         c(month, period_end, value)),
+  subset(profile_m, series == "underlying_cash_balance" & status != "actual",
+         c(month, status, value)),
+  by = "month", suffixes = c("_actual", "_profile")
+)
+```
+
+```{r monthly-facts, include = FALSE}
+ytd <- ytd[order(ytd$period_end), ]
+n_better <- sum(ytd$value_actual > ytd$value_profile)
+last <- ytd[nrow(ytd), ]
+```
+
+```{r monthly, echo = FALSE, fig.alt = sprintf("Line chart of the year-to-date underlying cash balance in 2025-26, actual against the budget's monthly profile. The actual deficit was smaller than the profile in %d of %d months with a published profile; by %s it was AUD %.1f billion against a profile of AUD %.1f billion.", n_better, nrow(ytd), last$month, -last$value_actual / 1000, -last$value_profile / 1000)}
+long <- rbind(
+  data.frame(period_end = ytd$period_end, value = ytd$value_actual / 1000, what = "Actual"),
+  data.frame(period_end = ytd$period_end, value = ytd$value_profile / 1000, what = "Profile")
+)
+lab <- long[long$period_end == max(long$period_end), ]
+ggplot(long, aes(period_end, value, colour = what)) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.6) +
+  geom_text(data = lab, aes(label = what), hjust = -0.2, family = "Lato",
+            size = 3.3, fontface = "bold") +
+  scale_colour_manual(values = c(Actual = accent, Profile = muted)) +
+  scale_x_date(date_labels = "%b %Y", expand = expansion(mult = c(0.03, 0.12))) +
+  scale_y_continuous(labels = function(x) minus(paste0("AUD ", x, "bn"))) +
+  labs(
+    title = if (n_better == nrow(ytd)) {
+      "The 2025-26 deficit stayed smaller than profiled all year"
+    } else {
+      sprintf("The 2025-26 deficit was smaller than profiled in %d of %d months",
+              n_better, nrow(ytd))
+    },
+    subtitle = wrap(sprintf(
+      "Year-to-date underlying cash balance, AUD billion, against the monthly profile published with the budget and revised at MYEFO. Months without a published profile are left out. By %s the deficit was AUD %.1f billion, against a profile of AUD %.1f billion.",
+      last$month, -last$value_actual / 1000, -last$value_profile / 1000)),
+    x = NULL, y = NULL,
+    caption = "Source: Department of Finance, Monthly Financial Statements and monthly profiles, via data.gov.au. Fetched with ausbudget::ab_monthly()."
+  ) +
+  theme_showcase()
+```
+
+The Department of Finance publishes the general government accounts
+each month, alongside the path the budget expected. The two together
+show whether the year is running ahead of or behind the forecast long
+before the Final Budget Outcome.
+
+## 5. Where the money goes
+
+```{r pbs-data}
+pbs <- ab_pbs("2026-27")
+admin <- subset(pbs, year == "2026-27" & expense_type == "Administered expenses")
+# Treasury credits the Medicare Guarantee Fund, which Health then spends:
+# leave the credit out so the money is not counted twice.
+mgf <- with(admin, entity == "Department of the Treasury" &
+              grepl("Medicare Guarantee Fund", appropriation_type))
+admin <- admin[!mgf, ]
+by_program <- aggregate(value ~ entity + program, data = admin, FUN = sum)
+top <- head(by_program[order(-by_program$value), ], 10)
+```
+
+```{r pbs-facts, include = FALSE}
+mgf_bn <- sum(subset(pbs, year == "2026-27" & expense_type == "Administered expenses" &
+                       entity == "Department of the Treasury" &
+                       grepl("Medicare Guarantee Fund", appropriation_type))$value) / 1e6
+top$bn <- top$value / 1e6
+top$dept <- sub("^Department of (the )?", "", top$entity)
+top$dept[top$dept == "Australian Office of Financial Management"] <- "AOFM"
+share <- sum(top$value) / sum(by_program$value)
+top$label <- sub("^Program [0-9.]+\\s*[:\u2013-]\\s*", "", top$program)
+top$label <- factor(top$label, levels = rev(top$label))
+```
+
+```{r pbs, echo = FALSE, fig.height = 5, fig.alt = sprintf("Bar chart of the ten largest administered programs in the 2026-27 Budget. The largest, %s, is AUD %.0f billion. Together the ten account for %.0f per cent of administered expenses.", top$label[1], top$bn[1], 100 * share)}
+ggplot(top, aes(bn, label)) +
+  geom_col(fill = accent, width = 0.7) +
+  geom_text(aes(label = sprintf("%.0f", bn)), hjust = -0.25, colour = ink,
+            family = "Lato", size = 3.2) +
+  geom_text(aes(x = bn + max(bn) * (0.03 + 0.025 * nchar(sprintf("%.0f", bn))), label = dept), hjust = 0,
+            colour = muted, family = "Lato", size = 2.9) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.22)),
+                     breaks = seq(0, 150, 50),
+                     labels = function(x) paste0(x, "bn")) +
+  labs(
+    title = sprintf("Payments to the states are the largest program, at AUD %.0f billion",
+                    top$bn[1]),
+    subtitle = wrap(sprintf(
+      "The ten largest administered programs in the 2026-27 Budget, AUD billion in 2026-27, with the department that runs each. Together they are %.0f per cent of administered expenses. Treasury's AUD %.0f billion credit to the Medicare Guarantee Fund, which Health spends, is left out to avoid counting it twice.",
+      100 * share, mgf_bn)),
+    x = NULL, y = NULL,
+    caption = "Source: Department of Finance, 2026-27 Portfolio Budget Statements program expense line items, via data.gov.au. Fetched with ausbudget::ab_pbs()."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.y = element_blank(),
+        axis.text.y = element_text(colour = ink, size = rel(0.9)))
+```
+
+The Portfolio Budget Statements break every entity's spending into
+outcomes and programs. Administered expenses are the money departments
+pay out on the government's behalf (grants, benefits, payments to the
+states); departmental expenses are what it costs to run them. The
+largest program is the general revenue assistance and payments for
+specific purposes that the Treasury passes to the states and
+territories.

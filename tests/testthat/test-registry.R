@@ -1,0 +1,48 @@
+test_that("ab_budgets lists budgets in date order", {
+  b <- ab_budgets()
+  expect_s3_class(b, "data.frame")
+  expect_true(all(c("budget", "released", "historical", "slug") %in% names(b)))
+  expect_false(is.unsorted(b$released))
+  expect_true(all(b$historical == !is.na(b$hist_statement)))
+  expect_setequal(b$budget[b$historical],
+                  c("2018-19", "2019-20", "2020-21", "2021-22", "2023-24",
+                    "2025-26", "2026-27"))
+})
+
+test_that("ab_tables has eleven tables with consistent specs", {
+  t <- ab_tables()
+  expect_equal(nrow(t), 11L)
+  expect_equal(t$number, 1:11)
+  reg <- ab_table_registry()
+  widths <- vapply(reg, function(x) nrow(x$cols), integer(1))
+  expect_equal(unname(widths), c(8L, 6L, 6L, 4L, 6L, 10L, 4L, 6L, 9L, 9L, 7L))
+  for (x in reg) {
+    expect_false(anyDuplicated(paste(x$cols$sector, x$cols$series, x$cols$unit)) > 0)
+  }
+})
+
+test_that("ab_match_table accepts keys and numbers", {
+  expect_equal(ab_match_table("net_debt")$number, 4L)
+  expect_equal(ab_match_table(6)$key, "accrual")
+  expect_error(ab_match_table("debt"), "Unknown table")
+  expect_error(ab_match_table(12), "Unknown table")
+})
+
+test_that("ab_match_budget resolves identifiers", {
+  expect_equal(ab_match_budget("latest", historical = TRUE)$budget, "2026-27")
+  expect_equal(ab_match_budget(2025)$budget, "2025-26")
+  expect_equal(ab_match_budget("2019")$budget, "2019-20")
+  expect_equal(ab_match_budget("2022-23-oct")$budget, "2022-23-oct")
+  expect_error(ab_match_budget("2024-25", historical = TRUE),
+               class = "ab_not_published")
+  expect_error(ab_match_budget("1999-00"), "Unknown budget")
+  expect_error(ab_match_budget(c("2025-26", "2026-27")), "single value")
+})
+
+test_that("first estimate year sits just before or on the budget year", {
+  r <- ab_budget_registry()
+  r <- r[!is.na(r$hist_statement), ]
+  gap <- ab_fy_start(r$budget) - ab_fy_start(r$first_estimate)
+  expect_true(all(gap %in% c(0L, 1L)))
+  expect_equal(gap[r$budget == "2020-21"], 0L)
+})
