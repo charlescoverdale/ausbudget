@@ -33,7 +33,9 @@ An \code{ab_tbl} data frame with columns \code{budget}, \code{released}
 (date the budget was delivered), \code{year}, \code{horizon} (years after
 the budget year: -1 is the year under way, 0 the budget year, 1
 to 3 the forward estimates; negative values below -1 are
-history), \code{value} and \code{estimate}.
+history), \code{value} and \code{estimate}. The October 2020 Budget was
+delivered after the 2019-20 outcome, so its first estimate is the
+budget year itself (horizon 0) and it has no horizon -1.
 }
 \description{
 Each budget's historical tables end with the estimates for the

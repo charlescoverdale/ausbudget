@@ -23,6 +23,7 @@ ab_parse_number <- function(x, dash_as_zero = TRUE) {
   missing <- tolower(x) %in% c("", "na", "n.a.", "n/a", "..", "np", "nfp") |
     (dash & !dash_as_zero)
   clean <- gsub("[,$%\u00a0 ]", "", x)
+  clean <- gsub("\u2212", "-", clean, fixed = TRUE)
   # Accounting negatives, e.g. "(123)"
   paren <- grepl("^\\(\\d[\\d.]*\\)$", clean, perl = TRUE)
   clean[paren] <- paste0("-", substr(clean[paren], 2L, nchar(clean[paren]) - 1L))

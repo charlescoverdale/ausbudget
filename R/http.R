@@ -44,16 +44,19 @@ ab_perform <- function(req, path = NULL) {
 
 #' Download a file into the cache and return its local path
 #'
-#' The cache key combines the URL with a version string (the CKAN
-#' resource's last-modified stamp), because data.gov.au re-uploads
-#' some files, such as the Monthly Financial Statements, under an
-#' unchanged URL.
+#' Cached files are named `<md5 of url>_<md5 of version><ext>`. The
+#' version is the CKAN resource's last-modified stamp, because
+#' data.gov.au re-uploads some files, such as the Monthly Financial
+#' Statements, under an unchanged URL. When a newer version arrives
+#' the older copies of the same URL are deleted, so the cache does not
+#' grow with every monthly re-upload.
 #' @noRd
 ab_download <- function(url, version = "", cache = TRUE) {
   ext <- tools::file_ext(sub("[?#].*$", "", url))
   ext <- if (nzchar(ext)) paste0(".", tolower(ext)) else ""
   dir <- if (isTRUE(cache)) ab_cache_dir() else tempdir()
-  file <- file.path(dir, paste0(ab_digest(paste(url, version, sep = "|")), ext))
+  stem <- ab_digest(url)
+  file <- file.path(dir, paste0(stem, "_", substr(ab_digest(version), 1L, 12L), ext))
 
   if (isTRUE(cache) && file.exists(file) && file.info(file)$size > 0) {
     return(file)
@@ -67,8 +70,40 @@ ab_download <- function(url, version = "", cache = TRUE) {
   if (status >= 400L) {
     ab_abort_unavailable("HTTP {status} from {.url {url}}.")
   }
-  file.rename(tmp, file)
+  ab_check_download(tmp, url, ext)
+  if (isTRUE(cache)) {
+    old <- list.files(dir, pattern = paste0("^", stem, "_"), full.names = TRUE)
+    unlink(setdiff(old, c(file, tmp)))
+  }
+  if (!file.rename(tmp, file)) {
+    ab_abort_unavailable("Could not save the download from {.url {url}}.")
+  }
   file
+}
+
+#' Refuse a download that is not the file it claims to be
+#'
+#' A maintenance or error page served with HTTP 200 would otherwise be
+#' cached and fail on every later call. Zip and Excel files must start
+#' with the zip signature; nothing may be an HTML page.
+#' @noRd
+ab_check_download <- function(path, url, ext = "") {
+  size <- file.info(path)$size
+  if (is.na(size) || size == 0) {
+    ab_abort_unavailable("Empty download from {.url {url}}.")
+  }
+  head <- readBin(path, "raw", n = 512L)
+  is_zip <- length(head) >= 2L && identical(head[1:2], as.raw(c(0x50, 0x4b)))
+  if (length(head) >= 3L && identical(head[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) {
+    head <- head[-(1:3)]
+  }
+  is_html <- !is_zip && grepl("^\\s*<(!doctype html|html)",
+                               rawToChar(head[head != as.raw(0)]),
+                               ignore.case = TRUE, useBytes = TRUE)
+  if (is_html || (ext %in% c(".zip", ".xlsx") && !is_zip)) {
+    ab_abort_unavailable("{.url {url}} returned a web page, not a data file.")
+  }
+  invisible(path)
 }
 
 #' MD5 of a string, via a temporary file so no digest dependency is needed

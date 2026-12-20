@@ -41,6 +41,76 @@ ab_budget_registry <- function() {
   )
 }
 
+#' The built-in registry plus any newer budgets found on data.gov.au
+#' @noRd
+ab_budget_pool <- function(discover = TRUE) {
+  r <- ab_budget_registry()
+  r$discovered <- FALSE
+  if (isTRUE(discover)) {
+    d <- ab_discover_budgets()
+    if (nrow(d) > 0L) r <- rbind(r, d)
+  }
+  r
+}
+
+#' Budgets on data.gov.au newer than the built-in registry
+#'
+#' One CKAN search per session, so a budget released after this
+#' version of ausbudget (the 2027-28 Budget, say) is picked up by
+#' `budget = "latest"` on the night. If data.gov.au cannot be searched
+#' the registry is used as it stands.
+#' @noRd
+ab_discover_budgets <- function() {
+  if (!is.null(.ab_env$discovered)) return(.ab_env$discovered)
+  q <- utils::URLencode('title:budget AND title:"portfolio budget statements"',
+                        reserved = TRUE)
+  url <- paste0(CKAN_BASE, "/package_search?rows=100&q=", q)
+  found <- tryCatch(ab_ckan_json(url, what = "budget datasets"),
+                    ab_unavailable = function(e) NULL,
+                    ab_not_published = function(e) NULL)
+  after <- max(ab_fy_start(ab_budget_registry()$budget))
+  out <- ab_budgets_from_search(found$results, after)
+  if (!is.null(found)) .ab_env$discovered <- out
+  out
+}
+
+#' Registry rows for budgets in a CKAN search result
+#' @param results The `results` list of a CKAN `package_search`.
+#' @param after Keep budgets whose financial year starts after this year.
+#' @noRd
+ab_budgets_from_search <- function(results, after) {
+  empty <- ab_budget_registry()[0, , drop = FALSE]
+  empty$discovered <- logical(0)
+  if (length(results) == 0L) return(empty)
+  title <- vapply(results, function(x) x$title %||% "", character(1))
+  pat <- "^Budget\\s+(\\d{4})\\s*-\\s*\\d{2,4}\\s+and\\s+Portfolio\\s+Budget\\s+Statements"
+  start <- suppressWarnings(as.integer(
+    sub(paste0(pat, ".*$"), "\\1", title, ignore.case = TRUE, perl = TRUE)))
+  ok <- grepl(pat, title, ignore.case = TRUE, perl = TRUE) & !is.na(start) & start > after
+  if (!any(ok)) return(empty)
+  results <- results[ok]
+  title <- title[ok]
+  start <- start[ok]
+  oct <- grepl("october\\s*$", title, ignore.case = TRUE)
+  created <- vapply(results, function(x) x$metadata_created %||% NA_character_, character(1))
+  out <- data.frame(
+    budget = paste0(ab_fy_label(start), ifelse(oct, "-oct", "")),
+    label = paste0("Budget ", ab_fy_label(start), ifelse(oct, " (October)", "")),
+    released = as.Date(substr(created, 1L, 10L)),
+    slug = vapply(results, function(x) x$name %||% "", character(1)),
+    hist_statement = NA_integer_,
+    # A March to May budget estimates the year then under way; an
+    # October budget's first estimate is its own year.
+    first_estimate = ab_fy_label(ifelse(oct, start, start - 1L)),
+    discovered = TRUE,
+    stringsAsFactors = FALSE
+  )
+  out <- out[!duplicated(out$budget), , drop = FALSE]
+  out <- out[order(out$released), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
 #' @noRd
 ab_paes_registry <- function() {
   # Line items start with the 2019-20 Additional Estimates; 2022-23
@@ -190,6 +260,11 @@ ab_table_registry <- function() {
 #' October 2022-23 Budgets and the 2024-25 Budget published other
 #' tables only.
 #'
+#' This list is built into the package and needs no internet
+#' connection. Budgets released after this version of ausbudget are
+#' still found: `budget = "latest"`, or the new budget's year, makes
+#' the data functions search data.gov.au for it.
+#'
 #' @return A data frame with columns `budget` (identifier used by the
 #'   other functions), `label`, `released` (date delivered),
 #'   `historical` (whether the historical tables are available),
@@ -264,18 +339,25 @@ ab_match_table <- function(table) {
 #'
 #' Accepts "latest", a budget identifier ("2026-27", "2022-23-oct"),
 #' or the year a budget's financial year starts (2026 or "2026").
+#' For "latest" or a year after the built-in registry, data.gov.au is
+#' searched for newer budgets (see `ab_discover_budgets()`).
 #' @noRd
-ab_match_budget <- function(budget, historical = FALSE) {
-  r <- ab_budget_registry()
-  pool <- if (historical) r[!is.na(r$hist_statement), , drop = FALSE] else r
+ab_match_budget <- function(budget, historical = FALSE, discover = TRUE) {
   if (length(budget) != 1L || is.na(budget)) {
     cli::cli_abort("{.arg budget} must be a single value.")
   }
   b <- as.character(budget)
+  if (grepl("^\\d{4}$", b)) b <- ab_fy_label(as.integer(b))
+  r <- ab_budget_registry()
+  r$discovered <- FALSE
+  newer <- identical(tolower(b), "latest") ||
+    (grepl("^\\d{4}-\\d{2}", b) && !b %in% r$budget &&
+       ab_fy_start(b) > max(ab_fy_start(r$budget)))
+  if (isTRUE(discover) && newer) r <- ab_budget_pool(discover = TRUE)
+  pool <- if (historical) r[!is.na(r$hist_statement) | r$discovered, , drop = FALSE] else r
   if (identical(tolower(b), "latest")) {
     return(pool[which.max(pool$released), , drop = FALSE])
   }
-  if (grepl("^\\d{4}$", b)) b <- ab_fy_label(as.integer(b))
   hit <- pool[pool$budget == b, , drop = FALSE]
   if (nrow(hit) == 1L) return(hit)
   if (b %in% r$budget && historical) {

@@ -24,7 +24,8 @@ ab_forecast_errors(
 \item{sector}{Institutional sector. Default \code{"general_government"}.}
 
 \item{vintages}{Optional output of \code{\link[=ab_vintages]{ab_vintages()}}, to avoid
-downloading again.}
+downloading again. Outcomes are taken from the most recent budget
+it contains, so do not drop the latest budget from it.}
 
 \item{cache}{Keep downloaded files in the cache. Default \code{TRUE}.}
 }

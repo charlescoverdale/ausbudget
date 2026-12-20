@@ -55,11 +55,32 @@
 ab_historical <- function(table = "cash", budget = "latest", cache = TRUE) {
   spec <- ab_match_table(table)
   b <- ab_match_budget(budget, historical = TRUE)
+  out <- tryCatch(ab_historical_one(spec, b, cache), ab_not_published = function(e) e)
+  if (!inherits(out, "condition")) return(out)
+  # A budget found on data.gov.au after this version of ausbudget was
+  # released may not carry the historical tables (2024-25 did not).
+  # For "latest", fall back to the newest budget known to have them.
+  if (identical(tolower(as.character(budget)), "latest") && isTRUE(b$discovered)) {
+    prev <- ab_match_budget("latest", historical = TRUE, discover = FALSE)
+    cli::cli_inform(c(
+      "i" = "{b$label} has no machine-readable historical tables yet; using {prev$label}."
+    ))
+    return(ab_historical_one(spec, prev, cache))
+  }
+  stop(out)
+}
+
+#' @noRd
+ab_historical_one <- function(spec, b, cache) {
   files <- ab_bp1_files(b, cache = cache)
+  if (length(files) == 0L) {
+    cli::cli_abort("{b$label} did not publish the historical tables in machine-readable form.",
+                   class = "ab_not_published")
+  }
   path <- files[as.character(spec$number)]
   if (is.na(path)) {
     cli::cli_abort(c(
-      "Budget {b$budget} did not publish table {spec$number} ({.val {spec$key}}) in machine-readable form.",
+      "{b$label} did not publish table {spec$number} ({.val {spec$key}}) in machine-readable form.",
       "i" = "Tables available for this budget: {.val {sort(as.integer(names(files)))}}."
     ), class = "ab_not_published")
   }
@@ -68,7 +89,7 @@ ab_historical <- function(table = "cash", budget = "latest", cache = TRUE) {
   new_ab_tbl(
     df,
     title = paste0(b$label, ", Budget Paper No. 1, Table ",
-                   b$hist_statement, ".", spec$number, ": ", spec$title),
+                   attr(files, "statement"), ".", spec$number, ": ", spec$title),
     source = attr(files, "source"),
     licence = attr(files, "licence")
   )
@@ -96,7 +117,10 @@ ab_bp1_files <- function(b, cache = TRUE) {
   }
   csvs <- list.files(exdir, pattern = "\\.csv$", recursive = TRUE,
                      full.names = TRUE, ignore.case = TRUE)
-  files <- ab_index_hist_files(csvs, b$hist_statement)
+  statement <- b$hist_statement
+  if (is.na(statement)) statement <- ab_detect_hist_statement(csvs)
+  files <- if (is.na(statement)) character(0) else ab_index_hist_files(csvs, statement)
+  attr(files, "statement") <- statement
   attr(files, "source") <- res$url
   attr(files, "licence") <- ab_licence(pkg)
   .ab_env[[key]] <- files
@@ -113,6 +137,24 @@ ab_bp1_files <- function(b, cache = TRUE) {
 #' @return Named character vector of paths, names are table numbers.
 #' @noRd
 ab_index_hist_files <- function(paths, statement) {
+  id <- ab_table_ids(paths)
+  keep <- !is.na(id$statement) & id$statement == statement
+  paths <- paths[keep]
+  id <- id[keep, , drop = FALSE]
+  o <- order(id$table, id$pref)
+  paths <- paths[o]
+  tb <- id$table[o]
+  dup <- duplicated(tb)
+  out <- paths[!dup]
+  names(out) <- tb[!dup]
+  out
+}
+
+#' Statement and table number from Budget Paper No. 1 file names
+#' @return Data frame with integer `statement`, `table` and `pref`
+#'   (1 for the preferred "T" copy, 2 for an "S" duplicate).
+#' @noRd
+ab_table_ids <- function(paths) {
   b <- basename(paths)
   m1 <- regmatches(b, regexec("[Tt]able[ _]?(\\d+)\\.(\\d+)", b))
   m2 <- regmatches(b, regexec("[sS](\\d+)[-_ ]?([tTsS])(\\d+)\\b", b))
@@ -121,20 +163,31 @@ ab_index_hist_files <- function(paths, statement) {
   pref <- rep(1L, length(b))
   for (i in seq_along(b)) {
     if (length(m1[[i]]) == 3L) {
-      st[i] <- as.integer(m1[[i]][2]); tb[i] <- as.integer(m1[[i]][3])
+      st[i] <- as.integer(m1[[i]][2])
+      tb[i] <- as.integer(m1[[i]][3])
     } else if (length(m2[[i]]) == 4L) {
-      st[i] <- as.integer(m2[[i]][2]); tb[i] <- as.integer(m2[[i]][4])
+      st[i] <- as.integer(m2[[i]][2])
+      tb[i] <- as.integer(m2[[i]][4])
       pref[i] <- if (toupper(m2[[i]][3]) == "T") 1L else 2L
     }
   }
-  keep <- !is.na(st) & st == statement
-  paths <- paths[keep]; tb <- tb[keep]; pref <- pref[keep]
-  o <- order(tb, pref)
-  paths <- paths[o]; tb <- tb[o]
-  dup <- duplicated(tb)
-  out <- paths[!dup]
-  names(out) <- tb[!dup]
-  out
+  data.frame(statement = st, table = tb, pref = pref)
+}
+
+#' Find the historical statement in a budget whose number is unknown
+#'
+#' "Historical Australian Government Data" is the last statement of
+#' Budget Paper No. 1 and the only one with eight or more tables in the
+#' data.gov.au files. The header checks in `ab_hist_long()` catch a
+#' wrong guess.
+#' @noRd
+ab_detect_hist_statement <- function(paths) {
+  id <- ab_table_ids(paths)
+  id <- id[!is.na(id$statement), , drop = FALSE]
+  if (nrow(id) == 0L) return(NA_integer_)
+  n <- tapply(id$table, id$statement, function(t) length(unique(t)))
+  cand <- as.integer(names(n)[n >= 8L])
+  if (length(cand) == 0L) NA_integer_ else max(cand)
 }
 
 #' Read a published CSV into a character matrix
@@ -154,7 +207,9 @@ ab_read_csv_matrix <- function(path) {
     txt <- iconv(txt, from = "windows-1252", to = "UTF-8", sub = "")
   }
   Encoding(txt) <- "UTF-8"
-  n <- max(utils::count.fields(textConnection(txt), sep = ",", quote = "\"",
+  con <- textConnection(txt)
+  on.exit(close(con), add = TRUE)
+  n <- max(utils::count.fields(con, sep = ",", quote = "\"",
                                blank.lines.skip = TRUE), na.rm = TRUE)
   x <- utils::read.csv(text = txt, header = FALSE, colClasses = "character",
                        col.names = paste0("V", seq_len(n)), fill = TRUE,

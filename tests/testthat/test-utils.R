@@ -39,3 +39,7 @@ test_that("footnote markers separated by spaces are removed", {
   expect_equal(ab_sentence_case(c("may", "Administered Expenses", NA)),
                c("May", "Administered expenses", NA))
 })
+
+test_that("Unicode minus signs parse as negatives", {
+  expect_equal(ab_parse_number(c("\u22121.5", "(2.0)", "\u2212 3")), c(-1.5, -2, -3))
+})

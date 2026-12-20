@@ -22,7 +22,6 @@ options(op)
 }
 \seealso{
 Other cache:
-\code{\link[=ab_cache_info]{ab_cache_info()}},
-\code{\link[=print.ab_tbl]{print.ab_tbl()}}
+\code{\link[=ab_cache_info]{ab_cache_info()}}
 }
 \concept{cache}

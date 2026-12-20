@@ -21,7 +21,7 @@ new_ab_tbl <- function(df, title = NULL, source = NULL, licence = NULL,
 #' @param n Maximum number of rows to print. Default 10.
 #' @param ... Passed to [print()].
 #' @return Invisibly returns `x`.
-#' @family cache
+#' @seealso [ab_historical()], [ab_monthly()], [ab_pbs()]
 #' @export
 #' @examples
 #' x <- data.frame(year = c("2024-25", "2025-26"), value = c(-1.0, -1.5))

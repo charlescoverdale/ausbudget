@@ -29,7 +29,7 @@ test_that("ab_match_table accepts keys and numbers", {
 })
 
 test_that("ab_match_budget resolves identifiers", {
-  expect_equal(ab_match_budget("latest", historical = TRUE)$budget, "2026-27")
+  expect_equal(ab_match_budget("latest", historical = TRUE, discover = FALSE)$budget, "2026-27")
   expect_equal(ab_match_budget(2025)$budget, "2025-26")
   expect_equal(ab_match_budget("2019")$budget, "2019-20")
   expect_equal(ab_match_budget("2022-23-oct")$budget, "2022-23-oct")

@@ -20,7 +20,9 @@
 #'   (date the budget was delivered), `year`, `horizon` (years after
 #'   the budget year: -1 is the year under way, 0 the budget year, 1
 #'   to 3 the forward estimates; negative values below -1 are
-#'   history), `value` and `estimate`.
+#'   history), `value` and `estimate`. The October 2020 Budget was
+#'   delivered after the 2019-20 outcome, so its first estimate is the
+#'   budget year itself (horizon 0) and it has no horizon -1.
 #'
 #' @details Tables 2 and 5 to 11 are on data.gov.au from the 2021-22
 #'   Budget only; tables 1, 3 and 4 go back to 2018-19. Budgets
@@ -50,8 +52,9 @@ ab_vintages <- function(series = "underlying_cash_balance",
       "i" = "Available (sector / series / unit): {.val {avail}}."
     ))
   }
-  reg <- ab_budget_registry()
-  pool <- reg[!is.na(reg$hist_statement), , drop = FALSE]
+  reg <- ab_budget_pool(discover = is.null(budgets) ||
+                          !all(budgets %in% ab_budget_registry()$budget))
+  pool <- reg[!is.na(reg$hist_statement) | reg$discovered, , drop = FALSE]
   if (!is.null(budgets)) {
     bad <- setdiff(budgets, pool$budget)
     if (length(bad)) {
@@ -109,7 +112,8 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #'
 #' @inheritParams ab_vintages
 #' @param vintages Optional output of [ab_vintages()], to avoid
-#'   downloading again.
+#'   downloading again. Outcomes are taken from the most recent budget
+#'   it contains, so do not drop the latest budget from it.
 #'
 #' @return An `ab_tbl` data frame with columns `budget`, `released`,
 #'   `year`, `horizon`, `forecast`, `outcome` and `error`, for every

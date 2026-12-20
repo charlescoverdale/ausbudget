@@ -11,21 +11,35 @@ ab_ckan_package <- function(slug) {
 
   url <- sprintf("%s/package_show?id=%s", CKAN_BASE,
                  utils::URLencode(slug, reserved = TRUE))
+  result <- ab_ckan_json(url, what = slug)
+  .ab_env[[key]] <- result
+  result
+}
+
+#' Call a CKAN action and return its `result`
+#'
+#' data.gov.au answers a request for a dataset that does not exist with
+#' HTTP 302 and an HTML page (not 404), so both mean "not published".
+#' Other failures, including a body that is not CKAN JSON, mean the
+#' service is unavailable.
+#' @noRd
+ab_ckan_json <- function(url, what = url) {
   resp <- ab_perform(ab_request(url, timeout = 60))
   status <- httr2::resp_status(resp)
-  if (status == 404L) {
-    cli::cli_abort("data.gov.au has no dataset {.val {slug}}.",
+  if (status %in% c(302L, 404L)) {
+    cli::cli_abort("data.gov.au has no dataset {.val {what}}.",
                    class = "ab_not_published")
   }
   if (status != 200L) {
-    ab_abort_unavailable("data.gov.au returned HTTP {status} for {.val {slug}}.")
+    ab_abort_unavailable("data.gov.au returned HTTP {status} for {.val {what}}.")
   }
-  parsed <- jsonlite::fromJSON(httr2::resp_body_string(resp),
-                               simplifyVector = FALSE)
-  if (!isTRUE(parsed$success)) {
-    ab_abort_unavailable("data.gov.au did not return dataset {.val {slug}}.")
+  parsed <- tryCatch(
+    jsonlite::fromJSON(httr2::resp_body_string(resp), simplifyVector = FALSE),
+    error = function(e) NULL
+  )
+  if (!is.list(parsed) || !isTRUE(parsed$success)) {
+    ab_abort_unavailable("data.gov.au did not return valid data for {.val {what}}.")
   }
-  .ab_env[[key]] <- parsed$result
   parsed$result
 }
 

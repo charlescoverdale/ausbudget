@@ -21,6 +21,12 @@ Paper No. 1 are on data.gov.au for seven budgets: the March and
 October 2022-23 Budgets and the 2024-25 Budget published other
 tables only.
 }
+\details{
+This list is built into the package and needs no internet
+connection. Budgets released after this version of ausbudget are
+still found: \code{budget = "latest"}, or the new budget's year, makes
+the data functions search data.gov.au for it.
+}
 \examples{
 ab_budgets()
 }

@@ -27,8 +27,5 @@ attr(x, "ab_title") <- "Example"
 print(x)
 }
 \seealso{
-Other cache:
-\code{\link[=ab_cache_info]{ab_cache_info()}},
-\code{\link[=ab_clear_cache]{ab_clear_cache()}}
+\code{\link[=ab_historical]{ab_historical()}}, \code{\link[=ab_monthly]{ab_monthly()}}, \code{\link[=ab_pbs]{ab_pbs()}}
 }
-\concept{cache}

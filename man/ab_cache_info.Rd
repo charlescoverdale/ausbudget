@@ -21,7 +21,6 @@ options(op)
 }
 \seealso{
 Other cache:
-\code{\link[=ab_clear_cache]{ab_clear_cache()}},
-\code{\link[=print.ab_tbl]{print.ab_tbl()}}
+\code{\link[=ab_clear_cache]{ab_clear_cache()}}
 }
 \concept{cache}
