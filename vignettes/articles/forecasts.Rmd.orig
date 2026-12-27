@@ -11,9 +11,10 @@ Every Budget publishes estimates for the year under way, the budget
 year and three forward years; every MYEFO revises them in December;
 and every September the Final Budget Outcome reports what actually
 happened. `ab_vintages()` lines the estimates up and
-`ab_forecast_errors()` scores them against the Final Budget Outcome,
-which is the starting point for a forecast-performance review of the
-kind Treasury publishes after each large revision.
+`ab_forecast_errors()` scores them against the outcome. Treasury
+reviews its own record in each Budget (Statement 8 in 2026-27), with
+errors going back to the late 1990s; the tables here start in 2017-18
+but cover every series and the MYEFOs as well.
 
 ```{r data}
 library(ausbudget)
@@ -62,6 +63,13 @@ n_all <- nrow(receipts)
 first_b <- min(receipts$edition)
 last_b <- max(receipts$edition)
 gdp_h0 <- mean(receipts_gdp$error[receipts_gdp$horizon == 0])
+ngdp <- ab_economy("nominal_gdp")
+ngdp_out <- ngdp[ngdp$status == "outcome", ]
+ngdp_out <- ngdp_out[order(ngdp_out$released, decreasing = TRUE), ]
+ngdp_out <- ngdp_out[!duplicated(ngdp_out$year), ]
+ngdp_fc <- ngdp[ngdp$type == "budget" & ngdp$horizon == 0 & ngdp$year %in% ngdp_out$year, ]
+ngdp_n <- sum(ngdp_out$value[match(ngdp_fc$year, ngdp_out$year)] > ngdp_fc$value)
+ngdp_all <- nrow(ngdp_fc)
 h_lab <- c(`-1` = "Year under\nway", `0` = "Budget\nyear", `1` = "Year 1",
            `2` = "Year 2", `3` = "Year 3")
 receipts$h <- factor(h_lab[as.character(receipts$horizon)], levels = h_lab)
@@ -94,10 +102,10 @@ ggplot(receipts, aes(h, error_bn)) +
 
 On average the budget-year estimate of receipts was
 AUD `r bn(h0, 0)` billion too low, and the miss grows with the horizon
-to AUD `r bn(h3, 0)` billion three years out. Part of that is nominal:
-inflation and commodity prices ran well above the budgets' assumptions
-after 2021, lifting tax collections in dollars. Measured as a share of
-GDP, which strips out most of the price surprise, the average
+to AUD `r bn(h3, 0)` billion three years out. Part of that is the size of
+the economy: nominal GDP grew faster than the Budget expected in
+`r ngdp_n` of the `r ngdp_all` budget years with an outcome, so there
+was more income to tax. Measured as a share of GDP, the average
 budget-year error is `r sprintf("%+.1f", gdp_h0)` percentage points.
 
 ## 2. Net debt has come in below forecast
@@ -131,7 +139,7 @@ ggplot() +
   labs(
     title = sprintf("%.0f%% of net debt forecasts have been too high", 100 * share_below),
     subtitle = wrap(sprintf(
-      "General government net debt, per cent of GDP: each Budget's estimates against the outcome in the latest Final Budget Outcome (black). The largest miss: the %s Budget expected %.1f per cent for %s; the outcome was %.1f per cent.",
+      "General government net debt, per cent of GDP: each Budget's estimates against the outcome in the latest Final Budget Outcome (black). The largest miss: the %s Budget expected %.1f per cent for %s; the first published outcome was %.1f per cent.",
       worst$edition, worst$forecast, worst$year, worst$outcome)),
     x = NULL, y = NULL,
     caption = "Source: Budget Paper No. 1 historical tables and Final Budget Outcomes. ausbudget::ab_vintages(\"net_debt\", table = \"net_debt\", type = \"budget\")."
@@ -180,14 +188,14 @@ ggplot(long, aes(edition, value, fill = part)) +
   annotate("text", x = 0.55, y = max(long$value) * 0.65, hjust = 0, family = "Lato",
            size = 3.1, label = "\u25c7 Underlying cash balance", colour = ink) +
   scale_fill_manual(values = c(Receipts = accent, Payments = warm)) +
-  scale_y_continuous(labels = function(x) minus(sprintf("%+g", x))) +
+  scale_y_continuous(labels = function(x) minus(ifelse(x == 0, "0", sprintf("%+g", x)))) +
   labs(
     title = sprintf("Payments drove %.0f%% of the budget-year misses", 100 * share_pay),
     subtitle = wrap(sprintf(
       "Contribution to the error on the underlying cash balance in the budget year, percentage points of GDP. Positive means the balance came in better than forecast. The largest miss: the %s Budget, %s points.",
       big$edition, minus(sprintf("%+.1f", big$error)))),
     x = "Budget", y = NULL,
-    caption = "Source: Budget Paper No. 1 historical tables and Final Budget Outcomes. ausbudget::ab_forecast_errors() for receipts, payments and the underlying cash balance."
+    caption = "Source: Budget Paper No. 1 historical tables and Final Budget Outcomes. ausbudget::ab_forecast_errors()."
   ) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
@@ -199,9 +207,9 @@ delivered in April 2019, missed the 2019-20 balance by
 `r minus(sprintf("%+.1f", p19$error))` points of GDP, and
 `r sprintf("%.0f", pay_share(p19))` per cent of the miss was payments:
 the pandemic support came after the forecasts were set. The October
-2020 Budget then forecast more spending than was needed, and the
-balance came in `r sprintf("%.1f", p20$error)` points better than it
-expected.
+2020 Budget then put payments `r sprintf("%.1f", p20$payments)` points
+of GDP higher than they turned out, and the balance came in
+`r sprintf("%.1f", p20$error)` points better than it expected.
 
 ## 4. The mid-year update narrows the miss
 
@@ -212,13 +220,14 @@ mm <- merge(b0, m0, by = "year", suffixes = c("_budget", "_myefo"))
 mae_b <- mean(abs(mm$error_budget))
 mae_m <- mean(abs(mm$error_myefo))
 n_better <- sum(abs(mm$error_myefo) <= abs(mm$error_budget))
+n_gloomy <- sum(mm$error_budget > 0 & mm$error_myefo > 0)
 mm_long <- rbind(
   data.frame(year = mm$year, stage = "Budget", error = mm$error_budget),
   data.frame(year = mm$year, stage = "MYEFO", error = mm$error_myefo)
 )
 ```
 
-```{r myefo, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Dumbbell chart of the error on each year's underlying cash balance at the Budget and at the MYEFO seven months later. The mean absolute error falls from %.1f to %.1f points of GDP; the MYEFO was at least as close in %d of %d years.", mae_b, mae_m, n_better, nrow(mm))}
+```{r myefo, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Dumbbell chart of the error on each year's underlying cash balance at the Budget and at the MYEFO that December. The mean absolute error falls from %.1f to %.1f points of GDP; the MYEFO was at least as close in %d of %d years.", mae_b, mae_m, n_better, nrow(mm))}
 ggplot(mm) +
   geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
   geom_segment(aes(x = year, xend = year, y = error_budget, yend = error_myefo),
@@ -234,7 +243,7 @@ ggplot(mm) +
     title = sprintf("MYEFO cuts the average budget-year miss from %.1f to %.1f points of GDP",
                     mae_b, mae_m),
     subtitle = wrap(sprintf(
-      "Error on the underlying cash balance for the year a Budget is delivered for, at the Budget and at the MYEFO about seven months later, percentage points of GDP (outcome minus forecast). The MYEFO was at least as close in %d of %d years. There is no 2022-23 MYEFO on budget.gov.au.",
+      "Error on the underlying cash balance for the year a Budget is delivered for, at the Budget and at the MYEFO that December, percentage points of GDP (outcome minus forecast). The MYEFO was at least as close in %d of %d years. There was no MYEFO in 2022-23, which had two Budgets.",
       n_better, nrow(mm))),
     x = NULL, y = NULL,
     caption = "Source: Budget Paper No. 1, MYEFO Appendix E and Final Budget Outcomes. ausbudget::ab_forecast_errors(type = \"myefo\")."
@@ -243,10 +252,10 @@ ggplot(mm) +
   theme(panel.grid.major.x = element_blank())
 ```
 
-By December the first five months of the year's accounts are in and
-the surprise of the moment (a pandemic, a commodity price boom) is
-known, so the MYEFO misses by less. It still leans the same way as the Budget: in most years both
-expected a worse balance than the outcome.
+By December the year is almost half gone, so the MYEFO has less left to
+guess and misses by less. It still leans the same way as the Budget: in
+`r n_gloomy` of the `r nrow(mm)` years both expected a worse balance
+than the outcome.
 
 ## 5. The economic forecasts behind the fiscal ones
 
@@ -262,6 +271,9 @@ ec$error <- ec$value_outcome - ec$value_forecast
 cpi_run <- ec[ec$series == "cpi" & ec$year %in% c("2020-21", "2021-22", "2022-23") &
                 ec$edition != "2022-23-oct", ]
 cpi_gap <- max(cpi_run$error)
+c21 <- ec[ec$series == "cpi" & ec$edition == "2021-22", ]
+gr <- ec[ec$series == "real_gdp", ]
+gdp_close <- sum(abs(gr$error) <= 1)
 ```
 
 ```{r econ, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Two panels comparing each Budget's forecast for the budget year with the outcome, for real GDP growth and consumer price inflation. Inflation outran the forecast in each of 2020-21 to 2022-23, by up to %.1f points.", cpi_gap)}
@@ -285,10 +297,11 @@ ggplot(ec, aes(year)) +
         panel.grid.major.x = element_blank())
 ```
 
-The 2021-22 Budget expected inflation of 1.75 per cent for the year
-ahead; it came in at 6.1 per cent, which is a large part of why
-receipts beat forecast in section 1. Real GDP was forecast within a
-point in most years outside the pandemic.
+The 2021-22 Budget expected inflation of
+`r sprintf("%.2f", c21$value_forecast)` per cent for the year ahead; it
+came in at `r sprintf("%.1f", c21$value_outcome)` per cent. Real GDP
+growth came within a point of the forecast in `r gdp_close` of
+`r nrow(gr)` Budgets; the misses were the pandemic years.
 
 ## Summary by horizon
 

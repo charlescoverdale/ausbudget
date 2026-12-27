@@ -220,6 +220,33 @@ ab_receipt_series <- function(label, group) {
   out
 }
 
+#' A label without the letter spacing some PDFs put inside words
+#' ("w ithholding", "footw ear")
+#'
+#' Looked up by its letters alone, so only the spacing and the capitals
+#' are mended; wording that differs between editions stays.
+#' @noRd
+ab_receipt_label <- function(label) {
+  std <- c(
+    "Gross income tax withholding", "Gross other individuals",
+    "Total individuals and other withholding tax", "Fringe benefits tax",
+    "Company tax", "Superannuation fund taxes", "Petroleum resource rent tax",
+    "Income taxation receipts", "Goods and services tax", "Wine equalisation tax",
+    "Luxury car tax", "Petrol", "Diesel", "Other fuel products", "Tobacco",
+    "Beer", "Spirits", "Other alcoholic beverages", "Other customs duty",
+    "Textiles, clothing and footwear", "Passenger motor vehicles",
+    "Other imports", "Less: Refunds and drawbacks",
+    "Total excise and customs duty", "Major bank levy", "Agricultural levies",
+    "Visa application charges", "Other taxes", "Indirect taxation receipts",
+    "Taxation receipts", "Sales of goods and services", "Interest received",
+    "Dividends and distributions", "Other non-taxation receipts",
+    "Non-taxation receipts", "Total receipts", "Total excise",
+    "Total customs duty", "Capital gains tax"
+  )
+  hit <- match(ab_label_key(label), ab_label_key(std))
+  ifelse(is.na(hit), label, std[hit])
+}
+
 #' Parse an Australian Government general government (cash) receipts
 #' table: receipts by head of revenue
 #' @noRd
@@ -278,7 +305,7 @@ ab_parse_receipts <- function(tab, edition) {
     }
     if (memo && !grepl("^memo_", series)) series <- paste0("memo_", series)
     out[[length(out) + 1L]] <- data.frame(
-      series = series, label = sub("^less: ", "Less: ", lab), year = p$years,
+      series = series, label = ab_receipt_label(sub("^less: ", "Less: ", lab)), year = p$years,
       value = ab_parse_figure(figs), stringsAsFactors = FALSE
     )
   }
@@ -441,7 +468,7 @@ ab_statements_get <- function(table, series, editions, what) {
 ab_statements_tbl <- function(d, cols, title) {
   src <- ab_sources_for("statements", unique(d$edition))
   new_ab_tbl(
-    d[, cols],
+    ab_add_before(d[, cols], "unit", "aud_m", "value"),
     title = paste0(title, ", ", length(unique(d$edition)), " edition",
                    if (length(unique(d$edition)) != 1L) "s" else ""),
     source = if (nrow(src)) paste(unique(src$url), collapse = " ; ") else "https://budget.gov.au",
@@ -470,8 +497,8 @@ ab_statements_tbl <- function(d, cols, title) {
 #'   `edition`, `type` (`"budget"` or `"myefo"`), `released`, `from`
 #'   (the update the edition reconciles from, as published, e.g.
 #'   `"2025-26 MYEFO"` or `"2025 PEFO"`), `series`, `year`, `horizon`
-#'   (years after the edition's own financial year) and `value`. The
-#'   series are:
+#'   (years after the edition's own financial year), `unit` (`"aud_m"`)
+#'   and `value`. The series are:
 #'   \describe{
 #'     \item{start_balance}{The underlying cash balance as estimated in
 #'       the previous update.}
@@ -494,15 +521,15 @@ ab_statements_tbl <- function(d, cols, title) {
 #'   it, so each total is receipts less payments (less net Future Fund
 #'   earnings where shown). `start_balance` plus the two totals equals
 #'   `end_balance` in every edition-year held, to the published
-#'   rounding. Policy decisions exclude their second-round effect on
-#'   public debt interest, which Treasury counts as a parameter
-#'   variation, and offsets from the Contingency Reserve.
+#'   rounding. Policy decisions exclude their secondary impact on
+#'   public debt interest, and offsets from the Contingency Reserve for
+#'   decisions taken; both are in the parameter and other variations.
 #'
 #'   Where a Budget follows both a PEFO and a MYEFO, its table also
 #'   reconciles the PEFO to the MYEFO; only the last stage, into the
 #'   edition itself, is kept, since the earlier one is the MYEFO's own.
 #'   The tables' total column (the sum over the forward estimates) is
-#'   not kept. No copy of the 2022-23 MYEFO is on budget.gov.au, so the
+#'   not kept. There was no MYEFO in 2022-23, so the
 #'   2023-24 Budget reconciles from the October 2022-23 Budget.
 #'
 #' @family statements
@@ -514,7 +541,7 @@ ab_statements_tbl <- function(d, cols, title) {
 #' # Policy against parameters, in the budget year of each Budget
 #' x <- subset(ab_reconciliation(), type == "budget" & horizon == 0 &
 #'   series %in% c("policy_total", "parameter_total"))
-#' xtabs(value ~ edition + series, data = x)
+#' tapply(x$value, list(x$edition, x$series), sum)
 ab_reconciliation <- function(editions = NULL) {
   d <- ab_statements_get("reconciliation", NULL, editions, "budget balance reconciliations")
   ab_statements_tbl(
@@ -534,13 +561,14 @@ ab_reconciliation <- function(editions = NULL) {
 #'
 #' @param series Series to keep, e.g. `"company_tax"`, `"gst"` or
 #'   `"total_receipts"`. Default `NULL` keeps all. Names are
-#'   standardised across editions; `label` keeps the published wording.
+#'   standardised across editions; `label` keeps the published wording,
+#'   less stray spaces inside words that some PDFs carry.
 #' @inheritParams ab_reconciliation
 #'
 #' @return An `ab_tbl` data frame, in AUD million, with columns
 #'   `edition`, `type`, `released`, `series`, `label`, `year`, `horizon`
 #'   (years after the edition's own financial year), `estimate`
-#'   (`FALSE` for the actual year) and `value`.
+#'   (`FALSE` for the actual year), `unit` (`"aud_m"`) and `value`.
 #'
 #' @details Totals are kept alongside their parts: `individuals_total`
 #'   (gross income tax withholding plus gross other individuals less
@@ -587,14 +615,16 @@ ab_receipts <- function(series = NULL, editions = NULL) {
 #'
 #' @return An `ab_tbl` data frame, in AUD million, with columns
 #'   `edition`, `released`, `series`, `label`, `year`, `horizon` (years
-#'   after the Budget's own financial year), `estimate` and `value`.
+#'   after the Budget's own financial year), `estimate`, `unit`
+#'   (`"aud_m"`) and `value`.
 #'
 #' @details These are accrual expenses, not cash payments, classified
 #'   by the functions of government of the Government Finance
 #'   Statistics framework. The functions add up to `total_expenses` in
 #'   every Budget to the published rounding. "Other purposes" includes
-#'   public debt interest, general revenue assistance to the states
-#'   (the GST) and natural disaster relief. A MYEFO publishes expenses
+#'   public debt interest, general assistance to state, territory and
+#'   local governments, natural disaster relief and the contingency
+#'   reserve. A MYEFO publishes expenses
 #'   by function only in a wide supplementary table, which is not read.
 #'
 #' @family statements

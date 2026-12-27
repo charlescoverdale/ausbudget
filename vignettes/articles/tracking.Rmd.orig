@@ -8,11 +8,10 @@ showcase_setup("tracking")
 ```
 
 The Department of Finance publishes the general government accounts
-every month, about eight weeks after the month ends, together with
-the monthly path the budget expected (the profile). Put side by side
-they show whether the year is running ahead of or behind the budget
-long before the Final Budget Outcome. This is the tracker that market
-economists and Treasury's own fiscal teams build every month.
+for every month but June, together with the monthly path the budget
+expected (the profile). Put side by side they show whether the year is
+running ahead of or behind the budget long before the Final Budget
+Outcome.
 
 ```{r data}
 library(ausbudget)
@@ -143,6 +142,8 @@ which heads of revenue are behind the surprise.
 
 ```{r share-facts, include = FALSE}
 cash <- ab_historical("cash")
+ed <- ab_editions()
+est <- ed$label[ed$edition == cash$edition[1]]
 full <- cash[cash$series == "receipts" & cash$unit == "aud_m", c("year", "value", "estimate")]
 rec <- agg[agg$series == "receipts" & agg$ytd & !is.na(agg$value),
            c("year", "month", "period_end", "value")]
@@ -159,12 +160,12 @@ now_share <- now$share[nrow(now)]
 months <- c("Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May")
 ```
 
-```{r share, echo = FALSE, fig.alt = sprintf("Line chart of receipts collected year to date as a share of the full year, by month, for the previous %d years and for %s against its budget estimate. By %s about %.0f per cent of the year's receipts are usually in; %s stands at %.0f per cent.", n_past, current, last$month, typical, current, now_share)}
+```{r share, echo = FALSE, fig.alt = sprintf("Line chart of receipts collected year to date as a share of the full year, by month, for the previous %d years and for %s against its latest estimate. By %s about %.0f per cent of the year's receipts are usually in; %s stands at %.0f per cent.", n_past, current, last$month, typical, current, now_share)}
 ggplot() +
   geom_line(data = past, aes(fm, share, group = year), colour = pale, linewidth = 0.6) +
   geom_line(data = now, aes(fm, share), colour = accent, linewidth = 1.3) +
   geom_point(data = now, aes(fm, share), colour = accent, size = 2) +
-  annotate("text", x = lastm + 0.25, y = now_share, hjust = 0, family = "Lato", size = 3.2,
+  annotate("text", x = lastm + 0.15, y = now_share - 9, hjust = 0, family = "Lato", size = 3.2,
            colour = accent, fontface = "bold", label = sprintf("%s\n%.0f%%", current, now_share),
            lineheight = 0.95) +
   annotate("text", x = 8, y = 76, family = "Lato", size = 3.1, colour = muted,
@@ -174,17 +175,19 @@ ggplot() +
   labs(
     title = sprintf("By %s, about %.0f%% of a year's receipts are usually in", last$month, typical),
     subtitle = wrap(sprintf(
-      "Receipts collected year to date as a share of the full year: the previous %d years against their outcome (grey), %s against its budget estimate (blue). Finance publishes no June statement.",
-      n_past, current)),
+      "Receipts collected year to date as a share of the full year: the previous %d years against their outcome (grey), %s against the estimate in %s (blue). Finance publishes no June statement.",
+      n_past, current, est)),
     x = NULL, y = NULL,
-    caption = "Source: Monthly Financial Statements and Budget Paper No. 1 Table 1 via data.gov.au. ausbudget::ab_monthly(), ausbudget::ab_historical(\"cash\")."
+    caption = sprintf("Source: Monthly Financial Statements via data.gov.au; %s, historical table 1. ausbudget::ab_monthly(), ausbudget::ab_historical(\"cash\").", est)
   ) +
   theme_showcase()
 ```
 
 A rule of thumb for reading each new statement: after
 `r last$month`, about `r sprintf("%.0f", typical)` per cent of a
-year's receipts have usually been collected. `r current` stands at
-`r sprintf("%.0f", now_share)` per cent of its budget estimate, so it
-is running `r if (now_share >= typical) "ahead of" else "behind"` the
-usual pace.
+year's receipts have usually been collected
+(`r sprintf("%.1f", typical)` on average, between
+`r sprintf("%.1f", min(past$share[past$fm == lastm]))` and
+`r sprintf("%.1f", max(past$share[past$fm == lastm]))` over the previous
+`r n_past` years). `r current` stands at
+`r sprintf("%.1f", now_share)` per cent of the estimate in `r est`.

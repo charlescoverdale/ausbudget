@@ -28,6 +28,13 @@ old <- get0("ab_bundle", envir = ns, inherits = FALSE)
 new <- ns$ab_build_data(cache = TRUE, old = old)
 changes <- ns$ab_bundle_diff(old, new)
 
+# A table skipped because its caption or layout changed
+gaps <- ns$ab_bundle_gaps(new)
+if (length(gaps)) {
+  cat("ausbudget data: tables an edition should have, but not held:\n",
+      paste0("- ", gaps, "\n"), sep = "")
+}
+
 if (length(changes) == 0L) {
   cat("ausbudget data: no change\n")
   quit(save = "no", status = 0L)

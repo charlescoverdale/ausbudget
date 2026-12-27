@@ -1,4 +1,4 @@
-# Knit the pkgdown showcase article from its .Rmd.orig source.
+# Knit the pkgdown articles and the README from their sources.
 #
 # The articles use the Lato font and ragg, which the CI runners lack,
 # so they are knitted here and the figures committed. Run from the
@@ -23,3 +23,12 @@ for (orig in origs) {
 # The README leads with the forecast-vintages chart from the showcase.
 file.copy("vignettes/articles/figures/budget-vintages-1.png",
           "man/figures/README-hero.png", overwrite = TRUE)
+
+# GitHub shows README.md as it is, so the knitted text is all it needs.
+md <- tempfile(fileext = ".md")
+knitr::knit("README.Rmd", md, quiet = TRUE, envir = new.env())
+txt <- readLines(md, encoding = "UTF-8")
+end <- which(txt == "---")[2L]
+txt <- txt[-seq_len(end)]
+while (!nzchar(txt[1L])) txt <- txt[-1L]
+writeLines(txt, "README.md", useBytes = TRUE)

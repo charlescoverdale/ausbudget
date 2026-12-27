@@ -184,6 +184,7 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
   docs$first_estimate <- ab_edition_first_estimate(docs$edition, docs$type, docs$year)
   docs$tables <- 0L
   docs$licence <- NA_character_
+  docs$prices <- NA_character_
   parsed_docs <- list()
   for (i in seq_len(nrow(docs))) {
     d <- docs[i, , drop = FALSE]
@@ -194,6 +195,7 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
     })
     if (is.null(path)) next
     docs$licence[i] <- ab_doc_licence(path, d$released)
+    docs$prices[i] <- ab_doc_price_year(path)
     tabs <- ab_doc_tables(path)
     parsed_docs[[d$edition]] <- tabs
     have <- unique(hist[[d$edition]]$table)
@@ -236,6 +238,11 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
       licence = docs$licence[i], url = d$url,
       stringsAsFactors = FALSE
     )
+  }
+  # a document that could not be downloaded keeps its price year
+  if (!is.null(old$editions$prices)) {
+    k <- is.na(docs$prices)
+    docs$prices[k] <- old$editions$prices[match(docs$edition[k], old$editions$edition)]
   }
   docs$released[match(reg$budget, docs$edition, nomatch = 0L)] <-
     reg$released[reg$budget %in% docs$edition]
@@ -373,7 +380,7 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
   held <- docs$tables > 0L | docs$edition %in% names(econ)
   editions <- docs[held, c(
     "edition", "type", "year", "label", "released",
-    "first_estimate", "tables"
+    "first_estimate", "tables", "prices"
   )]
   csv_only <- setdiff(names(hist), editions$edition)
   if (length(csv_only)) {
@@ -382,6 +389,7 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
       edition = b$budget, type = "budget", year = substr(b$budget, 1L, 7L),
       label = b$label, released = b$released, first_estimate = b$first_estimate,
       tables = vapply(csv_only, function(e) length(unique(hist[[e]]$table)), integer(1)),
+      prices = NA_character_,
       stringsAsFactors = FALSE
     ))
   }
@@ -405,6 +413,43 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
     pbs = bind(pbs),
     sources = bind(src),
     built = Sys.Date()
+  )
+}
+
+#' Tables missing from an edition that should have them
+#'
+#' A table whose caption or layout changes is skipped, and a skipped
+#' table looks the same as one that was never published. Every Budget
+#' and MYEFO publishes both forecast tables, the reconciliation and the
+#' receipts table, every Budget the expenses table, and every edition
+#' the eleven historical tables and the price year of the per-person
+#' one. Known gaps are the three historical tables that ten PDF
+#' documents before 2022 print on rotated pages.
+#' @return Character vector, one line per gap.
+#' @noRd
+ab_bundle_gaps <- function(b) {
+  e <- b$editions
+  main <- e$edition[e$type != "fbo"]
+  rotated <- c(
+    "2017-18", "myefo-2017-18", "2018-19", "fbo-2017-18", "2019-20",
+    "fbo-2018-19", "myefo-2019-20", "2020-21", "myefo-2020-21", "myefo-2021-22"
+  )
+  gap <- function(what, key, d, ids) {
+    miss <- setdiff(ids, d$edition[d$table == key])
+    if (length(miss)) paste0(what, " ", key, ": not held for ", paste(miss, collapse = ", "))
+  }
+  sideways <- c("accrual", "sector_cash", "sector_accrual")
+  p <- e$edition[is.na(e$prices)]
+  c(
+    unlist(lapply(names(ab_table_registry()), function(k) {
+      gap("Historical table", k, b$hist, if (k %in% sideways) setdiff(e$edition, rotated) else e$edition)
+    })),
+    gap("Forecast table", "domestic", b$economy, main),
+    gap("Forecast table", "parameters", b$economy, main),
+    gap("Budget statement", "reconciliation", b$statements, main),
+    gap("Budget statement", "receipts", b$statements, main),
+    gap("Budget statement", "expenses", b$statements, e$edition[e$type == "budget"]),
+    if (length(p)) paste("Price year of the per-person table: not found for", paste(p, collapse = ", "))
   )
 }
 

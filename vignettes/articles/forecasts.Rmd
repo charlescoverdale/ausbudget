@@ -8,9 +8,10 @@ Every Budget publishes estimates for the year under way, the budget
 year and three forward years; every MYEFO revises them in December;
 and every September the Final Budget Outcome reports what actually
 happened. `ab_vintages()` lines the estimates up and
-`ab_forecast_errors()` scores them against the Final Budget Outcome,
-which is the starting point for a forecast-performance review of the
-kind Treasury publishes after each large revision.
+`ab_forecast_errors()` scores them against the outcome. Treasury
+reviews its own record in each Budget (Statement 8 in 2026-27), with
+errors going back to the late 1990s; the tables here start in 2017-18
+but cover every series and the MYEFOs as well.
 
 
 ``` r
@@ -51,10 +52,10 @@ bias.
 
 On average the budget-year estimate of receipts was
 AUD 36 billion too low, and the miss grows with the horizon
-to AUD 89 billion three years out. Part of that is nominal:
-inflation and commodity prices ran well above the budgets' assumptions
-after 2021, lifting tax collections in dollars. Measured as a share of
-GDP, which strips out most of the price surprise, the average
+to AUD 89 billion three years out. Part of that is the size of
+the economy: nominal GDP grew faster than the Budget expected in
+9 of the 10 budget years with an outcome, so there
+was more income to tax. Measured as a share of GDP, the average
 budget-year error is +0.7 percentage points.
 
 ## 2. Net debt has come in below forecast
@@ -83,21 +84,21 @@ delivered in April 2019, missed the 2019-20 balance by
 −4.7 points of GDP, and
 67 per cent of the miss was payments:
 the pandemic support came after the forecasts were set. The October
-2020 Budget then forecast more spending than was needed, and the
-balance came in 4.5 points better than it
-expected.
+2020 Budget then put payments 3.2 points
+of GDP higher than they turned out, and the balance came in
+4.5 points better than it expected.
 
 ## 4. The mid-year update narrows the miss
 
 
 
 
-<img src="figures/forecasts-myefo-1.png" alt="Dumbbell chart of the error on each year&#39;s underlying cash balance at the Budget and at the MYEFO seven months later. The mean absolute error falls from 2.1 to 1.7 points of GDP; the MYEFO was at least as close in 8 of 8 years." width="100%" />
+<img src="figures/forecasts-myefo-1.png" alt="Dumbbell chart of the error on each year&#39;s underlying cash balance at the Budget and at the MYEFO that December. The mean absolute error falls from 2.1 to 1.7 points of GDP; the MYEFO was at least as close in 8 of 8 years." width="100%" />
 
-By December the first five months of the year's accounts are in and
-the surprise of the moment (a pandemic, a commodity price boom) is
-known, so the MYEFO misses by less. It still leans the same way as the Budget: in most years both
-expected a worse balance than the outcome.
+By December the year is almost half gone, so the MYEFO has less left to
+guess and misses by less. It still leans the same way as the Budget: in
+7 of the 8 years both expected a worse balance
+than the outcome.
 
 ## 5. The economic forecasts behind the fiscal ones
 
@@ -106,10 +107,11 @@ expected a worse balance than the outcome.
 
 <img src="figures/forecasts-econ-1.png" alt="Two panels comparing each Budget&#39;s forecast for the budget year with the outcome, for real GDP growth and consumer price inflation. Inflation outran the forecast in each of 2020-21 to 2022-23, by up to 4.3 points." width="100%" />
 
-The 2021-22 Budget expected inflation of 1.75 per cent for the year
-ahead; it came in at 6.1 per cent, which is a large part of why
-receipts beat forecast in section 1. Real GDP was forecast within a
-point in most years outside the pandemic.
+The 2021-22 Budget expected inflation of
+1.75 per cent for the year ahead; it
+came in at 6.1 per cent. Real GDP
+growth came within a point of the forecast in 8 of
+10 Budgets; the misses were the pandemic years.
 
 ## Summary by horizon
 

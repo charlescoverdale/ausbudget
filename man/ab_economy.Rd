@@ -24,9 +24,9 @@ every Budget and MYEFO.}
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{type}
 (\code{"budget"} or \code{"myefo"}), \code{released}, \code{table}, \code{series}, \code{label},
-\code{unit}, \code{year}, \code{horizon} (years after the edition's own financial
-year), \code{status} (\code{"outcome"}, \code{"forecast"} or \code{"projection"}) and
-\code{value}.
+\code{unit}, \code{measure}, \code{year}, \code{horizon} (years after the edition's own
+financial year), \code{status} (\code{"outcome"}, \code{"forecast"} or
+\code{"projection"}) and \code{value}.
 }
 \description{
 Returns the economic forecasts behind every Budget and Mid-Year
@@ -38,22 +38,29 @@ editions give the forecast vintages of real GDP, inflation, wages,
 unemployment and the rest.
 }
 \details{
-Units: \code{"pct_change"} is the percentage change on the
-previous year (year average, or through the year to the June
-quarter for the consumer price index, wage price index and
-employment in most editions: see each table's notes);
-\code{"pct"} is a rate (unemployment, participation); \code{"pct_gdp"} a
-share of GDP; \code{"ppt_contribution"} a percentage-point contribution
-to GDP growth (inventories, net exports); \code{"persons"} a count (net
-overseas migration). Treasury publishes most forecasts rounded to
-the nearest quarter point: "2 1/4" is returned as 2.25.
+Units: \code{"pct_change"} is a growth rate; \code{"pct"} is a rate
+(unemployment, participation); \code{"pct_gdp"} a share of GDP;
+\code{"ppt_contribution"} a percentage-point contribution to GDP growth
+(inventories, net exports); \code{"persons"} a count (net overseas
+migration). Treasury publishes most forecasts rounded to the
+nearest quarter point: "2 1/4" is returned as 2.25.
+
+\code{measure} says what a figure compares, which matters when setting
+it against published statistics. \code{"year_average"} is the financial
+year as a whole on the year before (GDP and its components).
+\code{"through_year"} is the June quarter on the June quarter before:
+the consumer price index, the wage price index and employment.
+\code{"june_quarter"} is the rate in the June quarter (unemployment,
+participation), and \code{"full_year"} a total or share for the year. In
+the parameters table to the 2019-20 MYEFO, employment and wages
+switch from through the year to year average for the later years.
 
 A MYEFO table shows the Budget (or Pre-Election Economic and
 Fiscal Outlook) forecast next to the MYEFO one; only the MYEFO
 column is kept, since the Budget's own forecasts come from the
-Budget. The 2026-27 MYEFO did not publish a major economic
-parameters table, and no copy of the 2022-23 MYEFO is on
-budget.gov.au.
+Budget. There was no MYEFO in 2022-23, which had two Budgets. The
+Pre-Election Economic and Fiscal Outlooks (2019, 2022 and 2025) are
+not held.
 }
 \examples{
 gdp <- ab_economy("real_gdp")

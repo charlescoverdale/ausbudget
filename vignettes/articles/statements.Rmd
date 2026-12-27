@@ -50,15 +50,14 @@ on the payments side (AUD 292 billion).
 
 ``` r
 r <- ab_reconciliation(editions = "latest")
-xtabs(value ~ series + year,
-      data = subset(r, series %in% c("start_balance", "policy_total",
-                                     "parameter_total", "end_balance")))
-#>                  year
-#> series            2026-27 2027-28 2028-29 2029-30
-#>   end_balance      -25062  -34189  -46646  -29760
-#>   parameter_total    6179   -4966  -17712  -10133
-#>   policy_total        300    1777    5512    5631
-#>   start_balance    -31542  -31000  -34445  -25259
+r <- subset(r, series %in% c("start_balance", "policy_total",
+                             "parameter_total", "end_balance"))
+tapply(r$value, list(r$series, r$year), sum)
+#>                 2026-27 2027-28 2028-29 2029-30
+#> end_balance      -25062  -34189  -46646  -29760
+#> parameter_total    6179   -4966  -17712  -10133
+#> policy_total        300    1777    5512    5631
+#> start_balance    -31542  -31000  -34445  -25259
 ```
 
 ## 2. Where the extra revenue came from
@@ -68,13 +67,13 @@ xtabs(value ~ series + year,
 
 <img src="figures/statements-receipts-1.png" alt="Waterfall chart from the 2021-22 Budget&#39;s forecast of 2024-25 receipts, 572 billion AUD, to the outcome, 717 billion AUD, by head of revenue. Individuals&#39; income tax accounts for 77 billion AUD of the 145 billion AUD gap and company tax for 38 billion AUD." width="100%" />
 
-The 2021-22 Budget was framed in the pandemic recovery, with low
-inflation and conservative commodity prices. Wages and prices then ran
-well ahead of it, lifting income tax withheld and GST, and coal, gas and
-iron ore prices lifted company tax. Bracket creep added to personal
-income tax, and capital gains tax (a memorandum item, inside the
-individuals, companies and superannuation funds heads) came in
-AUD 10.4 billion higher.
+The 2021-22 Budget expected inflation of 1.75 per cent and assumed the
+iron ore price would fall to USD 55 a tonne by March 2022. Later
+Budgets put the higher receipts down to a strong labour market, wage
+growth and commodity prices that stayed high for longer than assumed.
+Capital gains tax (a memorandum item, inside the individuals, companies
+and superannuation funds heads) came in AUD 10.4 billion
+higher.
 
 `ab_compare()` lines up any two editions in the same way:
 
@@ -87,14 +86,14 @@ gst
 #> # Source:    https://budget.gov.au/content/bp1/download/bp1_2026-27.pdf and 1 more (see ab_data_info())
 #> # Licence:   Creative Commons Attribution 4.0 International
 #> # Updated:   2026-12-11
-#> # Rows: 6  Columns: 5
-#>   series    year before  after change
-#> 1    gst 2024-25  90322     NA     NA
-#> 2    gst 2025-26  96341  96105   -236
-#> 3    gst 2026-27 103249 101863  -1386
-#> 4    gst 2027-28 107868 106930   -938
-#> 5    gst 2028-29 114263 113201  -1062
-#> 6    gst 2029-30 120191 120551    360
+#> # Rows: 6  Columns: 6
+#>   series    year  unit before  after change
+#> 1    gst 2024-25 aud_m  90322     NA     NA
+#> 2    gst 2025-26 aud_m  96341  96105   -236
+#> 3    gst 2026-27 aud_m 103249 101863  -1386
+#> 4    gst 2027-28 aud_m 107868 106930   -938
+#> 5    gst 2028-29 aud_m 114263 113201  -1062
+#> 6    gst 2029-30 aud_m 120191 120551    360
 ```
 
 ## 3. Where spending is set to grow
@@ -104,12 +103,12 @@ gst
 
 <img src="figures/statements-expenses-1.png" alt="Horizontal bar chart of real annual growth in expenses by function from 2025-26 to 2029-30 in the 2026-27 Budget. Other purposes grows fastest at 6.8 per cent a year; 10 of 14 functions fall in real terms." width="100%" />
 
-Other purposes, which holds public debt interest, the GST paid to the
-states and the Contingency Reserve, grows
-6.8 per cent a year in real terms. The falls
-elsewhere are partly a convention: a program due to end is funded only
-to its end date, so later years understate what a renewal would cost.
-Read the out-years as current policy, not a forecast.
+Other purposes, which holds public debt interest, general assistance to
+the states and the contingency reserve, grows
+6.8 per cent a year in real terms. Read the
+later years as current policy, not as a forecast of what will be spent:
+a program funded for two years drops out in the third, whether or not
+it is likely to be renewed.
 
 `ab_pct_gdp()` puts the same figures on a share-of-GDP basis:
 
@@ -146,13 +145,12 @@ Government securities in the balance sheet rose from
 AUD 58 billion to AUD 906
 billion. The superannuation liability for Commonwealth employees moves
 with bond yields, which set the rate it is discounted at: it peaked at
-AUD 430 billion in 2019-20, when yields were at
-their lows, and has fallen AUD 120 billion since.
+AUD 430 billion in 2019-20 and has fallen
+AUD 120 billion since.
 
-The Consolidated Financial Statements are the final word on each
-year's outcome. They are audited by the Australian National Audit
-Office and published a few months after the Final Budget Outcome, and
-also cover the whole of government, including the public corporations:
+The Consolidated Financial Statements are the audited accounts. They
+come out after the Final Budget Outcome and also cover the whole of
+government, including the public corporations:
 
 
 ``` r
@@ -180,8 +178,10 @@ tail(nob[, c("year", "value")], 4)
 
 `ab_forecast_bands()` takes the root mean squared error of past
 forecasts of the same kind at each horizon and assumes the errors are
-normal, the method Treasury uses for its own GDP forecast ranges. The
-record is short and includes the pandemic: leaving out the misses on
+normal. Treasury publishes its own ranges for the balance, receipts,
+payments and GDP in each Budget, from the errors of Budgets back to the
+late 1990s; use those where you can. This record is short and includes
+the pandemic: leaving out the misses on
 2019-20 and 2020-21, the root mean squared error 3 years out
 shrinks from
 3.8 to

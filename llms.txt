@@ -1,0 +1,37 @@
+# ausbudget
+
+> The Australian Government's budget numbers, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical fiscal tables (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71) and Treasury's economic forecasts from every Budget and Mid-Year Economic and Fiscal Outlook since 2017-18, with each one's reconciliation of the underlying cash balance, receipts by head of revenue and expenses by function; the outcomes reported in each Final Budget Outcome and the audited Consolidated Financial Statements; the Department of Finance Monthly Financial Statements; and Portfolio Budget Statements program expense line items. Sources are the machine-readable releases on 'data.gov.au' (https://data.gov.au/) and the budget documents on 'budget.gov.au' (https://budget.gov.au/). Tables are matched by what they measure rather than by statement number, so the same call works across releases that renumbered them, and forecast vintages are stacked across releases with helpers for scoring forecasts against outcomes. Not yet on CRAN: install with `pak::pak("charlescoverdale/ausbudget")`.
+
+Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ausbudget/main/llms-full.txt
+
+Version: 0.1.0.9000. License: MIT.
+
+## Functions
+
+- [`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.html): List the budget editions ausbudget knows about
+- [`ab_compare()`](https://charlescoverdale.github.io/ausbudget/reference/ab_compare.html): What changed between two editions
+- [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.html): What the package holds, and when it was refreshed
+- [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.html): Treasury's economic forecasts, budget by budget
+- [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.html): List the Budgets, MYEFOs and Final Budget Outcomes held
+- [`ab_expenses()`](https://charlescoverdale.github.io/ausbudget/reference/ab_expenses.html): Expenses by function of government
+- [`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.html): Audited outcomes: the Consolidated Financial Statements
+- [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.html): How uncertain is the latest forecast? Bands from past errors
+- [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.html): Forecast errors for a fiscal series
+- [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.html): Historical Australian Government fiscal data
+- [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.html): Monthly Financial Statements of the Australian Government
+- [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.html): Program expenses from the Portfolio Budget Statements
+- [`ab_pct_gdp()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pct_gdp.html): Express AUD figures as a per cent of GDP
+- [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.html): Express AUD figures in real terms
+- [`ab_receipts()`](https://charlescoverdale.github.io/ausbudget/reference/ab_receipts.html): Receipts by head of revenue
+- [`ab_reconciliation()`](https://charlescoverdale.github.io/ausbudget/reference/ab_reconciliation.html): What moved the budget balance: policy decisions or parameters
+- [`ab_tables()`](https://charlescoverdale.github.io/ausbudget/reference/ab_tables.html): List the historical tables
+- [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.html): One series as published in every Budget and MYEFO
+
+## Guides
+
+- [Getting started with ausbudget](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html)
+
+## Documentation
+
+- [Full reference](https://charlescoverdale.github.io/ausbudget/reference/)
+- [GitHub](https://github.com/charlescoverdale/ausbudget)

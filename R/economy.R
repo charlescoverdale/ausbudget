@@ -24,26 +24,33 @@
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `type`
 #'   (`"budget"` or `"myefo"`), `released`, `table`, `series`, `label`,
-#'   `unit`, `year`, `horizon` (years after the edition's own financial
-#'   year), `status` (`"outcome"`, `"forecast"` or `"projection"`) and
-#'   `value`.
+#'   `unit`, `measure`, `year`, `horizon` (years after the edition's own
+#'   financial year), `status` (`"outcome"`, `"forecast"` or
+#'   `"projection"`) and `value`.
 #'
-#' @details Units: `"pct_change"` is the percentage change on the
-#'   previous year (year average, or through the year to the June
-#'   quarter for the consumer price index, wage price index and
-#'   employment in most editions: see each table's notes);
-#'   `"pct"` is a rate (unemployment, participation); `"pct_gdp"` a
-#'   share of GDP; `"ppt_contribution"` a percentage-point contribution
-#'   to GDP growth (inventories, net exports); `"persons"` a count (net
-#'   overseas migration). Treasury publishes most forecasts rounded to
-#'   the nearest quarter point: "2 1/4" is returned as 2.25.
+#' @details Units: `"pct_change"` is a growth rate; `"pct"` is a rate
+#'   (unemployment, participation); `"pct_gdp"` a share of GDP;
+#'   `"ppt_contribution"` a percentage-point contribution to GDP growth
+#'   (inventories, net exports); `"persons"` a count (net overseas
+#'   migration). Treasury publishes most forecasts rounded to the
+#'   nearest quarter point: "2 1/4" is returned as 2.25.
+#'
+#'   `measure` says what a figure compares, which matters when setting
+#'   it against published statistics. `"year_average"` is the financial
+#'   year as a whole on the year before (GDP and its components).
+#'   `"through_year"` is the June quarter on the June quarter before:
+#'   the consumer price index, the wage price index and employment.
+#'   `"june_quarter"` is the rate in the June quarter (unemployment,
+#'   participation), and `"full_year"` a total or share for the year. In
+#'   the parameters table to the 2019-20 MYEFO, employment and wages
+#'   switch from through the year to year average for the later years.
 #'
 #'   A MYEFO table shows the Budget (or Pre-Election Economic and
 #'   Fiscal Outlook) forecast next to the MYEFO one; only the MYEFO
 #'   column is kept, since the Budget's own forecasts come from the
-#'   Budget. The 2026-27 MYEFO did not publish a major economic
-#'   parameters table, and no copy of the 2022-23 MYEFO is on
-#'   budget.gov.au.
+#'   Budget. There was no MYEFO in 2022-23, which had two Budgets. The
+#'   Pre-Election Economic and Fiscal Outlooks (2019, 2022 and 2025) are
+#'   not held.
 #'
 #' @family economy
 #' @export
@@ -83,7 +90,7 @@ ab_economy <- function(series = NULL, table = c("domestic", "parameters"),
     order(d$released, d$series, d$year),
     c(
       "edition", "type", "released", "table", "series", "label", "unit",
-      "year", "horizon", "status", "value"
+      "measure", "year", "horizon", "status", "value"
     )
   ]
   rownames(d) <- NULL
@@ -207,6 +214,37 @@ ab_econ_unit <- function(series) {
   )
 }
 
+#' What each forecast measures: the year on the year before, or the
+#' June quarter
+#'
+#' Prices, wages and employment are through the year to the June
+#' quarter, as the notes to both tables say, with one exception: to the
+#' 2019-20 MYEFO, the parameters table gives employment and wages
+#' through the year only for the years named in its note ("From 2016-17
+#' to 2018-19, employment and the wage price index are through the year
+#' growth") and as year averages after that.
+#' @param notes The text under the table.
+#' @noRd
+ab_econ_measure <- function(series, year, notes) {
+  notes <- gsub("\u2011|\u2013", "-", gsub("\\s+", " ", paste(notes, collapse = " ")))
+  if (!grepl("through.the.year growth", notes, ignore.case = TRUE)) {
+    cli::cli_abort("The notes no longer say which growth rates are through the year.",
+      class = "ab_layout_changed"
+    )
+  }
+  june <- series %in% c("cpi", "wpi", "employment")
+  m <- regmatches(notes, regexec(
+    "From \\d{4}-\\d{2} to (\\d{4})-\\d{2}, employment and the wage price index are through", notes
+  ))[[1L]]
+  if (length(m)) {
+    june[series != "cpi" & ab_fy_start(year) > as.integer(m[2L])] <- FALSE
+  }
+  out <- ifelse(june, "through_year", "year_average")
+  out[series %in% c("unemployment_rate", "participation_rate")] <- "june_quarter"
+  out[series %in% c("current_account", "net_overseas_migration")] <- "full_year"
+  out
+}
+
 #' Parse one forecast table from a PDF document's lines
 #'
 #' @param tab A table from `ab_doc_tables()` (with `lines`).
@@ -308,6 +346,7 @@ ab_parse_econ <- function(tab, edition, type, year, first_estimate, key) {
     stringsAsFactors = FALSE
   )
   out <- out[!duplicated(out[, c("series", "year")]), , drop = FALSE]
+  out$measure <- ab_econ_measure(out$series, out$year, ln[stop_at:length(ln)])
   rownames(out) <- NULL
   out
 }

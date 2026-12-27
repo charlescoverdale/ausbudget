@@ -200,7 +200,7 @@ test_that("ab_compare lines up two editions", {
   b <- ab_receipts("gst", editions = "2026-27")
   m <- ab_receipts("gst", editions = "myefo-2026-27")
   x <- ab_compare(b, m)
-  expect_equal(names(x), c("series", "year", "before", "after", "change"))
+  expect_equal(names(x), c("series", "year", "unit", "before", "after", "change"))
   expect_equal(x$change, x$after - x$before)
   expect_true(anyNA(x$after))
   expect_match(attr(x, "ab_title"), "Budget 2026-27 to MYEFO 2026-27")
@@ -253,4 +253,41 @@ test_that("Portfolio Budget Statements line items reach back to 2014-15", {
   expect_equal(unique(p$budget), "2014-15")
   expect_gt(nrow(p), 1000)
   expect_error(ab_pbs("2013-14"), "Unknown budget")
+})
+
+test_that("conversions take the unit from the data, never from a guess", {
+  p <- subset(ab_pbs("2026-27"), !component & year == "2026-27")
+  by_unit <- aggregate(value ~ portfolio + unit + year, data = p, FUN = sum)
+  bare <- aggregate(value ~ portfolio + year, data = p, FUN = sum)
+  g <- ab_pct_gdp(by_unit)
+  expect_equal(unique(g$unit), "pct_gdp")
+  # Defence spends a few per cent of GDP, not a few thousand
+  expect_gt(g$value[g$portfolio == "Defence"], 1.5)
+  expect_lt(g$value[g$portfolio == "Defence"], 4)
+  expect_error(ab_pct_gdp(bare), "does not say what unit")
+  expect_equal(ab_pct_gdp(bare, unit = "aud_thousand")$value, g$value)
+  expect_error(ab_pct_gdp(bare, unit = "million"), "must be")
+  mixed <- rbind(by_unit[1L, ], transform(by_unit[1L, ], unit = "aud_m", value = value / 1000))
+  expect_equal(diff(ab_pct_gdp(mixed)$value), 0)
+
+  expect_warning(ab_pct_gdp(ab_monthly("aggregates", years = "2025-26")), "whole financial year")
+  r <- ab_real(ab_receipts("gst", editions = "2026-27"), base_year = "2025-26")
+  expect_error(ab_real(r, base_year = "2024-25"), "already in the prices")
+  expect_error(ab_pct_gdp(r), "already in the prices")
+  expect_equal(nrow(ab_pct_gdp(by_unit[0L, ])), 0L)
+  expect_equal(nrow(ab_real(by_unit[0L, ], base_year = "2025-26")), 0L)
+})
+
+test_that("ab_compare asks for one row a key, and for some match", {
+  expect_error(ab_compare(ab_pbs("2025-26"), ab_pbs("2026-27")), "Add the rows up first")
+  total <- function(b) {
+    aggregate(value ~ entity + unit + year, subset(ab_pbs(b), !component & year == "2026-27"), sum)
+  }
+  x <- ab_compare(total("2025-26"), total("2026-27"))
+  expect_equal(x$change, x$after - x$before)
+  expect_output(print(x), "Changes from before to after")
+  expect_error(
+    ab_compare(ab_receipts("gst", editions = "2017-18"), ab_receipts("gst", editions = "2026-27")),
+    "No row"
+  )
 })

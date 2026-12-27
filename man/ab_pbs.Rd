@@ -11,8 +11,8 @@ ab_pbs(budget = "latest", stage = c("budget", "additional"))
 (default), an identifier from \code{\link[=ab_budgets]{ab_budgets()}} such as \code{"2025-26"},
 or its start year. For \code{stage = "additional"}, the financial year
 of the Additional Estimates. Line items are held from the 2014-15
-Budget and the 2019-20 Additional Estimates (none were published
-for the 2022-23 Additional Estimates).}
+Budget and the 2019-20 Additional Estimates (none are held for
+2022-23, which had two Budgets).}
 
 \item{stage}{\code{"budget"} (Portfolio Budget Statements, default) or
 \code{"additional"} (Portfolio Additional Estimates Statements, tabled
@@ -21,10 +21,11 @@ around February).}
 \value{
 An \code{ab_tbl} data frame with columns \code{budget}, \code{stage},
 \code{portfolio}, \code{entity}, \code{outcome}, \code{program}, \code{expense_type},
-\code{appropriation_type}, \code{description} (\code{NA} where the release has
-none), \code{year}, \code{basis} (what the figure is, e.g.
+\code{component} (\code{TRUE} where the line breaks down other lines of the
+same program), \code{appropriation_type}, \code{description} (\code{NA} where the
+release has none), \code{year}, \code{basis} (what the figure is, e.g.
 \code{"actual_expenses"} or \code{"forward_estimate"}, where the release says;
-otherwise \code{NA}), \code{value} (AUD thousand, as published), \code{nfp}
+otherwise \code{NA}), \code{unit} (\code{"aud_thousand"}), \code{value}, \code{nfp}
 (\code{TRUE} where the release marks the figure "nfp", not for
 publication, which \code{value} holds as \code{NA}), \code{source_document} and
 \code{source_table}. A few cells are blank in the source (the 2015-16
@@ -42,18 +43,50 @@ program. The line items are bundled with the package.
 \details{
 Program names and outcome statements change between
 budgets as entities restructure, so matching programs across years
-needs care. Values are AUD thousand (the tables' "$'000").
-Footnote markers such as "(a)" are removed from the text columns,
-and \code{expense_type} is put in sentence case, because releases
-differ ("Administered Expenses", "Administered expenses").
-Administered expenses that pay another Commonwealth entity also
-appear as that entity's revenue from government, and credits to
-special accounts (for example Treasury's credit to the Medicare
-Guarantee Fund) reappear as the spending entity's expenses. Do not
-sum the line items to get total spending.
+needs care. The 2017-18 release numbers outcomes and programs
+("Outcome 1", "Program 1") without naming them, and the 2016-17
+release does the same for about half its outcomes.
 }
+\section{Adding lines up}{
+
+The lines do not add up to total spending, and some repeat others:
+\itemize{
+\item In the 2018-19 to 2024-25 Budgets and the 2019-20 to 2023-24
+Additional Estimates, some programs are also broken into
+components that restate the program's own lines. Leave them out
+with \code{!component}: in the 2024-25 Budget they come to AUD 270
+billion for the budget year.
+\item Administered expenses that pay another Commonwealth entity
+also appear as that entity's own spending, and credits to special
+accounts (Treasury's credit to the Medicare Guarantee Fund, for
+example) reappear as the spending entity's expenses.
+\item Defence's lines mix income ("Revenues from other sources")
+with expenses and with totals ("Total Administered expenses").
+\item A few lines are printed twice in the source.
+}
+Lines whose program is "Totals for Outcome 1" and the like (2025-26
+Budget) are not repeats: those entities published their running costs
+by outcome only.
+}
+
+\section{Changes to the text}{
+
+Footnote markers such as "(a)" are removed, \code{expense_type} is put in
+sentence case because releases differ ("Administered Expenses",
+"Administered expenses"), the word "Portfolio" is dropped from the
+end of portfolio names, and apostrophes, dashes and spaces that a
+change of character set had garbled are repaired. Otherwise labels
+are the departments' own, including "[not published]" for the
+expense type of a few lines in the 2014-15 to 2016-17 Budgets.
+}
+
 \examples{
 pbs <- ab_pbs("2026-27")
 head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
+
+# Lines of one entity by program, without the component rows
+ndia <- subset(ab_pbs("2024-25"), !component & year == "2024-25" &
+  entity == "National Disability Insurance Agency")
+aggregate(value ~ program + unit, data = ndia, FUN = sum)
 }
 \concept{agency}

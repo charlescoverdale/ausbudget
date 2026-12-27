@@ -86,3 +86,22 @@ Table 2.2: Domestic economy – detailed forecasts(a)
  Net overseas migration(g)                              510,000     315,000     375,000       260,000     250,000
 a) Percentage change on preceding year unless otherwise indicated.
 b) Excluding second-hand asset sales between the public and private sector.
+c) Percentage point contribution to growth in GDP.
+d) Through-the-year growth rate to the June quarter.
+e) Seasonally adjusted rate for the June quarter.
+f) Key commodities are assumed to decline from elevated levels over four quarters to the end of the
+   September quarter 2024: the iron ore spot price is assumed to decline from a September quarter 2023
+   average of US$105/tonne to US$60/tonne; the metallurgical coal spot price declines from US$264/tonne
+   to US$140/tonne; the thermal coal spot price declines from US$144/tonne to US$70/tonne. All prices are
+   in free-on-board (FOB) terms.
+g) Net overseas migration is forecast to be 255,000 in 2025–26 and 235,000 in 2026–27. The figure for
+   2022–23 consists of three quarters of preliminary estimates and one quarter of forecasts.
+Note:     The forecasts for the domestic economy are based on several technical assumptions. The
+          exchange rate is assumed to remain around its recent average level – a trade-weighted index of
+          around 60 and a $US exchange rate of around 65 US cents. Interest rates are informed by the
+          Bloomberg survey of market economists. World oil prices (Malaysian Tapis) are assumed to
+          remain around US$96/barrel
+Source: ABS Australian National Accounts: National Income, Expenditure and Product; Balance of
+          Payments and International Investment Position, Australia; National, state and territory population
+          Labour Force Survey, Australia; Wage Price Index, Australia; Consumer Price Index, Australia;
+          unpublished ABS data and Treasury.

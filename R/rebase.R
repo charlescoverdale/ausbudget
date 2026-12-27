@@ -1,33 +1,38 @@
 # Real terms and per cent of GDP
 
 #' Check that a data frame holds AUD figures by financial year
+#'
+#' @return The unit of each row, `NA` where `x` does not say.
 #' @noRd
-ab_check_money <- function(x, fun) {
+ab_check_money <- function(x, fun, unit = NULL) {
   if (!is.data.frame(x) || !all(c("year", "value") %in% names(x))) {
     cli::cli_abort(
       "{.arg x} must be a data frame with {.field year} and {.field value} columns, such as an ausbudget result."
     )
   }
-  if (!is.null(x$unit)) {
-    bad <- setdiff(unique(x$unit), "aud_m")
+  if (!is.numeric(x$value)) cli::cli_abort("The {.field value} column must be numeric.")
+  known <- c("aud_m", "aud_thousand")
+  if (!is.null(unit) && !(is.character(unit) && length(unit) == 1L && unit %in% known)) {
+    cli::cli_abort("{.arg unit} must be {.val aud_m} or {.val aud_thousand}.")
+  }
+  if (!is.null(x[["unit"]])) {
+    # nolint next: object_usage_linter. `bad` is used in the cli message.
+    bad <- setdiff(unique(x[["unit"]]), known)
     if (length(bad)) {
       cli::cli_abort(c(
-        "{.fn {fun}} converts figures in AUD million, but {.arg x} also holds {.val {bad}}.",
+        "{.fn {fun}} converts AUD figures, but {.arg x} also holds {.val {bad}}.",
         "i" = "Keep the AUD rows first, for example {.code subset(x, unit == \"aud_m\")}."
       ))
     }
+  }
+  if (!is.null(x[["prices"]])) {
+    cli::cli_abort("{.arg x} is already in the prices of {.val {unique(x$prices)}}; pass the original figures.")
   }
   ok <- grepl("^\\d{4}-\\d{2}$", x$year)
   if (!all(ok)) {
     cli::cli_abort("{.field year} must hold financial years such as {.val 2025-26}.")
   }
-  invisible(TRUE)
-}
-
-#' Whether a result is in AUD thousand (the Portfolio Budget Statements)
-#' @noRd
-ab_in_thousands <- function(x) {
-  grepl("AUD thousand", attr(x, "ab_title") %||% "", fixed = TRUE)
+  if (!is.null(x[["unit"]])) as.character(x[["unit"]]) else rep(unit %||% NA_character_, nrow(x))
 }
 
 #' One series of an edition's cash table, by year
@@ -102,13 +107,16 @@ ab_rebase_edition <- function(edition) {
 #' the time.
 #'
 #' @param x A data frame with `year` (financial years) and `value` in
-#'   AUD million, such as the result of [ab_receipts()],
-#'   [ab_expenses()], [ab_reconciliation()] or [ab_historical()] (its
-#'   `aud_m` rows). [ab_pbs()] results, in AUD thousand, are recognised.
+#'   AUD, such as the result of [ab_receipts()], [ab_expenses()],
+#'   [ab_reconciliation()], [ab_pbs()] or [ab_historical()] (its `aud_m`
+#'   rows). The `unit` column of ausbudget results says whether they are
+#'   in AUD million or AUD thousand; keep it when you add rows up.
 #' @param edition The edition whose GDP to use for every row: an
 #'   identifier from [ab_editions()], a year or `"latest"`. Default
 #'   `NULL` uses each row's own `edition`, or the latest edition when
 #'   `x` has no `edition` column.
+#' @param unit The unit of `value` when `x` has no `unit` column:
+#'   `"aud_m"` (AUD million) or `"aud_thousand"`.
 #'
 #' @return `x` with `value` as a per cent of GDP and `unit` set to
 #'   `"pct_gdp"` (added if `x` had no `unit` column). Rows whose year
@@ -120,6 +128,10 @@ ab_rebase_edition <- function(edition) {
 #'   GDP; the shares are rounded to 0.1, so the GDP recovered is
 #'   accurate to about 0.2 per cent.
 #'
+#'   Each row is divided by GDP for the whole financial year. The
+#'   year-to-date figures of [ab_monthly()] cover part of the year, so
+#'   their shares grow as the year goes on; a warning says so.
+#'
 #' @family helpers
 #' @export
 #' @examples
@@ -130,8 +142,22 @@ ab_rebase_edition <- function(edition) {
 #' # Company tax receipts against the GDP the latest MYEFO expects
 #' co <- ab_receipts("company_tax", editions = "latest")
 #' ab_pct_gdp(co)
-ab_pct_gdp <- function(x, edition = NULL) {
-  ab_check_money(x, "ab_pct_gdp")
+#'
+#' # Line items added up by portfolio: keep `unit` in the formula
+#' p <- subset(ab_pbs("2026-27"), !component & year == "2026-27")
+#' p <- aggregate(value ~ portfolio + unit + year, data = p, FUN = sum)
+#' head(ab_pct_gdp(p))
+ab_pct_gdp <- function(x, edition = NULL, unit = NULL) {
+  units <- ab_check_money(x, "ab_pct_gdp", unit)
+  if (anyNA(units) && nrow(x)) {
+    cli::cli_abort(c(
+      "{.arg x} does not say what unit its figures are in.",
+      "i" = "Pass {.code unit = \"aud_m\"} or {.code unit = \"aud_thousand\"}, or keep the {.field unit} column."
+    ))
+  }
+  if (!is.null(x[["ytd"]]) || !is.null(x[["month"]])) {
+    cli::cli_warn("{.arg x} holds monthly figures; each is divided by GDP for the whole financial year.")
+  }
   if (!is.null(edition)) {
     if (length(edition) != 1L) cli::cli_abort("{.arg edition} must be a single edition.")
     eds <- rep(ab_rebase_edition(edition), nrow(x))
@@ -146,8 +172,7 @@ ab_pct_gdp <- function(x, edition = NULL) {
     g <- tryCatch(ab_gdp_by_year(e), error = function(err) numeric(0))
     gdp[k] <- g[x$year[k]]
   }
-  scale <- if (ab_in_thousands(x)) 1000 else 1
-  value <- x$value / scale / gdp * 100
+  value <- x$value / ifelse(units == "aud_thousand", 1000, 1) / gdp * 100
   miss <- is.na(gdp) & !is.na(x$value)
   if (any(miss)) {
     cli::cli_warn(c(
@@ -156,7 +181,7 @@ ab_pct_gdp <- function(x, edition = NULL) {
     ))
   }
   x$value <- value
-  x$unit <- "pct_gdp"
+  x$unit <- rep("pct_gdp", nrow(x))
   attr(x, "ab_title") <- paste0(attr(x, "ab_title") %||% "table", " (per cent of GDP)")
   x
 }
@@ -169,7 +194,10 @@ ab_pct_gdp <- function(x, edition = NULL) {
 #' the latest, so figures from every edition are deflated alike: actual
 #' inflation for years now past, the edition's forecasts beyond.
 #'
-#' @inheritParams ab_pct_gdp
+#' @param x A data frame with `year` (financial years) and `value` in
+#'   AUD, such as the result of [ab_receipts()], [ab_expenses()],
+#'   [ab_reconciliation()], [ab_pbs()] or [ab_historical()] (its `aud_m`
+#'   rows).
 #' @param base_year Financial year whose prices to express values in,
 #'   e.g. `"2025-26"`. Default `NULL` is the latest year the edition
 #'   reports as an outcome.
@@ -221,7 +249,7 @@ ab_real <- function(x, base_year = NULL, edition = "latest") {
     ))
   }
   x$value <- x$value * f
-  x$prices <- base_year
+  x$prices <- rep(base_year, nrow(x))
   attr(x, "ab_title") <- paste0(attr(x, "ab_title") %||% "table", " (", base_year, " prices)")
   x
 }

@@ -152,7 +152,7 @@ ab_fetch_cfs <- function(cache = TRUE) {
 #' @return An `ab_tbl` data frame, in AUD million, with columns
 #'   `statement`, `sector`, `series`, `label`, `year` (the financial
 #'   year ended 30 June; for the balance sheet, the position at its
-#'   end) and `value`. Series appear in the order of the statement. A
+#'   end), `unit` (`"aud_m"`) and `value`. Series appear in the order of the statement. A
 #'   label printed under two headings with different figures, such as
 #'   "Other financing" in the cash flow statement, is named after its
 #'   heading (`net_cash_received_other_financing`).
@@ -200,6 +200,7 @@ ab_financial_statements <- function(statement = c("income", "balance", "cash"),
     d <- d[d$series %in% series, , drop = FALSE]
   }
   rownames(d) <- NULL
+  d <- ab_add_before(d, "unit", "aud_m", "value")
   src <- ab_sources_for("cfs", "Consolidated Financial Statements")
   title <- c(
     income = "operating statement", balance = "balance sheet",

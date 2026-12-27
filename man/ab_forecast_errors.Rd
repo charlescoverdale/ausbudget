@@ -41,7 +41,7 @@ for a subset of editions. Its series is used.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{type},
-\code{released}, \code{year}, \code{horizon}, \code{forecast}, \code{outcome},
+\code{released}, \code{year}, \code{horizon}, \code{unit}, \code{forecast}, \code{outcome},
 \code{outcome_edition} (where the outcome comes from) and \code{error}, for
 every estimate whose outcome is now known.
 }
@@ -58,6 +58,12 @@ Budget Outcomes, so every year from 2016-17 has one. With
 reclassification or accounting changes) rather than a forecasting
 miss; \code{outcome = "first"} removes most of that. Shares of GDP also
 move with revisions to GDP itself.
+
+The per-person series are in the dollars of a year that moves, so
+each forecast is scored only against an outcome in the same
+prices (\code{prices} says which). Outcomes from 2024-25 on are
+published only in later dollars, so forecasts in 2011-12 dollars
+for those years have no error.
 }
 \examples{
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")

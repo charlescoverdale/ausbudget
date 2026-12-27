@@ -13,18 +13,19 @@
 #'   (default), an identifier from [ab_budgets()] such as `"2025-26"`,
 #'   or its start year. For `stage = "additional"`, the financial year
 #'   of the Additional Estimates. Line items are held from the 2014-15
-#'   Budget and the 2019-20 Additional Estimates (none were published
-#'   for the 2022-23 Additional Estimates).
+#'   Budget and the 2019-20 Additional Estimates (none are held for
+#'   2022-23, which had two Budgets).
 #' @param stage `"budget"` (Portfolio Budget Statements, default) or
 #'   `"additional"` (Portfolio Additional Estimates Statements, tabled
 #'   around February).
 #'
 #' @return An `ab_tbl` data frame with columns `budget`, `stage`,
 #'   `portfolio`, `entity`, `outcome`, `program`, `expense_type`,
-#'   `appropriation_type`, `description` (`NA` where the release has
-#'   none), `year`, `basis` (what the figure is, e.g.
+#'   `component` (`TRUE` where the line breaks down other lines of the
+#'   same program), `appropriation_type`, `description` (`NA` where the
+#'   release has none), `year`, `basis` (what the figure is, e.g.
 #'   `"actual_expenses"` or `"forward_estimate"`, where the release says;
-#'   otherwise `NA`), `value` (AUD thousand, as published), `nfp`
+#'   otherwise `NA`), `unit` (`"aud_thousand"`), `value`, `nfp`
 #'   (`TRUE` where the release marks the figure "nfp", not for
 #'   publication, which `value` holds as `NA`), `source_document` and
 #'   `source_table`. A few cells are blank in the source (the 2015-16
@@ -33,30 +34,56 @@
 #'
 #' @details Program names and outcome statements change between
 #'   budgets as entities restructure, so matching programs across years
-#'   needs care. Values are AUD thousand (the tables' "$'000").
-#'   Footnote markers such as "(a)" are removed from the text columns,
-#'   and `expense_type` is put in sentence case, because releases
-#'   differ ("Administered Expenses", "Administered expenses").
-#'   Administered expenses that pay another Commonwealth entity also
-#'   appear as that entity's revenue from government, and credits to
-#'   special accounts (for example Treasury's credit to the Medicare
-#'   Guarantee Fund) reappear as the spending entity's expenses. Do not
-#'   sum the line items to get total spending.
+#'   needs care. The 2017-18 release numbers outcomes and programs
+#'   ("Outcome 1", "Program 1") without naming them, and the 2016-17
+#'   release does the same for about half its outcomes.
+#'
+#' @section Adding lines up:
+#' The lines do not add up to total spending, and some repeat others:
+#' \itemize{
+#'   \item In the 2018-19 to 2024-25 Budgets and the 2019-20 to 2023-24
+#'     Additional Estimates, some programs are also broken into
+#'     components that restate the program's own lines. Leave them out
+#'     with `!component`: in the 2024-25 Budget they come to AUD 270
+#'     billion for the budget year.
+#'   \item Administered expenses that pay another Commonwealth entity
+#'     also appear as that entity's own spending, and credits to special
+#'     accounts (Treasury's credit to the Medicare Guarantee Fund, for
+#'     example) reappear as the spending entity's expenses.
+#'   \item Defence's lines mix income ("Revenues from other sources")
+#'     with expenses and with totals ("Total Administered expenses").
+#'   \item A few lines are printed twice in the source.
+#' }
+#' Lines whose program is "Totals for Outcome 1" and the like (2025-26
+#' Budget) are not repeats: those entities published their running costs
+#' by outcome only.
+#'
+#' @section Changes to the text:
+#' Footnote markers such as "(a)" are removed, `expense_type` is put in
+#' sentence case because releases differ ("Administered Expenses",
+#' "Administered expenses"), the word "Portfolio" is dropped from the
+#' end of portfolio names, and apostrophes, dashes and spaces that a
+#' change of character set had garbled are repaired. Otherwise labels
+#' are the departments' own, including "\[not published\]" for the
+#' expense type of a few lines in the 2014-15 to 2016-17 Budgets.
 #'
 #' @family agency
 #' @export
 #' @examples
 #' pbs <- ab_pbs("2026-27")
 #' head(subset(pbs, portfolio == "Treasury" & year == "2026-27"))
+#'
+#' # Lines of one entity by program, without the component rows
+#' ndia <- subset(ab_pbs("2024-25"), !component & year == "2024-25" &
+#'   entity == "National Disability Insurance Agency")
+#' aggregate(value ~ program + unit, data = ndia, FUN = sum)
 ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
   stage <- match.arg(stage)
   p <- ab_bundle_get("pbs")
   have <- sort(unique(p$budget[p$stage == stage]))
   if (stage == "budget") {
     id <- as.character(budget)
-    if (length(id) == 1L && !is.na(id) && grepl("^\\d{4}$", id)) {
-      id <- ab_fy_label(as.integer(id))
-    }
+    if (length(id) == 1L && !is.na(id)) id <- ab_year_edition(id)
     # Budgets before 2017-18 are held for their line items alone
     if (!(length(id) == 1L && id %in% setdiff(have, ab_runtime_registry()$budget))) {
       id <- ab_match_budget(budget)$budget
@@ -79,6 +106,8 @@ ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
     ), class = "ab_not_published")
   }
   rownames(d) <- NULL
+  d <- ab_add_before(d, "component", d$expense_type == "Program component", "appropriation_type")
+  d <- ab_add_before(d, "unit", "aud_thousand", "value")
   src <- ab_source_row("pbs", paste(id, stage))
   new_ab_tbl(
     d,
@@ -134,6 +163,16 @@ ab_read_table_file <- function(path) {
   cli::cli_abort("No sheet with a {.val Portfolio} header in {.file {basename(path)}}.")
 }
 
+#' A portfolio's name without the word "Portfolio"
+#'
+#' Releases to 2017-18 write "Defence Portfolio" and later ones
+#' "Defence"; three misspell the word or put it in the middle.
+#' @noRd
+ab_portfolio_name <- function(x) {
+  x <- sub("\\s+Por?t?folio$", "", x)
+  sub("^Agriculture Portfolio and", "Agriculture and", x)
+}
+
 #' Normalise a line-items matrix to long form
 #' @noRd
 ab_parse_pbs <- function(m, budget, stage) {
@@ -164,23 +203,24 @@ ab_parse_pbs <- function(m, budget, stage) {
     )
   }
   body <- m[-seq_len(hr), , drop = FALSE]
-  get <- function(col) {
+  raw_col <- function(col) {
     j <- match(col, nm)
     if (is.na(j)) rep(NA_character_, nrow(body)) else trimws(body[, j])
   }
+  get <- function(col) ab_clean_text(raw_col(col))
   keep <- nzchar(get("portfolio")) | nzchar(get("entity"))
   keep[is.na(keep)] <- FALSE
   body <- body[keep, , drop = FALSE]
   ids <- data.frame(
     budget = budget, stage = stage,
-    portfolio = get("portfolio"), entity = get("entity"),
+    portfolio = ab_portfolio_name(get("portfolio")), entity = get("entity"),
     outcome = ab_strip_footnotes(get("outcome")),
     program = ab_strip_footnotes(get("program")),
     expense_type = ab_sentence_case(ab_strip_footnotes(get("expense_type"))),
     appropriation_type = ab_strip_footnotes(get("appropriation_type")),
     description = get("description"),
-    source_document = get("source_document"),
-    source_table = get("source_table"),
+    source_document = raw_col("source_document"),
+    source_table = raw_col("source_table"),
     stringsAsFactors = FALSE
   )
   ny <- length(year_cols)

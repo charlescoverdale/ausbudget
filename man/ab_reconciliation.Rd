@@ -17,8 +17,8 @@ An \code{ab_tbl} data frame, in AUD million, with columns
 \code{edition}, \code{type} (\code{"budget"} or \code{"myefo"}), \code{released}, \code{from}
 (the update the edition reconciles from, as published, e.g.
 \code{"2025-26 MYEFO"} or \code{"2025 PEFO"}), \code{series}, \code{year}, \code{horizon}
-(years after the edition's own financial year) and \code{value}. The
-series are:
+(years after the edition's own financial year), \code{unit} (\code{"aud_m"})
+and \code{value}. The series are:
 \describe{
 \item{start_balance}{The underlying cash balance as estimated in
 the previous update.}
@@ -52,15 +52,15 @@ receipts raises the balance, a positive figure for payments lowers
 it, so each total is receipts less payments (less net Future Fund
 earnings where shown). \code{start_balance} plus the two totals equals
 \code{end_balance} in every edition-year held, to the published
-rounding. Policy decisions exclude their second-round effect on
-public debt interest, which Treasury counts as a parameter
-variation, and offsets from the Contingency Reserve.
+rounding. Policy decisions exclude their secondary impact on
+public debt interest, and offsets from the Contingency Reserve for
+decisions taken; both are in the parameter and other variations.
 
 Where a Budget follows both a PEFO and a MYEFO, its table also
 reconciles the PEFO to the MYEFO; only the last stage, into the
 edition itself, is kept, since the earlier one is the MYEFO's own.
 The tables' total column (the sum over the forward estimates) is
-not kept. No copy of the 2022-23 MYEFO is on budget.gov.au, so the
+not kept. There was no MYEFO in 2022-23, so the
 2023-24 Budget reconciles from the October 2022-23 Budget.
 }
 \examples{
@@ -70,7 +70,7 @@ r
 # Policy against parameters, in the budget year of each Budget
 x <- subset(ab_reconciliation(), type == "budget" & horizon == 0 &
   series \%in\% c("policy_total", "parameter_total"))
-xtabs(value ~ edition + series, data = x)
+tapply(x$value, list(x$edition, x$series), sum)
 }
 \seealso{
 Other statements:

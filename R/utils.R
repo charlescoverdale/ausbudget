@@ -89,3 +89,38 @@ ab_sentence_case <- function(x) {
   x[na] <- NA_character_
   x
 }
+
+#' Check a TRUE or FALSE argument
+#' @noRd
+ab_check_flag <- function(x, arg) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.")
+  }
+  invisible(x)
+}
+
+#' Put a column just before another
+#' @noRd
+ab_add_before <- function(df, name, value, before) {
+  j <- match(before, names(df))
+  df[[name]] <- rep_len(value, nrow(df))
+  df[, c(names(df)[seq_len(j - 1L)], name, setdiff(names(df)[-seq_len(j - 1L)], name)), drop = FALSE]
+}
+
+#' Repair text from files saved in the wrong character set
+#'
+#' Several releases passed through a Macintosh or an old DOS character
+#' set on the way to CSV, which turned apostrophes, dashes and
+#' non-breaking spaces into other characters ("Australia\u00d5s").
+#' Line breaks and runs of spaces inside a cell become one space.
+#' @noRd
+ab_clean_text <- function(x) {
+  na <- is.na(x)
+  x <- chartr("\u02c6\u00d5\u00d0\u00d1\u02dc\u00a0", "\u2019\u2019\u2013\u2014  ", x)
+  x <- gsub("\u00c2( |$)", "\\1", x)
+  # "(c)" turned into the copyright sign: a footnote marker
+  x <- sub("\\s*\u00a9$", "", x)
+  x <- trimws(gsub("\\s+", " ", x))
+  x[na] <- NA_character_
+  x
+}

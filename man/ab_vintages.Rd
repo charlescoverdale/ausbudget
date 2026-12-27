@@ -37,8 +37,9 @@ holds the table.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{type},
-\code{released} (publication date), \code{year}, \code{horizon}, \code{value} and
-\code{estimate}. \code{horizon} counts years from the edition's own
+\code{released} (publication date), \code{year}, \code{horizon}, \code{unit}, \code{value}
+and \code{estimate} (and \code{prices} for the per-person series: the year
+whose dollars each edition uses). \code{horizon} counts years from the edition's own
 financial year: in a Budget, -1 is the year under way, 0 the budget
 year and 1 to 3 the forward estimates; in a MYEFO, 0 is the year
 under way (about half elapsed) and 1 to 3 the years after. Negative

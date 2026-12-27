@@ -40,26 +40,38 @@ leaves out later reclassifications; \code{"latest"} against the latest.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{year},
-\code{horizon}, \code{forecast}, \code{errors} (how many past forecasts at that
-horizon have an outcome), \code{rmse}, \code{bias} (mean past error; the
+\code{horizon}, \code{unit}, \code{forecast}, \code{errors} (how many past forecasts at
+that horizon had an outcome by the edition's release), \code{rmse}, \code{bias} (mean past error; the
 bands do not adjust for it), \code{level}, \code{lower} and \code{upper}.
 }
 \description{
 Puts ranges around one edition's forecasts of a fiscal series, from
-the errors of past forecasts at the same horizon: the approach
-Treasury takes for its confidence intervals around the GDP and
-inflation forecasts in the budget papers. For each horizon the root
-mean squared error of past Budget (or MYEFO) forecasts gives a band
-of plus or minus 1.04 errors for 70 per cent and 1.64 for 90 per
-cent, assuming errors are normal and centred on zero.
+the errors of past forecasts at the same horizon. For each horizon
+the root mean squared error of past Budget (or MYEFO) forecasts gives
+a band of plus or minus 1.04 errors for 70 per cent and 1.64 for 90
+per cent, assuming errors are normal and centred on zero. Only
+outcomes published by the day the edition came out are used, so the
+bands of an old edition are the ones that could have been drawn then.
 }
 \details{
-The bundle holds Budgets and MYEFOs from 2017-18, so each
-horizon rests on fewer than ten past forecasts, and the longest
-horizons on the fewest. The 2020-21 pandemic years produced the
-largest misses and dominate the errors. Read the bands as a guide
-to the size of past misses, not as probabilities. Bands are \code{NA}
-where fewer than two past errors exist.
+Each Budget publishes Treasury's own 70 and 90 per cent
+confidence intervals for real and nominal GDP, receipts, payments
+and the underlying cash balance, in the statement on forecasting
+performance and sensitivity analysis (Statement 8 in 2026-27). They
+use the errors of Budgets back to the late 1990s. Cite those where
+they cover what you need. This function is for the series, horizons
+and MYEFOs they leave out.
+
+It has far less to go on: the package holds Budgets and MYEFOs from
+2017-18, so each horizon rests on fewer than ten past forecasts,
+and the longest horizons on the fewest. The pandemic years produced
+the largest misses and dominate the errors. Read the bands as a
+guide to the size of past misses, not as probabilities. Bands are
+\code{NA} where fewer than two past errors exist.
+
+The per-person series are in the dollars of a year that moves, so
+past errors and the forecast are often in different prices; they
+are not accepted here.
 }
 \examples{
 b <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp")

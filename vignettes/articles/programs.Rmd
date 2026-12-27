@@ -5,18 +5,20 @@ title: "Following the money: programs in the Portfolio Budget Statements"
 
 
 Every Commonwealth entity's Portfolio Budget Statements set out its
-spending by outcome and program, for the budget year and three
-forward years. The Department of Finance compiles the line items into
-one table each budget, and `ab_pbs()` returns them in long form, so a
-line agency can compare its programs with everyone else's, and an
-analyst can follow one program across budgets.
+spending by outcome and program, for the year under way, the budget
+year and three forward years. The Department of Finance compiles the
+line items into one table each budget, and `ab_pbs()` returns them in
+long form, so a line agency can compare its programs with everyone
+else's, and an analyst can follow one program across budgets.
 
-Two cautions before adding anything up. Administered payments to
-another Commonwealth entity reappear as that entity's revenue, and
+Three cautions before adding anything up. Administered payments to
+another Commonwealth entity reappear as that entity's own spending;
 Treasury's credit to the Medicare Guarantee Fund reappears as Health's
-spending on medical and pharmaceutical benefits. The analysis below
-works with administered expenses at program level and leaves the
-Medicare Guarantee Fund credit out.
+spending on medical and pharmaceutical benefits; and in the 2018-19 to
+2024-25 Budgets some programs are also broken into components that
+restate the program's own lines (`component` marks them). The analysis
+below works with administered expenses at program level, which holds no
+components, and leaves the Medicare Guarantee Fund credit out.
 
 
 ``` r
@@ -43,9 +45,9 @@ The 2026-27 Budget puts 2027-28 at AUD 41.1 billion, AUD
 expected, and has the scheme growing by
 −1 per cent across its estimates
 against 24 per cent a year earlier. The
-program moved from Social Services to Health, Disability and Ageing
-in the 2026-27 Budget, so matching on the program name, not the
-entity, keeps the series whole.
+2025-26 Budget lists the program under Social Services and the 2026-27
+Budget under Health, Disability and Ageing, so matching on the program
+name, not the entity, keeps the series whole.
 
 ## 2. Growth across the forward estimates
 
@@ -68,8 +70,8 @@ per cent to 2029-30; National Disability Insurance Scheme changes by
 
 <img src="figures/programs-conc-1.png" alt="Cumulative share of administered expenses by program, programs ranked by size. 5 of 204 programs account for half of the total and 31 for 90 per cent." width="100%" />
 
-Administered expenses are concentrated: payments to the states,
-pensions and family payments, the NDIS, Medicare, aged care and debt
-interest. The long tail of 173 programs makes up the last
-10 per cent, which is where most of the entities, and most of the
-line items in these tables, sit.
+Administered expenses are concentrated. The largest 5 programs,
+half the total, are Commonwealth-State Financial Relations, Support for Seniors, Aged Care Services, National Disability Insurance Scheme and
+Medical Benefits. The long tail of 173 programs makes up the
+last 10 per cent, and only 12 of the 54 entities that
+run administered programs have one outside it.

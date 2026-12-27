@@ -49,3 +49,33 @@ test_that("first estimate year sits just before or on the budget year", {
   expect_true(all(gap %in% c(0L, 1L)))
   expect_equal(gap[r$budget == "2020-21"], 0L)
 })
+
+test_that("a bare year with two budgets is refused, and names both", {
+  for (f in list(
+    function() ab_historical("cash", 2022), function() ab_pbs("2022"),
+    function() ab_economy(editions = 2022), function() ab_receipts(editions = 2022)
+  )) {
+    expect_error(f(), "2022-23-oct")
+  }
+  expect_equal(ab_match_budget("2022-23")$budget, "2022-23")
+  expect_error(ab_historical(1.9), "Unknown table")
+  expect_equal(unique(ab_historical(2)$table), "headline")
+})
+
+test_that("monthly arguments are checked", {
+  expect_error(ab_monthly(profile = NA), "TRUE")
+  expect_error(ab_monthly(profile = "yes"), "TRUE")
+  expect_error(ab_monthly(years = character(0)), "financial years")
+  expect_error(ab_monthly(years = "2025-6"), "financial years")
+  expect_equal(unique(ab_monthly(years = 2025)$year), "2025-26")
+})
+
+test_that("every AUD table says its unit", {
+  expect_equal(unique(ab_pbs("2025-26")$unit), "aud_thousand")
+  for (x in list(
+    ab_monthly(years = "2025-26"), ab_receipts("gst"), ab_expenses("health"),
+    ab_reconciliation(editions = "budget"), ab_financial_statements()
+  )) {
+    expect_equal(unique(x$unit), "aud_m")
+  }
+})

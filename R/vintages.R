@@ -24,8 +24,9 @@
 #'   holds the table.
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `type`,
-#'   `released` (publication date), `year`, `horizon`, `value` and
-#'   `estimate`. `horizon` counts years from the edition's own
+#'   `released` (publication date), `year`, `horizon`, `unit`, `value`
+#'   and `estimate` (and `prices` for the per-person series: the year
+#'   whose dollars each edition uses). `horizon` counts years from the edition's own
 #'   financial year: in a Budget, -1 is the year under way, 0 the budget
 #'   year and 1 to 3 the forward estimates; in a MYEFO, 0 is the year
 #'   under way (about half elapsed) and 1 to 3 the years after. Negative
@@ -67,8 +68,11 @@ ab_vintages <- function(series = "underlying_cash_balance",
   d$horizon <- ab_fy_start(d$year) - ab_fy_start(ed$year[m])
   d <- d[
     order(d$released, d$year),
-    c("edition", "type", "released", "year", "horizon", "value", "estimate")
+    c("edition", "type", "released", "year", "horizon", "unit", "value", "estimate")
   ]
+  if (unit == "aud_real_per_capita") {
+    d <- ab_add_before(d, "prices", ed$prices[match(d$edition, ed$edition)], "estimate")
+  }
   rownames(d) <- NULL
   src <- ab_sources_for("historical", unique(d$edition))
   out <- new_ab_tbl(
@@ -105,7 +109,7 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #'   for a subset of editions. Its series is used.
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `type`,
-#'   `released`, `year`, `horizon`, `forecast`, `outcome`,
+#'   `released`, `year`, `horizon`, `unit`, `forecast`, `outcome`,
 #'   `outcome_edition` (where the outcome comes from) and `error`, for
 #'   every estimate whose outcome is now known.
 #'
@@ -115,6 +119,12 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #'   reclassification or accounting changes) rather than a forecasting
 #'   miss; `outcome = "first"` removes most of that. Shares of GDP also
 #'   move with revisions to GDP itself.
+#'
+#'   The per-person series are in the dollars of a year that moves, so
+#'   each forecast is scored only against an outcome in the same
+#'   prices (`prices` says which). Outcomes from 2024-25 on are
+#'   published only in later dollars, so forecasts in 2011-12 dollars
+#'   for those years have no error.
 #'
 #' @family historical
 #' @export
@@ -147,30 +157,7 @@ ab_forecast_errors <- function(series = "underlying_cash_balance",
       sector = sector, type = type
     )
   }
-  spec <- ab_match_series(series, unit, table, sector)
-  ed <- ab_bundle_get("editions")
-  all <- ab_series_rows(spec, series, unit, sector)
-  act <- all[!all$estimate & !is.na(all$value), c("edition", "year", "value")]
-  act$released <- ed$released[match(act$edition, ed$edition)]
-  ord <- if (outcome == "latest") -as.numeric(act$released) else as.numeric(act$released)
-  act <- act[order(act$year, ord), , drop = FALSE]
-  act <- act[!duplicated(act$year), c("year", "value", "edition")]
-  names(act) <- c("year", "outcome", "outcome_edition")
-  fc <- as.data.frame(v)[
-    v$estimate,
-    c("edition", "type", "released", "year", "horizon", "value")
-  ]
-  names(fc)[names(fc) == "value"] <- "forecast"
-  df <- merge(fc, act, by = "year")
-  df$error <- df$outcome - df$forecast
-  df <- df[
-    order(df$released, df$year),
-    c(
-      "edition", "type", "released", "year", "horizon", "forecast",
-      "outcome", "outcome_edition", "error"
-    )
-  ]
-  rownames(df) <- NULL
+  df <- ab_score(v, list(series = series, unit = unit, table = table, sector = sector), outcome)
   new_ab_tbl(
     df,
     title = paste0(
@@ -181,6 +168,48 @@ ab_forecast_errors <- function(series = "underlying_cash_balance",
     licence = attr(v, "ab_licence"),
     updated = attr(v, "ab_updated")
   )
+}
+
+#' Match forecasts with the outcomes published by a given date
+#'
+#' @param v Output of `ab_vintages()`.
+#' @param s Its series, unit, table and sector.
+#' @param outcome `"latest"` or `"first"` published outcome.
+#' @param as_of Use only outcomes released on or before this date.
+#'
+#' The per-person table is in the dollars of a year that moves from one
+#' edition to the next, so a forecast is scored only against outcomes in
+#' the prices of the same year.
+#' @noRd
+ab_score <- function(v, s, outcome, as_of = NULL) {
+  spec <- ab_match_series(s$series, s$unit, s$table, s$sector)
+  ed <- ab_bundle_get("editions")
+  all <- ab_series_rows(spec, s$series, s$unit, s$sector)
+  real <- s$unit == "aud_real_per_capita"
+  act <- all[!all$estimate & !is.na(all$value), c("edition", "year", "value")]
+  j <- match(act$edition, ed$edition)
+  act$released <- ed$released[j]
+  act$prices <- if (real) ed$prices[j] else rep("", nrow(act))
+  if (!is.null(as_of)) act <- act[act$released <= as_of, , drop = FALSE]
+  ord <- as.numeric(act$released) * if (outcome == "latest") -1 else 1
+  act <- act[order(act$year, act$prices, ord), , drop = FALSE]
+  act <- act[!duplicated(act[, c("year", "prices")]), c("year", "prices", "value", "edition")]
+  names(act) <- c("year", "prices", "outcome", "outcome_edition")
+  fc <- as.data.frame(v)[v$estimate, , drop = FALSE]
+  if (!real) fc$prices <- rep("", nrow(fc))
+  fc <- fc[, c("edition", "type", "released", "year", "horizon", "unit", "prices", "value")]
+  names(fc)[names(fc) == "value"] <- "forecast"
+  df <- merge(fc, act, by = c("year", "prices"))
+  df$error <- df$outcome - df$forecast
+  df <- df[
+    order(df$released, df$year),
+    c(
+      "edition", "type", "released", "year", "horizon", "unit", if (real) "prices",
+      "forecast", "outcome", "outcome_edition", "error"
+    )
+  ]
+  rownames(df) <- NULL
+  df
 }
 
 #' Check that a table carries a series, and return the table spec
@@ -256,7 +285,7 @@ ab_resolve_editions <- function(editions, pool, what) {
   }
   out <- vapply(editions, function(x) {
     y <- tolower(as.character(x))
-    if (grepl("^\\d{4}$", y)) y <- ab_fy_label(as.integer(y))
+    y <- ab_year_edition(y)
     if (y %in% c("latest", "budget", "myefo", "fbo")) {
       p <- if (y == "latest") pool else pool[pool$type == y, , drop = FALSE]
       return(if (nrow(p)) p$edition[which.max(p$released)] else NA_character_)

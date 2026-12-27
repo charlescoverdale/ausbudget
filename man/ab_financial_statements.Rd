@@ -25,7 +25,7 @@ statement.}
 An \code{ab_tbl} data frame, in AUD million, with columns
 \code{statement}, \code{sector}, \code{series}, \code{label}, \code{year} (the financial
 year ended 30 June; for the balance sheet, the position at its
-end) and \code{value}. Series appear in the order of the statement. A
+end), \code{unit} (\code{"aud_m"}) and \code{value}. Series appear in the order of the statement. A
 label printed under two headings with different figures, such as
 "Other financing" in the cash flow statement, is named after its
 heading (\code{net_cash_received_other_financing}).

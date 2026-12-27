@@ -58,23 +58,23 @@ ggplot(bal, aes(year, value, fill = sign, alpha = estimate)) +
   annotate("text", x = trough$year, y = trough$value - 0.5,
            label = minus(sprintf("%s: %.1f%%", trough$year, trough$value)),
            colour = warm, size = 3.2, family = "Lato", hjust = 1.05) +
-  annotate("text", x = last_est, y = est_range[2] + 1.2,
-           label = "Budget\nestimates", colour = muted, size = 3,
-           family = "Lato", hjust = 1, lineheight = 0.9) +
+  annotate("text", x = last_est, y = max(est_range[2], 0) + 0.3,
+           label = "Estimates", colour = muted, size = 3,
+           family = "Lato", hjust = 1) +
   labs(
     title = sprintf("The budget was in deficit in %d of the last %d years",
                     n_deficit, n_years),
     subtitle = wrap(sprintf(
-      "Underlying cash balance, per cent of GDP, 1970-71 to %s. %d years were in surplus, the last in %s. Faded bars from %s are the 2026-27 Budget's estimates.",
-      last_est, n_surplus, last_surplus, first_est)),
+      "Underlying cash balance, per cent of GDP, 1970-71 to %s. %d years were in surplus, the last in %s. Faded bars from %s are estimates, as in %s.",
+      last_est, n_surplus, last_surplus, first_est, latest)),
     x = NULL, y = NULL,
     caption = sprintf("Source: %s, historical table 1. Fetched with ausbudget::ab_historical(\"cash\").", latest)
   ) +
   theme_showcase()
 ```
 
-The underlying cash balance is the headline measure of the budget
-bottom line. Of the `r n_years` years from 1970-71 to `r max(actual$year)`,
+The underlying cash balance is the measure the budget's bottom line is
+usually quoted on. Of the `r n_years` years from 1970-71 to `r max(actual$year)`,
 `r n_surplus` were in surplus and `r n_deficit` in deficit; the other
 `r n_years - n_surplus - n_deficit` round to zero. The deepest deficit was
 `r sprintf("%.1f", -trough$value)` per cent of GDP in `r trough$year`,
@@ -92,7 +92,8 @@ err <- ab_forecast_errors(vintages = ucb, outcome = "first")
 ```{r vintage-facts, include = FALSE}
 covid <- subset(err, edition %in% c("2020-21", "2021-22"))
 worst <- covid[which.max(covid$error), ]
-pre <- subset(err, edition %in% c("2018-19", "2019-20") & year == "2020-21")
+pre <- subset(err, edition %in% c("2017-18", "2018-19", "2019-20") & year == "2020-21")
+stopifnot(nrow(pre) == 3, pre$forecast > 0)
 ```
 
 ```{r vintages, echo = FALSE, fig.height = 5, fig.alt = sprintf("Line chart of each budget's forecast for the underlying cash balance against the outcome. The 2020-21 and 2021-22 Budgets forecast deficits up to %.1f percentage points of GDP larger than the outcome.", worst$error)}
@@ -118,8 +119,8 @@ ggplot() +
     title = sprintf("The pandemic budgets were too gloomy, by up to %.1f points of GDP",
                     worst$error),
     subtitle = wrap(sprintf(
-      "Underlying cash balance, per cent of GDP: each Budget's estimates against the outcome in the latest Final Budget Outcome (black). Before the pandemic, the %s and %s Budgets expected a surplus in 2020-21. The outcome was %s per cent.",
-      pre$edition[1], pre$edition[2], minus(sprintf("%.1f", pre$outcome[1])))),
+      "Underlying cash balance, per cent of GDP: each Budget's estimates against the outcome in the latest Final Budget Outcome (black). The %s, %s and %s Budgets, all delivered before the pandemic, expected a surplus in 2020-21. The first published outcome was %s per cent.",
+      pre$edition[1], pre$edition[2], pre$edition[3], minus(sprintf("%.1f", pre$outcome[1])))),
     x = NULL, y = NULL,
     caption = "Source: Budget Paper No. 1 historical tables, Budgets 2017-18 to 2026-27, and Final Budget Outcomes. Fetched with ausbudget::ab_vintages()."
   ) +
@@ -134,9 +135,9 @@ Stacking them shows how the outlook moved. The
 `r worst$year`; the outcome was a
 `r if (worst$outcome >= 0) "surplus" else "deficit"` of
 `r sprintf("%.1f", abs(worst$outcome))` per cent, a miss of
-`r sprintf("%.1f", worst$error)` points. Mining
-prices and a faster labour-market recovery lifted receipts well above
-what those budgets assumed.
+`r sprintf("%.1f", worst$error)` points. The 2023-24 Budget put the
+stronger receipts down to a strong labour market, a pick-up in wage
+growth and high commodity prices.
 
 ## 3. Net debt: from net assets to a fifth of GDP
 
@@ -148,7 +149,7 @@ nd <- subset(debt, series == "net_debt" & unit == "pct_gdp")
 nd_act <- subset(nd, !estimate)
 low <- nd_act[which.min(nd_act$value), ]
 peak <- nd_act[which.max(nd_act$value), ]
-latest <- nd_act[nrow(nd_act), ]
+now <- nd_act[nrow(nd_act), ]
 end <- nd[nrow(nd), ]
 ```
 
@@ -157,7 +158,7 @@ ggplot(nd, aes(year, value, group = 1)) +
   geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
   geom_area(data = nd_act, fill = accent, alpha = 0.12) +
   geom_line(data = nd_act, colour = accent, linewidth = 1) +
-  geom_line(data = subset(nd, year >= latest$year), colour = accent,
+  geom_line(data = subset(nd, year >= now$year), colour = accent,
             linewidth = 1, linetype = "22") +
   geom_point(data = rbind(low, peak), colour = ink, size = 2) +
   geom_text(data = rbind(low, peak), family = "Lato", size = 3.2, colour = ink,
@@ -170,8 +171,8 @@ ggplot(nd, aes(year, value, group = 1)) +
     title = sprintf("Net debt went from net assets in %s to %.0f%% of GDP in %s",
                     low$year, peak$value, peak$year),
     subtitle = wrap(sprintf(
-      "General government net debt, per cent of GDP. Negative values mean financial assets exceeded debt. The dashed line is the 2026-27 Budget's estimate, reaching %.1f per cent in %s.",
-      end$value, end$year)),
+      "General government net debt, per cent of GDP. Negative values mean financial assets exceeded debt. The dashed line is the estimate in %s, reaching %.1f per cent in %s.",
+      latest, end$value, end$year)),
     x = NULL, y = NULL,
     caption = sprintf("Source: %s, historical table 4. Fetched with ausbudget::ab_historical(\"net_debt\").", latest)
   ) +
@@ -182,7 +183,7 @@ Net debt is interest-bearing liabilities less cash, advances and
 investments. It reached its low point, below zero, in `r low$year`,
 then rose through the global financial crisis and the pandemic to
 `r sprintf("%.1f", peak$value)` per cent of GDP in `r peak$year`, and
-stood at `r sprintf("%.1f", latest$value)` per cent in `r latest$year`.
+stood at `r sprintf("%.1f", now$value)` per cent in `r now$year`.
 
 ## 4. Tracking the budget during the year
 
@@ -262,6 +263,7 @@ top$bn <- top$value / 1e6
 top$dept <- sub("^Department of (the )?", "", top$entity)
 top$dept[top$dept == "Australian Office of Financial Management"] <- "AOFM"
 share <- sum(top$value) / sum(by_program$value)
+stopifnot(grepl("Commonwealth-State Financial Relations", top$program[1]))
 top$label <- sub("^Program [0-9.]+\\s*[:\u2013-]\\s*", "", top$program)
 top$label <- factor(top$label, levels = rev(top$label))
 ```

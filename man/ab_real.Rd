@@ -8,9 +8,9 @@ ab_real(x, base_year = NULL, edition = "latest")
 }
 \arguments{
 \item{x}{A data frame with \code{year} (financial years) and \code{value} in
-AUD million, such as the result of \code{\link[=ab_receipts]{ab_receipts()}},
-\code{\link[=ab_expenses]{ab_expenses()}}, \code{\link[=ab_reconciliation]{ab_reconciliation()}} or \code{\link[=ab_historical]{ab_historical()}} (its
-\code{aud_m} rows). \code{\link[=ab_pbs]{ab_pbs()}} results, in AUD thousand, are recognised.}
+AUD, such as the result of \code{\link[=ab_receipts]{ab_receipts()}}, \code{\link[=ab_expenses]{ab_expenses()}},
+\code{\link[=ab_reconciliation]{ab_reconciliation()}}, \code{\link[=ab_pbs]{ab_pbs()}} or \code{\link[=ab_historical]{ab_historical()}} (its \code{aud_m}
+rows).}
 
 \item{base_year}{Financial year whose prices to express values in,
 e.g. \code{"2025-26"}. Default \code{NULL} is the latest year the edition

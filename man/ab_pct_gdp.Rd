@@ -4,18 +4,22 @@
 \alias{ab_pct_gdp}
 \title{Express AUD figures as a per cent of GDP}
 \usage{
-ab_pct_gdp(x, edition = NULL)
+ab_pct_gdp(x, edition = NULL, unit = NULL)
 }
 \arguments{
 \item{x}{A data frame with \code{year} (financial years) and \code{value} in
-AUD million, such as the result of \code{\link[=ab_receipts]{ab_receipts()}},
-\code{\link[=ab_expenses]{ab_expenses()}}, \code{\link[=ab_reconciliation]{ab_reconciliation()}} or \code{\link[=ab_historical]{ab_historical()}} (its
-\code{aud_m} rows). \code{\link[=ab_pbs]{ab_pbs()}} results, in AUD thousand, are recognised.}
+AUD, such as the result of \code{\link[=ab_receipts]{ab_receipts()}}, \code{\link[=ab_expenses]{ab_expenses()}},
+\code{\link[=ab_reconciliation]{ab_reconciliation()}}, \code{\link[=ab_pbs]{ab_pbs()}} or \code{\link[=ab_historical]{ab_historical()}} (its \code{aud_m}
+rows). The \code{unit} column of ausbudget results says whether they are
+in AUD million or AUD thousand; keep it when you add rows up.}
 
 \item{edition}{The edition whose GDP to use for every row: an
 identifier from \code{\link[=ab_editions]{ab_editions()}}, a year or \code{"latest"}. Default
 \code{NULL} uses each row's own \code{edition}, or the latest edition when
 \code{x} has no \code{edition} column.}
+
+\item{unit}{The unit of \code{value} when \code{x} has no \code{unit} column:
+\code{"aud_m"} (AUD million) or \code{"aud_thousand"}.}
 }
 \value{
 \code{x} with \code{value} as a per cent of GDP and \code{unit} set to
@@ -36,6 +40,10 @@ papers. It is recovered from historical table 1, which gives
 receipts and payments both in AUD million and as a per cent of
 GDP; the shares are rounded to 0.1, so the GDP recovered is
 accurate to about 0.2 per cent.
+
+Each row is divided by GDP for the whole financial year. The
+year-to-date figures of \code{\link[=ab_monthly]{ab_monthly()}} cover part of the year, so
+their shares grow as the year goes on; a warning says so.
 }
 \examples{
 # Health and defence spending as a share of the economy
@@ -45,6 +53,11 @@ ab_pct_gdp(ex)
 # Company tax receipts against the GDP the latest MYEFO expects
 co <- ab_receipts("company_tax", editions = "latest")
 ab_pct_gdp(co)
+
+# Line items added up by portfolio: keep `unit` in the formula
+p <- subset(ab_pbs("2026-27"), !component & year == "2026-27")
+p <- aggregate(value ~ portfolio + unit + year, data = p, FUN = sum)
+head(ab_pct_gdp(p))
 }
 \seealso{
 Other helpers:

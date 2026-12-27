@@ -49,7 +49,11 @@ tail(ucb[, c("year", "value", "estimate")], 8)
 `ab_historical()` returns the columns `edition`, `table`, `sector`,
 `series`, `unit`, `year`, `value` and `estimate`. Units are `"aud_m"` (AUD
 million), `"pct_gdp"`, `"pct_real_growth"` and `"aud_real_per_capita"`.
-`estimate` is `TRUE` for the years the edition reports as estimates.
+`estimate` is `TRUE` for the years the edition reports as estimates. The
+per-person table has one more column, `prices`: the year whose dollars
+it is in, which moves from one edition to the next (2011-12 dollars for
+most, 2025-26 dollars in the latest), so do not compare those figures
+across editions without checking it.
 
 The Final Budget Outcome is the ground truth for the year just ended:
 
@@ -89,11 +93,13 @@ figure, revisions included.
 
 `ab_economy()` holds Treasury's economic forecasts from every Budget
 and MYEFO: the detailed domestic economy table and the major economic
-parameters over the forward estimates.
+parameters over the forward estimates. The `measure` column says what
+each figure compares: consumer prices are through the year to the June
+quarter, GDP is the year as a whole on the year before.
 
 ```{r}
 cpi <- ab_economy("cpi")
-subset(cpi, year == "2025-26")[, c("edition", "horizon", "status", "value")]
+subset(cpi, year == "2025-26")[, c("edition", "measure", "horizon", "status", "value")]
 ```
 
 ## Budget statements
@@ -128,7 +134,9 @@ ab_real(health)[, c("year", "value", "prices")]
 
 `ab_compare()` shows what changed between two editions, and
 `ab_forecast_bands()` puts ranges around the latest forecasts from the
-size of past misses:
+size of past misses. Treasury publishes its own ranges for the main
+aggregates in each Budget, from a record going back to the late 1990s;
+prefer those where they exist.
 
 ```{r}
 ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp",
@@ -170,11 +178,15 @@ Other statements: `"operating"`, `"balance_sheet"`, `"cash_flow"`,
 pbs <- ab_pbs("latest")
 tr <- subset(pbs, portfolio == "Treasury" & year == pbs$budget[1] &
                expense_type == "Administered expenses")
-tr <- aggregate(value ~ entity + program, data = tr, FUN = sum)
+tr <- aggregate(value ~ entity + program + unit, data = tr, FUN = sum)
 head(tr[order(-tr$value), ], 5)
 ```
 
-Values in the Portfolio Budget Statements are AUD thousand.
+Values in the Portfolio Budget Statements are AUD thousand, as `unit`
+says. Keep that column when you add rows up, so that `ab_pct_gdp()`
+knows what it is given. In the 2018-19 to 2024-25 Budgets some programs
+are also broken into components that repeat the program's own lines:
+`component` marks them, so drop those rows before adding up.
 Administered payments to another Commonwealth entity also appear as
 that entity's revenue from government, and Treasury's credit to the
 Medicare Guarantee Fund reappears as Health's spending on medical and

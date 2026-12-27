@@ -27,7 +27,7 @@ year), \code{month}, \code{period_end} (last day of the month), \code{ytd}
 (\code{TRUE} for year-to-date figures), \code{status} (\code{"actual"}, or the
 profile's name, e.g. \code{"budget profile"}, \code{"myefo profile"}),
 \code{section} (the heading the line sits under), \code{series} (snake-case
-name), \code{label} (published label) and \code{value} in AUD million.
+name), \code{label} (published label), \code{unit} (\code{"aud_m"}) and \code{value}.
 Workbooks reported in AUD billion are converted to million.
 Finance does not publish a June statement; the year's outcome is
 in the Final Budget Outcome.
@@ -40,6 +40,18 @@ per line item and month. Figures are year-to-date unless \code{ytd} is
 monthly profiles published with each budget update. The statements
 are bundled with the package; \code{\link[=ab_data_info]{ab_data_info()}} shows the latest
 month held.
+}
+\details{
+A line keeps one \code{series} name over the years where only its
+wording changed; \code{label} holds the wording of the day. Where the
+sign or the definition changed too, the names differ:
+\code{underlying_cash_receipts} and \code{underlying_cash_payments} (2011-12
+and 2012-13) are not \code{receipts} and \code{payments}. Two lines of the
+2006-07 operating statement are printed twice in the source and
+appear twice here.
+
+In 2022-23, which had two Budgets, \code{status} says which one a
+profile belongs to: \code{"march budget profile"} or \code{"october budget profile"}.
 }
 \examples{
 m <- ab_monthly("aggregates", years = "2025-26")

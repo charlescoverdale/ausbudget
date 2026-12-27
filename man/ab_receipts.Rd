@@ -9,7 +9,8 @@ ab_receipts(series = NULL, editions = NULL)
 \arguments{
 \item{series}{Series to keep, e.g. \code{"company_tax"}, \code{"gst"} or
 \code{"total_receipts"}. Default \code{NULL} keeps all. Names are
-standardised across editions; \code{label} keeps the published wording.}
+standardised across editions; \code{label} keeps the published wording,
+less stray spaces inside words that some PDFs carry.}
 
 \item{editions}{Editions to keep: identifiers from \code{\link[=ab_editions]{ab_editions()}},
 a year (\code{2024} for the 2024-25 Budget) or \code{"budget"}, \code{"myefo"} or
@@ -20,7 +21,7 @@ every Budget and MYEFO.}
 An \code{ab_tbl} data frame, in AUD million, with columns
 \code{edition}, \code{type}, \code{released}, \code{series}, \code{label}, \code{year}, \code{horizon}
 (years after the edition's own financial year), \code{estimate}
-(\code{FALSE} for the actual year) and \code{value}.
+(\code{FALSE} for the actual year), \code{unit} (\code{"aud_m"}) and \code{value}.
 }
 \description{
 Returns the Australian Government general government (cash) receipts

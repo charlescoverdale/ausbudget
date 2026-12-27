@@ -19,7 +19,15 @@ ab_request <- function(url, timeout = 120) {
     httr2::req_user_agent(ab_user_agent()) |>
     httr2::req_timeout(timeout) |>
     httr2::req_options(connecttimeout = 20L) |>
-    httr2::req_retry(max_tries = 3, max_seconds = 60) |>
+    httr2::req_retry(
+      max_tries = 3, max_seconds = 60,
+      # httr2 sleeps for as long as the server asks, whatever
+      # `max_seconds` says, so a long wait counts as unavailable
+      is_transient = function(resp) {
+        wait <- httr2::resp_retry_after(resp)
+        httr2::resp_status(resp) %in% c(429L, 503L) && (is.na(wait) || wait <= 20)
+      }
+    ) |>
     httr2::req_error(is_error = function(resp) FALSE)
 }
 

@@ -6,45 +6,53 @@
 \alias{ausbudget-package}
 \title{ausbudget: Australian Commonwealth Budget Data}
 \description{
-The machine-readable tables behind the Australian Government
-Budget, bundled as tidy data frames. Everything works offline: the
-data ship with the package and are refreshed from data.gov.au by
-the maintainer. \code{\link[=ab_data_info]{ab_data_info()}} shows what is held and how recent
-it is.
+The tables behind the Australian Government Budget, bundled as tidy
+data frames. Everything works offline: the data ship with the package
+and are refreshed from data.gov.au and budget.gov.au by the
+maintainer. \code{\link[=ab_data_info]{ab_data_info()}} shows what is held and how recent it is.
 }
 \section{Main functions}{
 
 \itemize{
-\item \code{\link[=ab_budgets]{ab_budgets()}}, \code{\link[=ab_tables]{ab_tables()}}: what is available.
-\item \code{\link[=ab_historical]{ab_historical()}}: the eleven historical fiscal tables in Budget
-Paper No. 1, from 1970-71, in any budget since 2018-19.
-\item \code{\link[=ab_vintages]{ab_vintages()}}, \code{\link[=ab_forecast_errors]{ab_forecast_errors()}}: one series as forecast
-by successive budgets, and how far off each forecast was.
+\item \code{\link[=ab_budgets]{ab_budgets()}}, \code{\link[=ab_editions]{ab_editions()}}, \code{\link[=ab_tables]{ab_tables()}}: what is available.
+\item \code{\link[=ab_historical]{ab_historical()}}: the eleven historical fiscal tables, from
+1970-71, as published in any Budget, MYEFO or Final Budget Outcome
+since 2017-18.
+\item \code{\link[=ab_vintages]{ab_vintages()}}, \code{\link[=ab_forecast_errors]{ab_forecast_errors()}}, \code{\link[=ab_forecast_bands]{ab_forecast_bands()}}: one
+series as forecast by successive editions, and how far off each
+forecast was.
+\item \code{\link[=ab_economy]{ab_economy()}}: Treasury's economic forecasts.
+\item \code{\link[=ab_reconciliation]{ab_reconciliation()}}, \code{\link[=ab_receipts]{ab_receipts()}}, \code{\link[=ab_expenses]{ab_expenses()}}: what moved
+the balance, receipts by head of revenue and expenses by function.
+\item \code{\link[=ab_financial_statements]{ab_financial_statements()}}: the audited accounts.
 \item \code{\link[=ab_monthly]{ab_monthly()}}: Department of Finance Monthly Financial
 Statements and the budget's monthly profiles.
 \item \code{\link[=ab_pbs]{ab_pbs()}}: program expense line items from the Portfolio Budget
 Statements and Additional Estimates.
-\item \code{\link[=ab_data_info]{ab_data_info()}}: the files bundled, with the date data.gov.au
-last updated each.
+\item \code{\link[=ab_pct_gdp]{ab_pct_gdp()}}, \code{\link[=ab_real]{ab_real()}}, \code{\link[=ab_compare]{ab_compare()}}: figures as a share of
+GDP or in one year's prices, and the change between two editions.
+\item \code{\link[=ab_data_info]{ab_data_info()}}: the files bundled, with the date each was last
+updated or released.
 }
 }
 
 \section{Conventions}{
 
 Financial years are labelled \code{"2025-26"} (1 July 2025 to 30 June
-2026). Money is nominal Australian dollars: AUD million in the
-historical tables and monthly statements, AUD thousand in the
-Portfolio Budget Statements. Budgets are identified by the
-financial year they cover; the October 2022 Budget is
-\code{"2022-23-oct"}.
+2026). Money is in nominal Australian dollars and \code{unit} says in what
+multiple: AUD million (\code{"aud_m"}) everywhere but the Portfolio Budget
+Statements, which are in AUD thousand (\code{"aud_thousand"}). Editions
+are identified by the financial year they cover. Two Budgets were
+delivered for 2022-23: \code{"2022-23"} (March 2022) and \code{"2022-23-oct"}
+(October 2022).
 }
 
 \section{Data licence}{
 
 The tables are published by the Australian Government (the
-Treasury and the Department of Finance) on data.gov.au, mostly
-under Creative Commons Attribution licences. Each result records
-the licence of its dataset; print it to see it.
+Treasury and the Department of Finance) on data.gov.au and
+budget.gov.au under Creative Commons Attribution licences. Each result
+records the licence of its file; print it to see it.
 }
 
 \seealso{

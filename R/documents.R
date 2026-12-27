@@ -14,9 +14,11 @@
 #' `edition` is the ausbudget identifier, `type` the kind of release,
 #' `year` the financial year it belongs to and `released` the day it
 #' was published (from the Treasurer's and Finance Minister's media
-#' releases). The whole document is read from its PDF, except the Final
+#' releases). A MYEFO is due by the end of January or six months after
+#' the last budget, whichever is later, so there was none in 2022-23,
+#' which had an October budget. The whole document is read from its PDF, except the Final
 #' Budget Outcome from 2019-20, whose historical appendix is read from
-#' its Word copy. No copy of MYEFO 2022-23 is on budget.gov.au.
+#' its Word copy.
 #' @noRd
 ab_doc_registry <- function() {
   a <- "https://archive.budget.gov.au/"
@@ -183,8 +185,16 @@ ab_doc_tables <- function(path) {
 
 # A table caption: "Table E.1: ...", "Table B1: ...", "Table 10.3: ..."
 # or, in older documents that number tables within each statement,
-# "Table 1: ...".
-ab_caption_re <- "^\\s*Table\\s+(?:([A-Z])\\.?|(\\d+)\\.)?(\\d+)\\s*:\\s*(.*)$"
+# "Table 1: ...". A few captions leave out the colon ("Table 1.1 Major
+# economic parameters", MYEFO 2026-27); a sentence that starts with a
+# table's number goes on in lower case.
+ab_caption_re <- "^\\s*Table\\s+(?:([A-Z])\\.?|(\\d+)\\.)?(\\d+)(?:\\s*:\\s*|\\s+(?=[A-Z]))(.*)$"
+
+#' Give every caption its colon
+#' @noRd
+ab_caption_colon <- function(x) {
+  sub("^(\\s*Table\\s+[A-Z]?[.0-9]*\\d)\\s+(?=[A-Z])", "\\1: ", x, perl = TRUE)
+}
 
 #' Assign group keys to a sequence of captions
 #'
@@ -254,7 +264,7 @@ ab_docx_tables <- function(path) {
     nm <- xml2::xml_name(node)
     if (nm == "p") {
       t <- trimws(ptext(node))
-      if (grepl(ab_caption_re, t, perl = TRUE)) caption <- t
+      if (grepl(ab_caption_re, t, perl = TRUE)) caption <- ab_caption_colon(t)
     } else if (nm == "tbl" && !is.na(caption)) {
       rows <- lapply(xml2::xml_find_all(node, "./w:tr", ns), cell_row)
       w <- max(lengths(rows), 1L)
@@ -291,7 +301,7 @@ ab_lines_tables <- function(lines) {
   for (j in seq_along(starts)) {
     i <- starts[j]
     end <- if (j < length(starts)) starts[j + 1L] - 1L else length(lines)
-    cap <- trimws(lines[i])
+    cap <- ab_caption_colon(trimws(lines[i]))
     # Long captions wrap onto up to three lines that start at the margin;
     # the table header that follows is indented.
     body <- i + 1L
@@ -416,6 +426,34 @@ ab_doc_hist <- function(tables, file) {
     )
   }
   out[!vapply(out, is.null, logical(1))]
+}
+
+#' The text of a PDF or Word document as one string
+#' @noRd
+ab_doc_text <- function(path) {
+  txt <- if (grepl("\\.pdf$", path, ignore.case = TRUE)) {
+    paste(pdftools::pdf_text(path), collapse = " ")
+  } else {
+    xml2::xml_text(xml2::read_xml(unz(path, "word/document.xml")))
+  }
+  gsub("\\s+", " ", gsub("\u2013|\u2011", "-", txt))
+}
+
+#' The year whose prices the per-person table is in
+#'
+#' Read from the notes to the historical tables: "the real levels per
+#' capita are reported in 2011-12 dollars".
+#' @noRd
+ab_doc_price_year <- function(path) {
+  m <- regmatches(
+    txt <- ab_doc_text(path),
+    # Word keeps a non-breaking hyphen as an element, not as text
+    regexpr("real levels per capita are reported in \\d{4}-?\\d{2} dollars", txt)
+  )
+  if (!length(m)) {
+    return(NA_character_)
+  }
+  sub("^.* in (\\d{4})-?(\\d{2}) dollars$", "\\1-\\2", m)
 }
 
 #' Licence of a budget.gov.au document

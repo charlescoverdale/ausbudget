@@ -15,15 +15,18 @@ ab_compare(before, after)
 An \code{ab_tbl} data frame with the identifying columns (such as
 \code{table}, \code{series}, \code{unit} and \code{year}), then \code{before}, \code{after} and
 \code{change} (after less before). A figure published in only one of
-the two has \code{NA} for the other.
+the two has \code{NA} for the other. It is an error if no row of one
+matches a row of the other, or if the two are in the prices of
+different years.
 }
 \description{
 Lines up two ausbudget results for different editions, such as a
 Budget and the MYEFO that follows it, and returns each figure before
-and after with the change. Works on any result whose rows are
-identified by columns other than the edition, such as those of
+and after with the change. Works on any result with one row for each
+combination of its identifying columns, such as those of
 \code{\link[=ab_historical]{ab_historical()}}, \code{\link[=ab_receipts]{ab_receipts()}}, \code{\link[=ab_expenses]{ab_expenses()}} and
-\code{\link[=ab_economy]{ab_economy()}}.
+\code{\link[=ab_economy]{ab_economy()}}. Add up \code{\link[=ab_pbs]{ab_pbs()}} line items first, since their
+wording changes from one release to the next (see the last example).
 }
 \examples{
 # How the MYEFO revised the Budget's receipts
@@ -33,6 +36,13 @@ ab_compare(bud, myefo)
 
 # Revisions to the cash table between the last two Budgets
 ab_compare(ab_historical("cash", "2025-26"), ab_historical("cash", "2026-27"))
+
+# Program expenses by department, added up from the line items
+total <- function(budget) {
+  p <- subset(ab_pbs(budget), !component & year == "2026-27")
+  aggregate(value ~ entity + unit + year, data = p, FUN = sum)
+}
+ab_compare(total("2025-26"), total("2026-27"))
 }
 \seealso{
 Other helpers:

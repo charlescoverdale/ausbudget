@@ -1,3 +1,7 @@
+<!-- README.md is generated from README.Rmd by data-raw/precompute_articles.R. Please edit README.Rmd. -->
+
+
+
 # ausbudget
 
 <!-- badges: start -->
@@ -7,18 +11,17 @@
 
 The Australian Government's budget numbers, ready for analysis in R.
 
-Fiscal analysts in Treasury, Finance, the RBA, the Parliamentary
-Budget Office, line agencies and bank economics teams rebuild the same
-tables every budget: the historical series at the back of Budget Paper
-No. 1, the MYEFO update and the Final Budget Outcome, each forecast
-against what happened, Treasury's economic forecasts, the monthly
-accounts against the budget profile, and program spending from the
-Portfolio Budget Statements. The government publishes them across
-data.gov.au and budget.gov.au, much of it only in PDF and Word, and
-every release changes file names, statement numbers and layouts.
-ausbudget does that collation once and ships the result with the
-package, so one line returns a tidy table with the same columns for
-every Budget, MYEFO and Final Budget Outcome since 2017-18.
+Working with the budget over time means collating the same tables from
+every release: the historical series at the back of Budget Paper No. 1,
+the MYEFO update and the Final Budget Outcome, each forecast against
+what happened, Treasury's economic forecasts, the monthly accounts
+against the budget profile, and program spending from the Portfolio
+Budget Statements. The government publishes them across data.gov.au and
+budget.gov.au, much of it only in PDF and Word, under file names,
+statement numbers and layouts that change between releases. ausbudget
+does that collation once and ships the result with the package, so one
+line returns a tidy table with the same columns for every Budget, MYEFO
+and Final Budget Outcome since 2017-18.
 
 ![Each budget's forecast of the underlying cash balance against the outcome](man/figures/README-hero.png)
 
@@ -64,9 +67,10 @@ held; `ab_budgets()` lists the budgets and what each published.
 ## Example
 
 The underlying cash balance as reported in the latest Final Budget
-Outcome, the ground truth for past years:
+Outcome:
 
-```r
+
+``` r
 library(ausbudget)
 
 fbo <- ab_historical("cash", edition = "fbo")
@@ -90,36 +94,42 @@ subset(fbo, series == "underlying_cash_balance" & year >= "2022-23",
 
 Forecast errors against the first published outcome, in percentage
 points of GDP (outcome minus forecast, so positive means the balance
-came in better). Budgets have been too gloomy about the budget year;
-MYEFOs have been too hopeful about the years after:
+came in better). `horizon` counts years from the edition's own year.
+With so few budgets a single year moves a mean a long way (the
+pandemic took 4.7 points off the 2019-20 Budget's forecast for its own
+year), so the medians are worth a look too:
 
-```r
+
+``` r
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp",
                           outcome = "first")
-aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2))
-#>     type horizon error
-#> 1 budget      -1  0.67
-#> 2 budget       0  1.43
-#> 3  myefo       0  0.58
-#> 4 budget       1  0.71
-#> 5  myefo       1  0.01
-#> 6 budget       2 -0.08
-#> 7  myefo       2 -0.60
-#> 8 budget       3 -0.17
-#> 9  myefo       3 -0.62
+aggregate(error ~ type + horizon, data = err,
+          FUN = function(x) round(c(mean = mean(x), median = median(x), n = length(x)), 2))
+#>     type horizon error.mean error.median error.n
+#> 1 budget      -1       0.67         0.40    9.00
+#> 2 budget       0       1.43         1.05   10.00
+#> 3  myefo       0       0.58         0.60    8.00
+#> 4 budget       1       0.71         1.10    9.00
+#> 5  myefo       1       0.01         0.80    7.00
+#> 6 budget       2      -0.08         1.00    8.00
+#> 7  myefo       2      -0.60        -0.70    6.00
+#> 8 budget       3      -0.17         0.80    7.00
+#> 9  myefo       3      -0.62         0.70    5.00
 ```
 
-What moved the bottom line between the Budget and the latest MYEFO,
-in AUD million (positive improves the underlying cash balance). New
-policy added to the balance; parameter changes took away more:
+What moved the bottom line between the Budget and the latest MYEFO, in
+AUD million (positive improves the underlying cash balance). Over these
+four years new policy added to the balance and parameter changes took
+away more:
 
-```r
+
+``` r
 r <- ab_reconciliation(editions = "myefo")
-xtabs(value ~ series + year, subset(r, series %in% c("policy_total", "parameter_total")))
-#>                  year
-#> series            2026-27 2027-28 2028-29 2029-30
-#>   parameter_total    6179   -4966  -17712  -10133
-#>   policy_total        300    1777    5512    5631
+r <- subset(r, series %in% c("policy_total", "parameter_total"))
+tapply(r$value, list(r$series, r$year), sum)
+#>                 2026-27 2027-28 2028-29 2029-30
+#> parameter_total    6179   -4966  -17712  -10133
+#> policy_total        300    1777    5512    5631
 ```
 
 ## Articles
@@ -151,20 +161,20 @@ xtabs(value ~ series + year, subset(r, series %in% c("policy_total", "parameter_
 
 - **Same columns, every edition.** The historical tables sit in Budget
   Paper No. 1 Statement 10 or 11, MYEFO Appendix E and FBO Appendix B,
-  in CSV, Word or PDF, in a layout that has changed many times since
-  2017-18. Tables are matched by what they measure, so code written for
-  this budget runs on the last one.
-- **Outcomes you can ground-truth.** Forecasts are scored against the
-  Final Budget Outcome, not against a later budget's estimate.
+  in CSV, Word or PDF, in several layouts. Tables are matched by what
+  they measure, so code written for this budget runs on the last one.
+- **Forecasts scored against outcomes.** `ab_forecast_errors()` never
+  compares a forecast with a later estimate: it uses the latest published
+  outcome or, with `outcome = "first"`, the one published first, normally
+  the Final Budget Outcome.
 - **Works offline and behind a firewall.** The data ship with the
   package: no API keys, no proxies, no network calls, and the same
   answer on every machine. Pin a package version to pin the numbers.
 - **Provenance on every result.** Each table carries its source file,
   licence and publication date, and `ab_data_info()` lists every file
   in the bundle.
-- **Vintages for free.** Stacking a decade of Budgets and MYEFOs to
-  study forecast performance usually means collating PDFs; here it is
-  one call, for the fiscal aggregates and the economic forecasts.
+- **Vintages in one call**, for the fiscal aggregates and the economic
+  forecasts of every Budget and MYEFO since 2017-18.
 
 ## Coverage and freshness
 
@@ -184,14 +194,21 @@ budget.gov.au, finds new Budgets, MYEFOs and Final Budget Outcomes on
 its own, and refuses to drop anything already bundled; the development
 version is refreshed when a new monthly statement or edition appears.
 Where Treasury published both a CSV and a document, the two agree to
-the published rounding.
+the published rounding. Figures are as published, the odd misprint
+included (`?ab_historical` lists the one we know of).
 
 ## Conventions
 
-- Results are long data frames. Money is AUD million in the historical
-  and monthly tables (the monthly statements' AUD billion are
-  converted) and AUD thousand in the Portfolio Budget Statements, as
-  published.
+- Results are long data frames, and `unit` says what each figure is in:
+  AUD million (`aud_m`) everywhere except the Portfolio Budget
+  Statements, which are in AUD thousand (`aud_thousand`). The monthly
+  statements' AUD billion are converted.
+- The per-person table is in the dollars of a year that moves from one
+  edition to the next; `prices` says which.
+- `measure` says what an economic forecast compares: consumer prices are
+  through the year to the June quarter, GDP is the year on the year
+  before, and the projections for wages and employment changed from one
+  to the other after the 2019-20 MYEFO.
 - `estimate` is `TRUE` for years an edition reports as estimates (a
   Final Budget Outcome has none). The underlying cash balance excludes
   net Future Fund earnings up to 2019-20 and includes them from
@@ -203,20 +220,18 @@ the published rounding.
   `nfp = TRUE`.
 - Monthly flows are year to date; balance-sheet items are stocks at the
   end of the month (`ytd = FALSE`).
-- Administered payments to another Commonwealth entity reappear as its
-  revenue, and Treasury's credit to the Medicare Guarantee Fund
-  reappears as Health's spending, so do not sum the Portfolio Budget
-  Statements across expense types.
+- The Portfolio Budget Statements lines do not add up to total
+  spending. In some budgets component lines repeat a program's own lines
+  (leave them out with `!component`), administered payments to another
+  Commonwealth entity reappear as its spending, and Treasury's credit to
+  the Medicare Guarantee Fund reappears as Health's.
 
 ## Not here yet
 
-- **The rest of Budget Paper No. 1.** The reconciliation of policy
-  decisions and parameter variations, tax receipts by head over the
-  forward estimates, and expenses by function are next.
-- **The 2022-23 MYEFO**, which is not on budget.gov.au, and the
-  Pre-Election Economic and Fiscal Outlooks.
-- **Tables 6, 9 and 10 in most editions before 2022**, which the PDFs
-  print on rotated pages, unless data.gov.au carries them.
+- **The Pre-Election Economic and Fiscal Outlooks** (2019, 2022 and
+  2025). There was no MYEFO in 2022-23, which had two Budgets.
+- **Tables 6, 9 and 10 in ten editions before 2022**, which the PDFs
+  print on rotated pages.
 - **Parliamentary Budget Office and AOFM data.** Both sites refuse
   requests that do not come from a web browser.
 - **State and territory budgets.**

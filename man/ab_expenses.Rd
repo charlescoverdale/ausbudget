@@ -17,7 +17,8 @@ keeps every Budget.}
 \value{
 An \code{ab_tbl} data frame, in AUD million, with columns
 \code{edition}, \code{released}, \code{series}, \code{label}, \code{year}, \code{horizon} (years
-after the Budget's own financial year), \code{estimate} and \code{value}.
+after the Budget's own financial year), \code{estimate}, \code{unit}
+(\code{"aud_m"}) and \code{value}.
 }
 \description{
 Returns the estimates of expenses by function (defence, health,
@@ -29,8 +30,9 @@ These are accrual expenses, not cash payments, classified
 by the functions of government of the Government Finance
 Statistics framework. The functions add up to \code{total_expenses} in
 every Budget to the published rounding. "Other purposes" includes
-public debt interest, general revenue assistance to the states
-(the GST) and natural disaster relief. A MYEFO publishes expenses
+public debt interest, general assistance to state, territory and
+local governments, natural disaster relief and the contingency
+reserve. A MYEFO publishes expenses
 by function only in a wide supplementary table, which is not read.
 }
 \examples{

@@ -3,12 +3,12 @@
 #' How uncertain is the latest forecast? Bands from past errors
 #'
 #' Puts ranges around one edition's forecasts of a fiscal series, from
-#' the errors of past forecasts at the same horizon: the approach
-#' Treasury takes for its confidence intervals around the GDP and
-#' inflation forecasts in the budget papers. For each horizon the root
-#' mean squared error of past Budget (or MYEFO) forecasts gives a band
-#' of plus or minus 1.04 errors for 70 per cent and 1.64 for 90 per
-#' cent, assuming errors are normal and centred on zero.
+#' the errors of past forecasts at the same horizon. For each horizon
+#' the root mean squared error of past Budget (or MYEFO) forecasts gives
+#' a band of plus or minus 1.04 errors for 70 per cent and 1.64 for 90
+#' per cent, assuming errors are normal and centred on zero. Only
+#' outcomes published by the day the edition came out are used, so the
+#' bands of an old edition are the ones that could have been drawn then.
 #'
 #' @inheritParams ab_forecast_errors
 #' @param edition The edition whose forecasts to band: an identifier
@@ -22,16 +22,28 @@
 #'   leaves out later reclassifications; `"latest"` against the latest.
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `year`,
-#'   `horizon`, `forecast`, `errors` (how many past forecasts at that
-#'   horizon have an outcome), `rmse`, `bias` (mean past error; the
+#'   `horizon`, `unit`, `forecast`, `errors` (how many past forecasts at
+#'   that horizon had an outcome by the edition's release), `rmse`, `bias` (mean past error; the
 #'   bands do not adjust for it), `level`, `lower` and `upper`.
 #'
-#' @details The bundle holds Budgets and MYEFOs from 2017-18, so each
-#'   horizon rests on fewer than ten past forecasts, and the longest
-#'   horizons on the fewest. The 2020-21 pandemic years produced the
-#'   largest misses and dominate the errors. Read the bands as a guide
-#'   to the size of past misses, not as probabilities. Bands are `NA`
-#'   where fewer than two past errors exist.
+#' @details Each Budget publishes Treasury's own 70 and 90 per cent
+#'   confidence intervals for real and nominal GDP, receipts, payments
+#'   and the underlying cash balance, in the statement on forecasting
+#'   performance and sensitivity analysis (Statement 8 in 2026-27). They
+#'   use the errors of Budgets back to the late 1990s. Cite those where
+#'   they cover what you need. This function is for the series, horizons
+#'   and MYEFOs they leave out.
+#'
+#'   It has far less to go on: the package holds Budgets and MYEFOs from
+#'   2017-18, so each horizon rests on fewer than ten past forecasts,
+#'   and the longest horizons on the fewest. The pandemic years produced
+#'   the largest misses and dominate the errors. Read the bands as a
+#'   guide to the size of past misses, not as probabilities. Bands are
+#'   `NA` where fewer than two past errors exist.
+#'
+#'   The per-person series are in the dollars of a year that moves, so
+#'   past errors and the forecast are often in different prices; they
+#'   are not accepted here.
 #'
 #' @family historical
 #' @export
@@ -52,15 +64,19 @@ ab_forecast_bands <- function(series = "underlying_cash_balance",
     cli::cli_abort("{.arg level} must be numbers between 0 and 1, e.g. {.code c(0.7, 0.9)}.")
   }
   if (length(edition) != 1L) cli::cli_abort("{.arg edition} must be a single edition.")
+  if (identical(unit, "aud_real_per_capita")) {
+    cli::cli_abort("Bands are not available for {.val {unit}}: past errors are in the prices of other years.")
+  }
   v <- ab_vintages(series = series, unit = unit, table = table, sector = sector)
   ed <- ab_bundle_get("editions")
   pool <- ed[ed$edition %in% v$edition, , drop = FALSE]
   e <- ab_resolve_editions(edition, pool, "forecasts of this series")
   type <- ed$type[ed$edition == e]
-  fc <- as.data.frame(v)[v$edition == e & v$estimate, c("edition", "year", "horizon", "value")]
+  fc <- as.data.frame(v)[v$edition == e & v$estimate, c("edition", "year", "horizon", "unit", "value")]
   names(fc)[names(fc) == "value"] <- "forecast"
-  err <- ab_forecast_errors(vintages = v[v$type == type, ], outcome = outcome)
-  err <- err[err$released < ed$released[ed$edition == e], , drop = FALSE]
+  day <- ed$released[ed$edition == e]
+  past <- v[v$type == type & v$released < day, ]
+  err <- ab_score(past, attr(v, "ab_series"), outcome, as_of = day)
   stat <- lapply(fc$horizon, function(h) {
     x <- err$error[err$horizon == h & !is.na(err$error)]
     c(errors = length(x),
@@ -91,10 +107,11 @@ ab_forecast_bands <- function(series = "underlying_cash_balance",
 #'
 #' Lines up two ausbudget results for different editions, such as a
 #' Budget and the MYEFO that follows it, and returns each figure before
-#' and after with the change. Works on any result whose rows are
-#' identified by columns other than the edition, such as those of
+#' and after with the change. Works on any result with one row for each
+#' combination of its identifying columns, such as those of
 #' [ab_historical()], [ab_receipts()], [ab_expenses()] and
-#' [ab_economy()].
+#' [ab_economy()]. Add up [ab_pbs()] line items first, since their
+#' wording changes from one release to the next (see the last example).
 #'
 #' @param before,after Results for one edition each, e.g.
 #'   `ab_receipts(editions = "2026-27")` and
@@ -103,7 +120,9 @@ ab_forecast_bands <- function(series = "underlying_cash_balance",
 #' @return An `ab_tbl` data frame with the identifying columns (such as
 #'   `table`, `series`, `unit` and `year`), then `before`, `after` and
 #'   `change` (after less before). A figure published in only one of
-#'   the two has `NA` for the other.
+#'   the two has `NA` for the other. It is an error if no row of one
+#'   matches a row of the other, or if the two are in the prices of
+#'   different years.
 #'
 #' @family helpers
 #' @export
@@ -115,6 +134,13 @@ ab_forecast_bands <- function(series = "underlying_cash_balance",
 #'
 #' # Revisions to the cash table between the last two Budgets
 #' ab_compare(ab_historical("cash", "2025-26"), ab_historical("cash", "2026-27"))
+#'
+#' # Program expenses by department, added up from the line items
+#' total <- function(budget) {
+#'   p <- subset(ab_pbs(budget), !component & year == "2026-27")
+#'   aggregate(value ~ entity + unit + year, data = p, FUN = sum)
+#' }
+#' ab_compare(total("2025-26"), total("2026-27"))
 ab_compare <- function(before, after) {
   if (!is.data.frame(before) || !is.data.frame(after)) {
     cli::cli_abort("{.arg before} and {.arg after} must be data frames, such as ausbudget results.")
@@ -124,8 +150,16 @@ ab_compare <- function(before, after) {
   }
   meta <- c(
     "edition", "type", "released", "horizon", "estimate", "value", "label",
-    "from", "status", "outcome_edition", "source_document", "source_table"
+    "from", "status", "outcome_edition", "source_document", "source_table",
+    "budget", "stage", "basis", "nfp"
   )
+  pr <- list(unique(before[["prices"]]), unique(after[["prices"]]))
+  if (!is.null(pr[[1L]]) && !is.null(pr[[2L]]) && !setequal(pr[[1L]], pr[[2L]])) {
+    cli::cli_abort(c(
+      "{.arg before} is in {.val {pr[[1L]]}} prices and {.arg after} in {.val {pr[[2L]]}} prices.",
+      "i" = "The per-person table moves to the prices of a later year from time to time."
+    ))
+  }
   keys <- setdiff(intersect(names(before), names(after)), meta)
   if (!length(keys)) {
     cli::cli_abort("{.arg before} and {.arg after} share no columns to match rows on.")
@@ -136,7 +170,11 @@ ab_compare <- function(before, after) {
       n <- if (!is.null(x$edition)) length(unique(x$edition)) else NA
       cli::cli_abort(c(
         "{.arg {nm}} has more than one row for some {.field {keys}}.",
-        "i" = if (isTRUE(n > 1L)) "It holds {n} editions; keep one, e.g. with {.arg editions}." else NULL
+        "i" = if (isTRUE(n > 1L)) {
+          "It holds {n} editions; keep one, e.g. with {.arg editions}."
+        } else {
+          "Add the rows up first, e.g. with {.fn aggregate}."
+        }
       ))
     }
   }
@@ -144,6 +182,12 @@ ab_compare <- function(before, after) {
   b <- as.data.frame(after)[, c(keys, "value")]
   names(a)[names(a) == "value"] <- "before"
   names(b)[names(b) == "value"] <- "after"
+  if (!any(do.call(paste, c(a[keys], sep = "\r")) %in% do.call(paste, c(b[keys], sep = "\r")))) {
+    cli::cli_abort(c(
+      "No row of {.arg before} matches a row of {.arg after}.",
+      "i" = "Rows are matched on {.field {keys}}."
+    ))
+  }
   out <- merge(a, b, by = keys, all = TRUE, sort = FALSE)
   out$change <- out$after - out$before
   # Series in the order published, then the other keys, then year
@@ -155,22 +199,26 @@ ab_compare <- function(before, after) {
   if ("year" %in% keys) by$year <- out$year
   out <- out[do.call(order, unname(by)), , drop = FALSE]
   rownames(out) <- NULL
-  lab <- function(x) {
+  lab <- function(x, other) {
     e <- unique(x$edition)
     if (length(e) != 1L) {
-      return("before")
+      return(other)
     }
     ed <- ab_bundle_get("editions")
     l <- ed$label[ed$edition == e]
     if (length(l)) l else e
   }
+  upd <- c(attr(before, "ab_updated"), attr(after, "ab_updated"))
+  # rows added up with aggregate() no longer say where they came from
+  both <- function(name, sep) {
+    v <- c(attr(before, name), attr(after, name))
+    if (length(v)) paste(unique(unlist(strsplit(v, sep, fixed = TRUE))), collapse = sep)
+  }
   new_ab_tbl(
     out,
-    title = paste0("Changes from ", lab(before), " to ", lab(after)),
-    source = paste(unique(c(attr(before, "ab_source"), attr(after, "ab_source"))), collapse = " ; "),
-    licence = paste(unique(unlist(strsplit(
-      c(attr(before, "ab_licence"), attr(after, "ab_licence")), "; ", fixed = TRUE
-    ))), collapse = "; "),
-    updated = max(c(attr(before, "ab_updated"), attr(after, "ab_updated")))
+    title = paste0("Changes from ", lab(before, "before"), " to ", lab(after, "after")),
+    source = both("ab_source", " ; "),
+    licence = both("ab_licence", "; "),
+    updated = if (length(upd)) max(upd) else NULL
   )
 }

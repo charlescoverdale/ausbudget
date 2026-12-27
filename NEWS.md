@@ -1,5 +1,7 @@
 # ausbudget (development version)
 
+## New functions
+
 * `ab_reconciliation()` returns the reconciliation of underlying cash
   balance estimates from every Budget and MYEFO since 2017-18: the
   previous update's balance, the effect of policy decisions and of
@@ -15,18 +17,61 @@
   flow statement, for the general government sector and the whole of
   government.
 * `ab_forecast_bands()` puts ranges around an edition's forecasts from
-  the root mean squared error of past forecasts at each horizon.
+  the root mean squared error of past forecasts at each horizon, using
+  only outcomes published by the day the edition came out.
 * `ab_compare()` lines up two editions' results and returns each
   change.
 * `ab_real()` converts AUD figures to one year's prices with the CPI
   deflator Treasury uses for real growth; `ab_pct_gdp()` divides them by
   the nominal GDP each edition used.
-* `ab_pbs()` now holds the Portfolio Budget Statements line items from
-  the 2014-15 Budget, three more years, and `ab_budgets()` lists those
-  Budgets.
 * New article, "What moves the budget", on the reconciliation, receipts
   by head, expenses by function, the audited balance sheet and forecast
   ranges.
+
+## Corrections to the data
+
+These change results from 0.1.0.
+
+* `ab_monthly(profile = TRUE)`: the 2022-23 profiles gave every month as
+  October or March, taken from the name of the budget ("October Budget
+  Profile, year to date November"). They now carry the right month, and
+  `status` tells the two budgets' profiles apart.
+* `ab_monthly()`: income tax by head for 2011-12 and the cash flow
+  statement for May 2017 were missing. Lines whose wording changed over
+  the years now keep one `series` name throughout; `label` holds the
+  published wording.
+* `ab_economy()`: the major economic parameters of the 2026-27 MYEFO were
+  missing, because their caption has no colon.
+* `ab_forecast_errors()`: the per-person series compared forecasts in
+  2011-12 dollars with outcomes in 2025-26 dollars, which made the
+  2025-26 Budget's estimate of payments look AUD 9,000 a head too low.
+  Only figures in the same prices are compared now.
+* `ab_pbs()`: garbled spaces in the 2025-26 Budget's outcome statements,
+  and doubled, trailing and non-breaking spaces and line breaks in most
+  releases, are cleaned up, so that a program or outcome matches when
+  typed. The 2017-18 portfolio names no longer end in "Portfolio" when
+  other years' do not.
+* The figures in every other table are unchanged.
+
+## New columns and checks
+
+* `unit` in every table of AUD figures, so that line items (AUD
+  thousand) cannot be mistaken for AUD million.
+* `prices` in the per-person table, `ab_editions()` and the vintages of a
+  per-person series: the year whose dollars the figures are in.
+* `measure` in `ab_economy()`: whether a growth rate is through the year
+  to the June quarter or the year on the year before.
+* `component` in `ab_pbs()`: lines that restate other lines of the same
+  program (AUD 270 billion in the 2024-25 Budget).
+* 2022 on its own is an error, naming the March and October 2022
+  Budgets, where it used to mean March. Table numbers must be whole, and
+  `ab_monthly()` checks `profile` and `years`.
+* `ab_pbs()` now holds the Portfolio Budget Statements line items from
+  the 2014-15 Budget, three more years, and `ab_budgets()` lists those
+  Budgets.
+* The help pages list the breaks in the historical series as the budget
+  papers give them (0.1.0 put the change of basis in the cash data a year
+  late), and which line items repeat others.
 
 # ausbudget 0.1.0
 

@@ -61,10 +61,22 @@ ab_mfs_resources <- function() {
 #'   (`TRUE` for year-to-date figures), `status` (`"actual"`, or the
 #'   profile's name, e.g. `"budget profile"`, `"myefo profile"`),
 #'   `section` (the heading the line sits under), `series` (snake-case
-#'   name), `label` (published label) and `value` in AUD million.
+#'   name), `label` (published label), `unit` (`"aud_m"`) and `value`.
 #'   Workbooks reported in AUD billion are converted to million.
 #'   Finance does not publish a June statement; the year's outcome is
 #'   in the Final Budget Outcome.
+#'
+#' @details A line keeps one `series` name over the years where only its
+#'   wording changed; `label` holds the wording of the day. Where the
+#'   sign or the definition changed too, the names differ:
+#'   `underlying_cash_receipts` and `underlying_cash_payments` (2011-12
+#'   and 2012-13) are not `receipts` and `payments`. Two lines of the
+#'   2006-07 operating statement are printed twice in the source and
+#'   appear twice here.
+#'
+#'   In 2022-23, which had two Budgets, `status` says which one a
+#'   profile belongs to: `"march budget profile"` or `"october budget
+#'   profile"`.
 #'
 #' @family monthly
 #' @export
@@ -75,7 +87,7 @@ ab_monthly <- function(statement = "aggregates", profile = FALSE,
                        years = NULL) {
   pats <- ab_mfs_resources()
   statement <- match.arg(statement, names(pats))
-  profile <- isTRUE(profile)
+  ab_check_flag(profile, "profile")
   if (profile && is.null(pats[[statement]]$profile)) {
     cli::cli_abort("Finance publishes no monthly profiles for the {.val {statement}} statement.")
   }
@@ -84,6 +96,9 @@ ab_monthly <- function(statement = "aggregates", profile = FALSE,
   have <- sort(unique(d$year))
   if (!is.null(years)) {
     want <- as.character(years)
+    if (!length(want) || !all(grepl("^\\d{4}(-\\d{2})?$", want))) {
+      cli::cli_abort("{.arg years} must be financial years such as {.val 2025-26}, or their first year.")
+    }
     four <- grepl("^\\d{4}$", want)
     want[four] <- ab_fy_label(as.integer(want[four]))
     missing <- setdiff(want, have)
@@ -93,6 +108,7 @@ ab_monthly <- function(statement = "aggregates", profile = FALSE,
     d <- d[d$year %in% want, , drop = FALSE]
   }
   d <- d[, setdiff(names(d), c("statement", "profile")), drop = FALSE]
+  d <- ab_add_before(d, "unit", "aud_m", "value")
   rownames(d) <- NULL
   src <- ab_source_row("monthly", paste0(statement, if (profile) " (profile)" else ""))
   new_ab_tbl(
@@ -121,20 +137,7 @@ ab_fetch_monthly <- function(statement, profile = FALSE, cache = TRUE) {
       class = "ab_not_published"
     )
   }
-  path <- ab_resource_file(res, cache = cache)
-  sheets <- readxl::excel_sheets(path)
-  sheets <- sort(sheets[grepl("^\\d{4}-\\d{2}$", sheets)])
-  out <- lapply(sheets, function(s) {
-    x <- readxl::read_excel(path,
-      sheet = s, col_names = FALSE,
-      col_types = "text", .name_repair = "minimal"
-    )
-    m <- as.matrix(x)
-    m[is.na(m)] <- ""
-    ab_parse_mfs_sheet(m, year = s)
-  })
-  df <- do.call(rbind, out)
-  if (is.null(df)) df <- ab_parse_mfs_sheet(matrix("", 0, 2), year = character(0))
+  df <- ab_read_monthly(ab_resource_file(res, cache = cache), statement)
   df <- cbind(
     statement = rep(statement, nrow(df)),
     profile = rep(isTRUE(profile), nrow(df)), df,
@@ -148,19 +151,52 @@ ab_fetch_monthly <- function(statement, profile = FALSE, cache = TRUE) {
   df
 }
 
+#' Read every sheet of a Monthly Financial Statements workbook
+#' @noRd
+ab_read_monthly <- function(path, statement) {
+  sheets <- readxl::excel_sheets(path)
+  # One sheet a year, except that Finance put May 2017's cash flow on a
+  # sheet of its own ("2016-17 May").
+  sheets <- sort(sheets[grepl("^\\d{4}-\\d{2}( [A-Za-z]+)?$", sheets)])
+  out <- lapply(sheets, function(s) {
+    x <- readxl::read_excel(path,
+      sheet = s, col_names = FALSE,
+      col_types = "text", .name_repair = "minimal"
+    )
+    m <- as.matrix(x)
+    m[is.na(m)] <- ""
+    ab_parse_mfs_sheet(m, year = substr(s, 1L, 7L))
+  })
+  df <- do.call(rbind, out)
+  if (!is.null(df)) {
+    df$series <- ab_mfs_series(df$series, statement)
+    df <- df[order(df$year), , drop = FALSE]
+  }
+  if (is.null(df)) df <- ab_parse_mfs_sheet(matrix("", 0, 2), year = character(0))
+  df
+}
+
 #' @noRd
 MONTHS <- c(
   "january", "february", "march", "april", "may", "june", "july",
   "august", "september", "october", "november", "december"
 )
 
+#' Pattern for a month name, whole word
+#' @noRd
+ab_month_re <- function() paste0("\\b(", paste(MONTHS, collapse = "|"), ")\\b")
+
 #' Parse one financial year's sheet of a Monthly Financial Statements workbook
 #'
 #' Column headers read "ACTUAL / 2026-2027 / YTD July / $b", either in
 #' one cell split by line breaks or (in older sheets) across rows. A
 #' row counts as a header row when any cell to the right of the label
-#' column mentions a status, a month or a unit. Value columns are the
-#' columns whose header names a month.
+#' column mentions a status, a month or a unit. The header ends at the
+#' first row of figures: sheets that stack two tables repeat it further
+#' down, and the repeat is skipped. Value columns are the columns whose
+#' header names a month. In 2022-23, when there were two budgets, the
+#' header also names the month of the budget ("October Budget Profile
+#' YTD November"), so the month of the figures is the last one named.
 #' @param m Character matrix of the sheet, `""` for empty cells.
 #' @param year Financial year of the sheet, "2026-27".
 #' @noRd
@@ -175,29 +211,27 @@ ab_parse_mfs_sheet <- function(m, year) {
   if (nrow(m) == 0L || ncol(m) < 2L) {
     return(empty)
   }
-  hdr_pat <- paste0(
-    "(?i)actual|profile|budget|myefo|\\$[mb]\\b|\\b(",
-    paste(MONTHS, collapse = "|"), ")\\b"
-  )
-  top <- seq_len(min(nrow(m), 15L))
-  is_hdr <- vapply(
-    top, function(i) any(grepl(hdr_pat, m[i, -1], perl = TRUE)),
-    logical(1)
-  )
-  if (!any(is_hdr)) {
+  hdr_pat <- paste0("actual|profile|budget|myefo|\\$[mb]\\b|", ab_month_re())
+  is_hdr <- apply(m[, -1L, drop = FALSE], 1L, function(v) {
+    any(grepl(hdr_pat, v, ignore.case = TRUE, perl = TRUE))
+  })
+  top <- which(is_hdr)
+  top <- top[top <= 15L]
+  if (!length(top)) {
     return(empty)
   }
-  hdr_rows <- top[is_hdr]
-  last_hdr <- max(hdr_rows)
+  num <- suppressWarnings(matrix(as.numeric(gsub(",", "", m)), nrow(m)))
+  figures <- rowSums(!is.na(num[, -1L, drop = FALSE])) > 0L & !is_hdr
+  first <- which(figures & seq_len(nrow(m)) > top[1L])[1L]
+  if (is.na(first)) {
+    return(empty)
+  }
+  hdr_rows <- top[top < first]
   hdr <- apply(m[hdr_rows, , drop = FALSE], 2, function(v) {
     paste(gsub("[\r\n]+", " ", v[nzchar(v)]), collapse = " ")
   })
   hdr <- gsub("\\s+", " ", trimws(hdr))
-  has_month <- grepl(paste0("(?i)\\b(", paste(MONTHS, collapse = "|"), ")\\b"),
-    hdr,
-    perl = TRUE
-  )
-  value_cols <- which(has_month)
+  value_cols <- which(grepl(ab_month_re(), hdr, ignore.case = TRUE, perl = TRUE))
   value_cols <- value_cols[value_cols > 1L]
   if (length(value_cols) == 0L) {
     return(empty)
@@ -205,7 +239,10 @@ ab_parse_mfs_sheet <- function(m, year) {
   label_cols <- seq_len(min(value_cols) - 1L)
 
   h <- hdr[value_cols]
-  mon <- tolower(regmatches(h, regexpr(paste0("(?i)\\b(", paste(MONTHS, collapse = "|"), ")\\b"), h, perl = TRUE)))
+  mon <- vapply(
+    regmatches(h, gregexpr(ab_month_re(), h, ignore.case = TRUE, perl = TRUE)),
+    function(v) tolower(v[length(v)]), character(1)
+  )
   mnum <- match(mon, MONTHS)
   # Balance sheet columns are stocks "as at" a date, not year to date
   asat <- regmatches(h, regexec("(?i)as at\\s+\\d{1,2}\\s+[a-z]+\\s+(\\d{4})", h, perl = TRUE))
@@ -218,17 +255,38 @@ ab_parse_mfs_sheet <- function(m, year) {
   cal_year[stock] <- as.integer(vapply(asat[stock], `[`, character(1), 2L))
   period_end <- ab_month_end(cal_year, mnum)
 
-  body <- seq.int(last_hdr + 1L, length.out = max(0L, nrow(m) - last_hdr))
+  body <- seq.int(max(hdr_rows) + 1L, length.out = max(0L, nrow(m) - max(hdr_rows)))
   rows <- list()
   section <- ""
+  pending <- ""
+  last_row <- 0L
   for (i in body) {
-    lab <- m[i, label_cols]
-    lab <- lab[nzchar(trimws(lab))]
-    if (length(lab) == 0L) next
-    lab <- trimws(lab[length(lab)])
-    if (grepl("^(\\([a-z]\\)|\\*|note|source)", lab, ignore.case = TRUE)) next
-    v <- suppressWarnings(as.numeric(gsub(",", "", m[i, value_cols])))
+    v <- num[i, value_cols]
+    if (is_hdr[i] && all(is.na(v))) next
+    lab <- trimws(gsub("\\s+", " ", m[i, label_cols]))
+    # A cell of digits alone is the note number, not the label
+    lab <- lab[grepl("[A-Za-z]", lab)]
+    if (length(lab) == 0L) {
+      pending <- ""
+      next
+    }
+    lab <- lab[length(lab)]
+    if (grepl("^(\\([a-z]\\)|\\*|note\\b|source)", lab, ignore.case = TRUE) && all(is.na(v))) next
+    # A long label wraps onto the row below, which then starts in lower
+    # case, with a dash or with a bracket
+    if (nzchar(pending) && ab_mfs_continues(lab)) lab <- paste(pending, lab)
     if (all(is.na(v))) {
+      # or the figures sit on the first line and the label runs on below
+      above <- length(rows)
+      if (!nzchar(pending) && ab_mfs_continues(lab) && above > 0L && last_row == i - 1L) {
+        lab <- ab_strip_footnotes(paste(rows[[above]]$label[1L], lab))
+        rows[[above]]$label <- lab
+        rows[[above]]$series <- ab_snake(lab)
+        next
+      }
+      # a line with no figures that year, not a heading
+      if (grepl("recognised for the first time$", lab)) next
+      pending <- lab
       # Workbooks that stack two tables repeat a title row; keep the
       # part after "... general government sector - ".
       section <- sub("^.*general government sector\\s*-\\s*", "", lab, ignore.case = TRUE)
@@ -236,7 +294,13 @@ ab_parse_mfs_sheet <- function(m, year) {
       section <- ab_strip_footnotes(section)
       next
     }
-    clean <- ab_strip_footnotes(lab)
+    # The heading above was the first line of this label after all
+    if (nzchar(pending) && startsWith(lab, pending)) {
+      section <- if (length(rows)) rows[[length(rows)]]$section[1L] else ""
+    }
+    pending <- ""
+    last_row <- i
+    clean <- trimws(sub("(\\^|\\*|\\([a-z])+$", "", ab_strip_footnotes(lab)))
     rows[[length(rows) + 1L]] <- data.frame(
       year = year, month = ab_sentence_case(mon), period_end = period_end,
       ytd = ytd, status = status, section = section,
@@ -257,27 +321,103 @@ ab_parse_mfs_sheet <- function(m, year) {
   out
 }
 
+#' Whether a label is the second line of the one above it
+#'
+#' "less", "plus" and "equals" start a line of their own.
+#' @noRd
+ab_mfs_continues <- function(lab) {
+  grepl("^([a-z]|-|\\()", lab) & !grepl("^(less|plus|equals)\\b", lab)
+}
+
 #' Status of a monthly column from its header text
 #'
 #' Headers carry the status with the year, month and unit, in layouts
 #' that changed over time ("ACTUAL 2026-2027 YTD July $b", "Actual YTD
 #' July $m", "Actual as at 31 October 2026 $m", "MYEFO profile YTD
 #' December 2009 $m"). Everything but the status is removed; a bare
-#' header means an actual.
+#' header means an actual. The month of the figures goes with its "YTD";
+#' the month of a budget ("October Budget Profile YTD November") stays,
+#' since 2022-23 had two budgets.
 #' @noRd
 ab_mfs_status <- function(h) {
-  st <- tolower(h)
+  st <- tolower(gsub("\\s+", " ", h))
   st <- sub("\\bas at\\b.*$", "", st)
   st <- gsub("\\$\\s*[mb]\\b", "", st)
+  months <- paste(MONTHS, collapse = "|")
+  st <- gsub(paste0("\\b(ytd|year to date) (", months, ")\\b"), "", st)
   st <- gsub("\\b(ytd|year to date)\\b", "", st)
-  st <- gsub(paste0("\\b(", paste(MONTHS, collapse = "|"), ")\\b"), "", st)
+  st <- gsub(paste0("\\b(", months, ")\\b(?! budget)"), "", st, perl = TRUE)
   st <- gsub("\\d{4}\\s*-\\s*\\d{2,4}", "", st)
   st <- gsub("\\b\\d{1,4}\\b", "", st)
-  st <- gsub("[*^]", "", st)
+  st <- gsub("[*^]|\\([a-z]\\)", "", st)
   st <- gsub("\\s+", " ", trimws(st))
   st <- sub("^revised budget$", "revised budget profile", st)
   st[!nzchar(st)] <- "actual"
   st
+}
+
+#' Lines Finance has renamed, statement by statement: later or earlier
+#' wording, then the one name used here
+#'
+#' Only wording changes are joined. Lines whose meaning or sign changed
+#' are left apart: "underlying cash receipts" (2011-12 and 2012-13), and
+#' finance leases, negative to 2016-17 and then "less finance leases".
+#' @noRd
+ab_mfs_aliases <- function() {
+  list(
+    aggregates = c(
+      less_payments = "payments",
+      less_net_future_fund_earnings = "net_future_fund_earnings",
+      assets = "total_assets", liabilities = "total_liabilities"
+    ),
+    operating = c(
+      fiscal_balance_gfs_net_lending = "fiscal_balance",
+      net_lending_fiscal_balance = "fiscal_balance",
+      fiscal_balance_net_lending_borrowing = "fiscal_balance",
+      gfs_net_operating_balance = "net_operating_balance",
+      total_gfs_revenue = "total_revenue",
+      total_gfs_expenses = "total_expenses",
+      dividend_and_distribution_income = "dividend_income",
+      salaries_and_wages = "wages_and_salaries",
+      payment_for_supply_of_goods_and_services = "supply_of_goods_and_services",
+      depreciation = "depreciation_and_amortisation",
+      net_write_downs_of_assets_including_bad_and_doubtful_debts = "net_write_downs_of_assets"
+    ),
+    balance_sheet = c(
+      total_gfs_assets = "total_assets", total_gfs_liabilities = "total_liabilities",
+      suppliers_payable = "suppliers_payables",
+      investment_properties = "investment_property",
+      other_borrowings = "other_borrowing"
+    ),
+    cash_flow = c(
+      equals_underlying_cash_balance = "underlying_cash_balance",
+      equals_headline_cash_balance = "headline_cash_balance",
+      dividends_distributions_and_income_tax_equivalents = "dividends_and_income_tax_equivalents",
+      less_future_fund_earnings = "less_net_future_fund_earnings",
+      plus_future_fund_earnings = "plus_net_future_fund_earnings"
+    ),
+    taxation = c(
+      superannuation_funds = "superannuation_fund_taxes",
+      petroleum_resource_rent_taxes = "petroleum_resource_rent_tax",
+      total_income_tax = "total_income_taxation_revenue"
+    ),
+    functions = c(
+      mining_and_mineral_resources_other_than_fuels_manufacturing_and_construction =
+        "mining_manufacturing_and_construction"
+    )
+  )
+}
+
+#' One name for a line whatever its wording that year
+#'
+#' Finance has reworded lines over the years ("Payments", then "less
+#' Payments"), and a series that changes name breaks in two. `label`
+#' keeps the published wording.
+#' @noRd
+ab_mfs_series <- function(series, statement) {
+  map <- ab_mfs_aliases()[[statement]]
+  hit <- match(series, names(map))
+  ifelse(is.na(hit), series, unname(map)[hit])
 }
 
 #' Last day of a calendar month

@@ -111,9 +111,9 @@ on the payments side (AUD `r bn(pol_pay, 0)` billion).
 
 ```{r recon-table}
 r <- ab_reconciliation(editions = "latest")
-xtabs(value ~ series + year,
-      data = subset(r, series %in% c("start_balance", "policy_total",
-                                     "parameter_total", "end_balance")))
+r <- subset(r, series %in% c("start_balance", "policy_total",
+                             "parameter_total", "end_balance"))
+tapply(r$value, list(r$series, r$year), sum)
 ```
 
 ## 2. Where the extra revenue came from
@@ -184,13 +184,13 @@ ggplot(wf) +
   theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(colour = ink, lineheight = 0.95))
 ```
 
-The 2021-22 Budget was framed in the pandemic recovery, with low
-inflation and conservative commodity prices. Wages and prices then ran
-well ahead of it, lifting income tax withheld and GST, and coal, gas and
-iron ore prices lifted company tax. Bracket creep added to personal
-income tax, and capital gains tax (a memorandum item, inside the
-individuals, companies and superannuation funds heads) came in
-AUD `r bn(cgt, 1)` billion higher.
+The 2021-22 Budget expected inflation of 1.75 per cent and assumed the
+iron ore price would fall to USD 55 a tonne by March 2022. Later
+Budgets put the higher receipts down to a strong labour market, wage
+growth and commodity prices that stayed high for longer than assumed.
+Capital gains tax (a memorandum item, inside the individuals, companies
+and superannuation funds heads) came in AUD `r bn(cgt, 1)` billion
+higher.
 
 `ab_compare()` lines up any two editions in the same way:
 
@@ -248,12 +248,12 @@ ggplot(g, aes(growth, name, fill = dir)) +
   theme(panel.grid.major.y = element_blank(), axis.text.y = element_text(colour = ink))
 ```
 
-Other purposes, which holds public debt interest, the GST paid to the
-states and the Contingency Reserve, grows
-`r sprintf("%.1f", op$growth)` per cent a year in real terms. The falls
-elsewhere are partly a convention: a program due to end is funded only
-to its end date, so later years understate what a renewal would cost.
-Read the out-years as current policy, not a forecast.
+Other purposes, which holds public debt interest, general assistance to
+the states and the contingency reserve, grows
+`r sprintf("%.1f", op$growth)` per cent a year in real terms. Read the
+later years as current policy, not as a forecast of what will be spent:
+a program funded for two years drops out in the third, whether or not
+it is likely to be renewed.
 
 `ab_pct_gdp()` puts the same figures on a share-of-GDP basis:
 
@@ -320,13 +320,12 @@ Government securities in the balance sheet rose from
 AUD `r bn(gs[[y_first]], 0)` billion to AUD `r bn(gs[[y_last]], 0)`
 billion. The superannuation liability for Commonwealth employees moves
 with bond yields, which set the rate it is discounted at: it peaked at
-AUD `r bn(max(sl), 0)` billion in `r sl_peak_y`, when yields were at
-their lows, and has fallen AUD `r bn(sl_drop, 0)` billion since.
+AUD `r bn(max(sl), 0)` billion in `r sl_peak_y` and has fallen
+AUD `r bn(sl_drop, 0)` billion since.
 
-The Consolidated Financial Statements are the final word on each
-year's outcome. They are audited by the Australian National Audit
-Office and published a few months after the Final Budget Outcome, and
-also cover the whole of government, including the public corporations:
+The Consolidated Financial Statements are the audited accounts. They
+come out after the Final Budget Outcome and also cover the whole of
+government, including the public corporations:
 
 ```{r cfs}
 nob <- ab_financial_statements("income", sector = "australian_government",
@@ -357,9 +356,14 @@ fc_line <- rbind(data.frame(year = anchor$year, value = anchor$value),
 all_years <- c(hist_ucb$year, bd$year[bd$level == 0.9])
 pos <- function(y) match(y, all_years)
 last <- bd[bd$level == 0.9 & bd$year == max(bd$year), ]
+# the same errors the bands use
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp", type = "myefo",
                           outcome = "first")
 err <- err[err$released < ed$released[ed$edition == b_ed], ]
+stopifnot(all.equal(
+  as.vector(sqrt(tapply(err$error^2, err$horizon, mean))),
+  bd$rmse[bd$level == 0.9]
+))
 calm <- err[!err$year %in% c("2019-20", "2020-21"), ]
 rmse <- function(x) sqrt(mean(x^2))
 rm_all <- tapply(err$error, err$horizon, rmse)
@@ -396,8 +400,10 @@ ggplot() +
 
 `ab_forecast_bands()` takes the root mean squared error of past
 forecasts of the same kind at each horizon and assumes the errors are
-normal, the method Treasury uses for its own GDP forecast ranges. The
-record is short and includes the pandemic: leaving out the misses on
+normal. Treasury publishes its own ranges for the balance, receipts,
+payments and GDP in each Budget, from the errors of Budgets back to the
+late 1990s; use those where you can. This record is short and includes
+the pandemic: leaving out the misses on
 2019-20 and 2020-21, the root mean squared error `r h_max` years out
 shrinks from
 `r sprintf("%.1f", rm_all[[as.character(h_max)]])` to

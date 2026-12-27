@@ -1,0 +1,2 @@
+# Test extracts are compared with published files byte for byte
+tests/testthat/fixtures/** -text

@@ -35,8 +35,8 @@ actual <- subset(bal, !estimate)
 
 <img src="figures/budget-hero-1.png" alt="Bar chart of the underlying cash balance as a share of GDP from 1970-71 to 2029-30. The budget was in deficit in 34 of 56 years, with the deepest deficit of -6.4 per cent of GDP in 2020-21." width="100%" />
 
-The underlying cash balance is the headline measure of the budget
-bottom line. Of the 56 years from 1970-71 to 2025-26,
+The underlying cash balance is the measure the budget's bottom line is
+usually quoted on. Of the 56 years from 1970-71 to 2025-26,
 20 were in surplus and 34 in deficit; the other
 2 round to zero. The deepest deficit was
 6.4 per cent of GDP in 2020-21,
@@ -65,9 +65,9 @@ Stacking them shows how the outlook moved. The
 2022-23; the outcome was a
 surplus of
 0.9 per cent, a miss of
-5.5 points. Mining
-prices and a faster labour-market recovery lifted receipts well above
-what those budgets assumed.
+5.5 points. The 2023-24 Budget put the
+stronger receipts down to a strong labour market, a pick-up in wage
+growth and high commodity prices.
 
 ## 3. Net debt: from net assets to a fifth of GDP
 

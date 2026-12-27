@@ -114,3 +114,14 @@ test_that("the historical statement is found when its number is unknown", {
   expect_true(is.na(ab_detect_hist_statement(c("CSV_Table 3.3.csv", "notes.csv"))))
   expect_equal(names(ab_index_hist_files(p, 12L)), as.character(1:11))
 })
+
+test_that("a long wait asked for by the server is not sat out", {
+  transient <- ab_request("https://data.gov.au/x")$policies$retry_is_transient
+  busy <- function(status, wait = NULL) {
+    httr2::response(status, headers = if (is.null(wait)) list() else list(`Retry-After` = wait))
+  }
+  expect_true(transient(busy(503)))
+  expect_true(transient(busy(429, "5")))
+  expect_false(transient(busy(429, "3600")))
+  expect_false(transient(busy(404)))
+})

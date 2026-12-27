@@ -419,6 +419,25 @@ ab_editions <- function(type = NULL) {
   e
 }
 
+#' The budget meant by a bare year: 2026 or "2026" is "2026-27"
+#'
+#' Two budgets were delivered for 2022-23, so 2022 alone names neither.
+#' @noRd
+ab_year_edition <- function(x) {
+  if (!grepl("^\\d{4}$", x)) {
+    return(x)
+  }
+  id <- ab_fy_label(as.integer(x))
+  known <- ab_runtime_registry()$budget
+  if (paste0(id, "-oct") %in% known && id %in% known) {
+    cli::cli_abort(c(
+      "There were two Budgets for {id}, so {.val {x}} is ambiguous.",
+      "i" = "Use {.val {id}} for March 2022 or {.val {paste0(id, '-oct')}} for October 2022."
+    ))
+  }
+  id
+}
+
 #' Resolve an edition argument to its row of the editions table
 #'
 #' Accepts "latest", a type ("budget", "myefo", "fbo") for the most
@@ -438,7 +457,7 @@ ab_match_edition <- function(edition, table = NULL) {
     pool <- e[e$edition %in% unique(h$edition[h$table == table]), , drop = FALSE]
   }
   x <- tolower(as.character(edition))
-  if (grepl("^\\d{4}$", x)) x <- ab_fy_label(as.integer(x))
+  x <- ab_year_edition(x)
   if (x %in% c("latest", "budget", "myefo", "fbo")) {
     p <- if (x == "latest") pool else pool[pool$type == x, , drop = FALSE]
     if (nrow(p) == 0L) cli::cli_abort("No {x} edition holds table {.val {table}}.")
@@ -501,7 +520,7 @@ ab_match_table <- function(table) {
     ))
   }
   if (is.numeric(table) && length(table) == 1L) {
-    hit <- which(vapply(reg, function(t) t$number, integer(1)) == as.integer(table))
+    hit <- which(vapply(reg, function(t) t$number, integer(1)) == table)
     if (length(hit) == 1L) {
       return(c(list(key = names(reg)[hit]), reg[[hit]]))
     }
@@ -527,7 +546,7 @@ ab_match_budget <- function(budget, historical = FALSE, reg = ab_runtime_registr
     cli::cli_abort("{.arg budget} must be a single value.")
   }
   b <- as.character(budget)
-  if (grepl("^\\d{4}$", b)) b <- ab_fy_label(as.integer(b))
+  b <- ab_year_edition(b)
   r <- reg
   if (is.null(r$historical)) r$historical <- !is.na(r$hist_statement)
   pool <- if (historical) r[r$historical, , drop = FALSE] else r
