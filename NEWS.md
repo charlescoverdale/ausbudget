@@ -55,6 +55,9 @@ These change results from 0.1.0.
 
 ## New columns and checks
 
+* `rlang` is now installed with the package. On a computer without it, every
+  error message was replaced by "there is no package called 'rlang'".
+
 * `unit` in every table of AUD figures, so that line items (AUD
   thousand) cannot be mistaken for AUD million.
 * `prices` in the per-person table, `ab_editions()` and the vintages of a

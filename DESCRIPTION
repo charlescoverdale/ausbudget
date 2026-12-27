@@ -34,6 +34,7 @@ Language: en-GB
 Roxygen: list(markdown = TRUE)
 Imports:
     cli (>= 3.6.0),
+    rlang (>= 1.1.0),
     tools,
     utils
 Suggests:
