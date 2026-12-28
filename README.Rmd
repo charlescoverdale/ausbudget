@@ -19,7 +19,7 @@ options(width = 90)
 
 ## A budget is three documents a year, and they don't line up
 
-The Australian Government reports on its finances again and again. The Budget sets out its plans, normally in May. The Mid-Year Economic and Fiscal Outlook (MYEFO) updates them around December. The Final Budget Outcome says how the year turned out. Each has forecasts for the years ahead, so the same year is forecast many times before the result is known.
+The Australian Government reports on its finances again and again. The Budget sets out its plans, normally in May. The Mid-Year Economic and Fiscal Outlook (MYEFO) updates them around December. The Final Budget Outcome says how the year turned out. The Budget and the MYEFO both forecast the years ahead, so the same year is forecast many times before the result is known.
 
 That makes some simple questions hard to answer. Was the last deficit bigger than expected? How good are Treasury's forecasts? How much of a change came from new policy, and how much from the economy? The tables are spread over data.gov.au and budget.gov.au, many of them only as PDF or Word files, and their names, numbers and layouts change from one edition to the next.
 
