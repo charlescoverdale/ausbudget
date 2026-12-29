@@ -32,8 +32,10 @@ ab_compare(before, after)
 An `ab_tbl` data frame with the identifying columns (such as `table`,
 `series`, `unit` and `year`), then `before`, `after` and `change` (after
 less before). A figure published in only one of the two has `NA` for the
-other. It is an error if no row of one matches a row of the other, or if
-the two are in the prices of different years.
+other. It is an error if no row of one matches a row of the other, if
+the two are in different prices (one from
+[`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md)
+and one not, say), or if only one has a `unit` column.
 
 ## See also
 

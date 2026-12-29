@@ -104,7 +104,9 @@ closest to the data the forecasters were aiming at.</p></dd>
 
 <dt id="arg-vintages">vintages<a class="anchor" aria-label="anchor" href="#arg-vintages"></a></dt>
 <dd><p>Optional output of <code><a href="ab_vintages.html">ab_vintages()</a></code>, to compute errors
-for a subset of editions. Its series is used.</p></dd>
+for a subset of editions. Its series is used. Do not convert it
+with <code><a href="ab_real.html">ab_real()</a></code> or <code><a href="ab_pct_gdp.html">ab_pct_gdp()</a></code> first: outcomes are in the unit
+and prices the series was published in.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -127,6 +129,9 @@ each forecast is scored only against an outcome in the same
 prices (<code>prices</code> says which). Outcomes from 2024-25 on are
 published only in later dollars, so forecasts in 2011-12 dollars
 for those years have no error.</p>
+<p>Errors of the 2021-22 Budget have more decimals than the rest,
+because its data file is unrounded (see <code><a href="ab_historical.html">ab_historical()</a></code>). They
+are no more exact.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

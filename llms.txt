@@ -172,13 +172,16 @@ balance and other changes took away more.
   [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
   gives the date of each source. Update the package for newer ones.
 - **What is missing?** The outlooks published before the 2019, 2022 and
-  2025 elections, three of the historical tables in ten editions before
-  2022, and state budgets.
+  2025 elections, the July 2020 Economic and Fiscal Update, three of the
+  historical tables in ten editions before 2022, and state budgets.
 - **Units.** Amounts are in AUD million, except program spending
   ([`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md)),
   which is in AUD thousand. The `unit` column says which.
 - **The cash balance changed meaning.** It leaves out the Future Fund’s
   net earnings up to 2019-20, and includes them from 2020-21.
+- **Monthly revenue and expenses leave out the GST up to 2006-07.**
+  Those lines have names ending in `_excl_gst`, so that they are not
+  joined to the later ones.
 - **Treasury publishes its own ranges** around the main forecasts, in
   the budget statement on forecasting performance. Use those where they
   cover what you need.

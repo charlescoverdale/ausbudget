@@ -82,8 +82,9 @@ wording changes from one release to the next (see the last example).</p>
 <code>table</code>, <code>series</code>, <code>unit</code> and <code>year</code>), then <code>before</code>, <code>after</code> and
 <code>change</code> (after less before). A figure published in only one of
 the two has <code>NA</code> for the other. It is an error if no row of one
-matches a row of the other, or if the two are in the prices of
-different years.</p>
+matches a row of the other, if the two are in different prices (one
+from <code><a href="ab_real.html">ab_real()</a></code> and one not, say), or if only one has a <code>unit</code>
+column.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -284,11 +284,13 @@
 <li>
 <strong>The figures are a snapshot.</strong> <code><a href="reference/ab_data_info.html">ab_data_info()</a></code> gives the date of each source. Update the package for newer ones.</li>
 <li>
-<strong>What is missing?</strong> The outlooks published before the 2019, 2022 and 2025 elections, three of the historical tables in ten editions before 2022, and state budgets.</li>
+<strong>What is missing?</strong> The outlooks published before the 2019, 2022 and 2025 elections, the July 2020 Economic and Fiscal Update, three of the historical tables in ten editions before 2022, and state budgets.</li>
 <li>
 <strong>Units.</strong> Amounts are in AUD million, except program spending (<code><a href="reference/ab_pbs.html">ab_pbs()</a></code>), which is in AUD thousand. The <code>unit</code> column says which.</li>
 <li>
 <strong>The cash balance changed meaning.</strong> It leaves out the Future Fund’s net earnings up to 2019-20, and includes them from 2020-21.</li>
+<li>
+<strong>Monthly revenue and expenses leave out the GST up to 2006-07.</strong> Those lines have names ending in <code>_excl_gst</code>, so that they are not joined to the later ones.</li>
 <li>
 <strong>Treasury publishes its own ranges</strong> around the main forecasts, in the budget statement on forecasting performance. Use those where they cover what you need. <code><a href="reference/ab_forecast_bands.html">ab_forecast_bands()</a></code> is for the rest, and rests on fewer than ten past forecasts.</li>
 <li>

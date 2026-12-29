@@ -58,7 +58,13 @@ ab_forecast_errors(
 
   Optional output of
   [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md),
-  to compute errors for a subset of editions. Its series is used.
+  to compute errors for a subset of editions. Its series is used. Do not
+  convert it with
+  [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md)
+  or
+  [`ab_pct_gdp()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pct_gdp.md)
+  first: outcomes are in the unit and prices the series was published
+  in.
 
 ## Value
 
@@ -79,6 +85,11 @@ The per-person series are in the dollars of a year that moves, so each
 forecast is scored only against an outcome in the same prices (`prices`
 says which). Outcomes from 2024-25 on are published only in later
 dollars, so forecasts in 2011-12 dollars for those years have no error.
+
+Errors of the 2021-22 Budget have more decimals than the rest, because
+its data file is unrounded (see
+[`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md)).
+They are no more exact.
 
 ## See also
 

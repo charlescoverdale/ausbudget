@@ -101,7 +101,11 @@ says which, so check it before comparing editions.
 
 The figures are as published, misprints included. The 2023-24 Budget
 prints a headline cash balance of -98,904 for 2019-20 where other
-editions have -93,868.
+editions have -93,868. The data file of the 2021-22 Budget gives most
+figures unrounded: receipts for 2022-23 are 22.697056 per cent of GDP
+there and 22.7 in the budget paper. Other editions give the rounded
+figures the papers print, so round a difference that involves the
+2021-22 Budget.
 
 In the cash table, the underlying cash balance excludes net Future Fund
 earnings up to 2019-20 and includes them from 2020-21, in every edition
