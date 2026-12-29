@@ -173,6 +173,35 @@ test_that("a line keeps one name from the first year to the last", {
   expect_false(any(grepl("\\($|\\([a-z]$|[*^]$", unique(ab_bundle$mfs$label))))
 })
 
+test_that("lines that leave out the GST are not joined to those that count it", {
+  expect_equal(
+    ab_mfs_series(c("expenses", "expenses", "payments"), "aggregates",
+                  c("2006-07", "2007-08", "2006-07")),
+    c("expenses_excl_gst", "expenses", "payments")
+  )
+  m <- ab_bundle$mfs
+  for (st in names(ab_mfs_no_gst())) {
+    lines <- ab_mfs_no_gst()[[st]]
+    with_gst <- m$year[m$statement == st & m$series %in% names(lines)]
+    expect_equal(min(with_gst), "2007-08", label = st)
+    without <- m$year[m$statement == st & m$series %in% lines]
+    expect_equal(max(without), "2006-07", label = st)
+  }
+
+  # Eleven months hold about eleven twelfths of the year once the GST is in,
+  # and about four fifths before
+  a <- as.data.frame(ab_monthly("aggregates"))
+  h <- as.data.frame(ab_historical("accrual"))
+  h <- h[h$series == "expenses" & h$unit == "aud_m" & !h$estimate, ]
+  share <- function(s) {
+    d <- a[a$series == s & a$month == "May", ]
+    x <- d$value / h$value[match(d$year, h$year)]
+    range(x, na.rm = TRUE)
+  }
+  expect_gt(share("expenses")[1L], 0.85)
+  expect_lt(share("expenses_excl_gst")[2L], 0.85)
+})
+
 # Line items -------------------------------------------------------------
 
 test_that("text saved in other character sets is repaired", {

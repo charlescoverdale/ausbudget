@@ -67,12 +67,31 @@ ab_mfs_resources <- function() {
 #'   in the Final Budget Outcome.
 #'
 #' @details A line keeps one `series` name over the years where only its
-#'   wording changed; `label` holds the wording of the day. Where the
-#'   sign or the definition changed too, the names differ:
+#'   wording changed; `label` holds the wording of the day. Some lines
+#'   that read alike measure different things, and have different names:
 #'   `underlying_cash_receipts` and `underlying_cash_payments` (2011-12
-#'   and 2012-13) are not `receipts` and `payments`. Two lines of the
-#'   2006-07 operating statement are printed twice in the source and
-#'   appear twice here.
+#'   and 2012-13) are not `receipts` and `payments`.
+#'
+#'   The statements to 2006-07 leave the GST out of revenue, and the
+#'   grants that pass it to the states out of expenses. The lines this
+#'   affects end in `_excl_gst` for those years: `revenue_excl_gst` and
+#'   `expenses_excl_gst` in the aggregates, the totals of the operating
+#'   and functions statements, indirect tax, and general purpose
+#'   inter-government transactions. Expenses to May were AUD 204 billion
+#'   in 2006-07 without the GST and AUD 253 billion in 2007-08 with it.
+#'   Lines found only in those years, such as `income`, leave it out
+#'   too, and `gst` in the operating statement is 0, as printed.
+#'
+#'   The accounting basis changed in the same year. The source puts
+#'   revenue, expenses and net assets on the basis of accounting
+#'   standard AAS 31 to 2004-05 and of the Australian equivalents to
+#'   international standards in 2005-06 and 2006-07, and the 2007-08
+#'   operating statement and balance sheet on that of government finance
+#'   statistics. Lines that keep their name, such as `total_assets` and
+#'   `depreciation_and_amortisation`, can jump for that reason.
+#'
+#'   Two lines of the 2006-07 operating statement are printed twice in
+#'   the source and appear twice here.
 #'
 #'   In 2022-23, which had two Budgets, `status` says which one a
 #'   profile belongs to: `"march budget profile"` or `"october budget
@@ -169,7 +188,7 @@ ab_read_monthly <- function(path, statement) {
   })
   df <- do.call(rbind, out)
   if (!is.null(df)) {
-    df$series <- ab_mfs_series(df$series, statement)
+    df$series <- ab_mfs_series(df$series, statement, df$year)
     df <- df[order(df$year), , drop = FALSE]
   }
   if (is.null(df)) df <- ab_parse_mfs_sheet(matrix("", 0, 2), year = character(0))
@@ -360,8 +379,9 @@ ab_mfs_status <- function(h) {
 #' wording, then the one name used here
 #'
 #' Only wording changes are joined. Lines whose meaning or sign changed
-#' are left apart: "underlying cash receipts" (2011-12 and 2012-13), and
-#' finance leases, negative to 2016-17 and then "less finance leases".
+#' are left apart: "underlying cash receipts" (2011-12 and 2012-13),
+#' finance leases, negative to 2016-17 and then "less finance leases",
+#' and the lines of `ab_mfs_no_gst()`.
 #' @noRd
 ab_mfs_aliases <- function() {
   list(
@@ -408,16 +428,47 @@ ab_mfs_aliases <- function() {
   )
 }
 
+#' Lines that leave out the GST to 2006-07 and count it from 2007-08,
+#' under the same wording: their name now, then their name to 2006-07
+#'
+#' The change shows in the figures: to May, other indirect tax goes from
+#' AUD 1.1 billion in 2006-07 to 44.9 in 2007-08, and general purpose
+#' transactions from 2.5 to 42.9. The 2006-07 operating statement prints
+#' a GST line of 0.
+#' @noRd
+ab_mfs_no_gst <- function() {
+  list(
+    aggregates = c(revenue = "revenue_excl_gst", expenses = "expenses_excl_gst"),
+    operating = c(
+      total_revenue = "total_revenue_excl_gst", total_expenses = "total_expenses_excl_gst",
+      # a line of the 2006-07 reconciliation to the fiscal balance
+      expenses = "expenses_excl_gst"
+    ),
+    taxation = c(
+      other_indirect_tax_including_gst = "other_indirect_tax_excl_gst",
+      total_indirect_taxation_revenue = "total_indirect_taxation_revenue_excl_gst"
+    ),
+    functions = c(
+      general_purpose_inter_government_transactions =
+        "general_purpose_inter_government_transactions_excl_gst",
+      total_expenses = "total_expenses_excl_gst"
+    )
+  )
+}
+
 #' One name for a line whatever its wording that year
 #'
 #' Finance has reworded lines over the years ("Payments", then "less
 #' Payments"), and a series that changes name breaks in two. `label`
 #' keeps the published wording.
 #' @noRd
-ab_mfs_series <- function(series, statement) {
-  map <- ab_mfs_aliases()[[statement]]
-  hit <- match(series, names(map))
-  ifelse(is.na(hit), series, unname(map)[hit])
+ab_mfs_series <- function(series, statement, year) {
+  swap <- function(x, map) {
+    hit <- match(x, names(map))
+    ifelse(is.na(hit), x, unname(map)[hit])
+  }
+  series <- swap(series, ab_mfs_aliases()[[statement]])
+  ifelse(year <= "2006-07", swap(series, ab_mfs_no_gst()[[statement]]), series)
 }
 
 #' Last day of a calendar month

@@ -43,12 +43,31 @@ month held.
 }
 \details{
 A line keeps one \code{series} name over the years where only its
-wording changed; \code{label} holds the wording of the day. Where the
-sign or the definition changed too, the names differ:
+wording changed; \code{label} holds the wording of the day. Some lines
+that read alike measure different things, and have different names:
 \code{underlying_cash_receipts} and \code{underlying_cash_payments} (2011-12
-and 2012-13) are not \code{receipts} and \code{payments}. Two lines of the
-2006-07 operating statement are printed twice in the source and
-appear twice here.
+and 2012-13) are not \code{receipts} and \code{payments}.
+
+The statements to 2006-07 leave the GST out of revenue, and the
+grants that pass it to the states out of expenses. The lines this
+affects end in \verb{_excl_gst} for those years: \code{revenue_excl_gst} and
+\code{expenses_excl_gst} in the aggregates, the totals of the operating
+and functions statements, indirect tax, and general purpose
+inter-government transactions. Expenses to May were AUD 204 billion
+in 2006-07 without the GST and AUD 253 billion in 2007-08 with it.
+Lines found only in those years, such as \code{income}, leave it out
+too, and \code{gst} in the operating statement is 0, as printed.
+
+The accounting basis changed in the same year. The source puts
+revenue, expenses and net assets on the basis of accounting
+standard AAS 31 to 2004-05 and of the Australian equivalents to
+international standards in 2005-06 and 2006-07, and the 2007-08
+operating statement and balance sheet on that of government finance
+statistics. Lines that keep their name, such as \code{total_assets} and
+\code{depreciation_and_amortisation}, can jump for that reason.
+
+Two lines of the 2006-07 operating statement are printed twice in
+the source and appear twice here.
 
 In 2022-23, which had two Budgets, \code{status} says which one a
 profile belongs to: \code{"march budget profile"} or \code{"october budget profile"}.
