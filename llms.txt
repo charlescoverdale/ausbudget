@@ -1,6 +1,6 @@
 # ausbudget
 
-> The Australian Government's budget numbers, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical fiscal tables (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71) and Treasury's economic forecasts from every Budget and Mid-Year Economic and Fiscal Outlook since 2017-18, with each one's reconciliation of the underlying cash balance, receipts by head of revenue and expenses by function; the outcomes reported in each Final Budget Outcome and the audited Consolidated Financial Statements; the Department of Finance Monthly Financial Statements; and Portfolio Budget Statements program expense line items. Sources are the machine-readable releases on 'data.gov.au' (https://data.gov.au/) and the budget documents on 'budget.gov.au' (https://budget.gov.au/). Tables are matched by what they measure rather than by statement number, so the same call works across releases that renumbered them, and forecast vintages are stacked across releases with helpers for scoring forecasts against outcomes. Not yet on CRAN: install with `pak::pak("charlescoverdale/ausbudget")`.
+> The Australian Government's budget numbers, bundled as tidy long data frames so they work offline and give the same answer on every machine. Covers the historical fiscal tables (cash and accrual aggregates, net debt, Australian Government Securities on issue, net worth and institutional sector tables, back to 1970-71) and Treasury's economic forecasts from every Budget and Mid-Year Economic and Fiscal Outlook since 2017-18, with each one's reconciliation of the underlying cash balance, receipts by head of revenue and expenses by function; the outcomes reported in each Final Budget Outcome and the audited Consolidated Financial Statements; the Department of Finance Monthly Financial Statements; and Portfolio Budget Statements program expense line items. Sources are the machine-readable releases on 'data.gov.au' (https://data.gov.au/) and the budget documents on 'budget.gov.au' (https://budget.gov.au/). Tables are matched by what they measure rather than by statement number, so the same call works across releases that renumbered them, and forecast vintages are stacked across releases with helpers for scoring forecasts against outcomes. Install from GitHub with `remotes::install_github("charlescoverdale/ausbudget")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ausbudget/main/llms-full.txt
 
@@ -30,6 +30,11 @@ Version: 0.1.0.9000. License: MIT.
 ## Guides
 
 - [Getting started with ausbudget](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html)
+- [The Commonwealth budget in five charts](https://charlescoverdale.github.io/ausbudget/articles/budget.html)
+- [How good are budget forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.html)
+- [Following the money: programs in the Portfolio Budget Statements](https://charlescoverdale.github.io/ausbudget/articles/programs.html)
+- [What moves the budget: revisions, revenue, spending and the balance sheet](https://charlescoverdale.github.io/ausbudget/articles/statements.html)
+- [Tracking the budget during the year](https://charlescoverdale.github.io/ausbudget/articles/tracking.html)
 
 ## Documentation
 
