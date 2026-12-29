@@ -6,9 +6,10 @@ September the Final Budget Outcome reports what actually happened.
 [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md)
 lines the estimates up and
 [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md)
-scores them against the Final Budget Outcome, which is the starting
-point for a forecast-performance review of the kind Treasury publishes
-after each large revision.
+scores them against the outcome. Treasury reviews its own record in each
+Budget (Statement 8 in 2026-27), with errors going back to the late
+1990s; the tables here start in 2017-18 but cover every series and the
+MYEFOs as well.
 
 ``` r
 
@@ -45,10 +46,10 @@ low.](figures/forecasts-receipts-1.png)
 
 On average the budget-year estimate of receipts was AUD 36 billion too
 low, and the miss grows with the horizon to AUD 89 billion three years
-out. Part of that is nominal: inflation and commodity prices ran well
-above the budgets’ assumptions after 2021, lifting tax collections in
-dollars. Measured as a share of GDP, which strips out most of the price
-surprise, the average budget-year error is +0.7 percentage points.
+out. Part of that is the size of the economy: nominal GDP grew faster
+than the Budget expected in 9 of the 10 budget years with an outcome, so
+there was more income to tax. Measured as a share of GDP, the average
+budget-year error is +0.7 percentage points.
 
 ## 2. Net debt has come in below forecast
 
@@ -59,7 +60,8 @@ points.](figures/forecasts-debt-1.png)
 
 Net debt is a stock, so a run of better-than-expected deficits
 accumulates. The pandemic budgets braced for net debt as high as 43.8
-per cent of GDP; it peaked at 28.3 per cent.
+per cent of GDP; it peaked at 28.3 per cent, as the latest Final Budget
+Outcome measures it.
 
 ## 3. Where the budget-year miss came from
 
@@ -71,21 +73,20 @@ The underlying cash balance error is the receipts error less the
 payments error (and a small Future Fund term). The 2019-20 Budget,
 delivered in April 2019, missed the 2019-20 balance by −4.7 points of
 GDP, and 67 per cent of the miss was payments: the pandemic support came
-after the forecasts were set. The October 2020 Budget then forecast more
-spending than was needed, and the balance came in 4.5 points better than
-it expected.
+after the forecasts were set. The October 2020 Budget then put payments
+3.2 points of GDP higher than they turned out, and the balance came in
+4.5 points better than it expected.
 
 ## 4. The mid-year update narrows the miss
 
 ![Dumbbell chart of the error on each year's underlying cash balance at
-the Budget and at the MYEFO seven months later. The mean absolute error
-falls from 2.1 to 1.7 points of GDP; the MYEFO was at least as close in
-8 of 8 years.](figures/forecasts-myefo-1.png)
+the Budget and at the MYEFO that December. The mean absolute error falls
+from 2.1 to 1.7 points of GDP; the MYEFO was at least as close in 8 of 8
+years.](figures/forecasts-myefo-1.png)
 
-By December the first five months of the year’s accounts are in and the
-surprise of the moment (a pandemic, a commodity price boom) is known, so
-the MYEFO misses by less. It still leans the same way as the Budget: in
-most years both expected a worse balance than the outcome.
+By December the year is almost half gone, so the MYEFO has less left to
+guess and misses by less. It still leans the same way as the Budget: in
+7 of the 8 years both expected a worse balance than the outcome.
 
 ## 5. The economic forecasts behind the fiscal ones
 
@@ -95,9 +96,8 @@ outran the forecast in each of 2020-21 to 2022-23, by up to 4.3
 points.](figures/forecasts-econ-1.png)
 
 The 2021-22 Budget expected inflation of 1.75 per cent for the year
-ahead; it came in at 6.1 per cent, which is a large part of why receipts
-beat forecast in section 1. Real GDP was forecast within a point in most
-years outside the pandemic.
+ahead; it came in at 6.1 per cent. Real GDP growth came within a point
+of the forecast in 8 of 10 Budgets; the misses were the pandemic years.
 
 ## Summary by horizon
 

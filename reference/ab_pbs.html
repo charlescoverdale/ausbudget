@@ -17,7 +17,7 @@ program. The line items are bundled with the package."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,9 +71,9 @@ program. The line items are bundled with the package.</p>
 <dd><p>For <code>stage = "budget"</code>, the budget: <code>"latest"</code>
 (default), an identifier from <code><a href="ab_budgets.html">ab_budgets()</a></code> such as <code>"2025-26"</code>,
 or its start year. For <code>stage = "additional"</code>, the financial year
-of the Additional Estimates. Line items are on data.gov.au from
-the 2017-18 Budget and the 2019-20 Additional Estimates (none for
-the 2022-23 Additional Estimates).</p></dd>
+of the Additional Estimates. Line items are held from the 2014-15
+Budget and the 2019-20 Additional Estimates (none are held for
+2022-23, which had two Budgets).</p></dd>
 
 
 <dt id="arg-stage">stage<a class="anchor" aria-label="anchor" href="#arg-stage"></a></dt>
@@ -86,27 +86,56 @@ around February).</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>ab_tbl</code> data frame with columns <code>budget</code>, <code>stage</code>,
 <code>portfolio</code>, <code>entity</code>, <code>outcome</code>, <code>program</code>, <code>expense_type</code>,
-<code>appropriation_type</code>, <code>description</code> (<code>NA</code> where the release has
-none), <code>year</code>, <code>basis</code> (what the figure is, e.g.
+<code>component</code> (<code>TRUE</code> where the line breaks down other lines of the
+same program), <code>appropriation_type</code>, <code>description</code> (<code>NA</code> where the
+release has none), <code>year</code>, <code>basis</code> (what the figure is, e.g.
 <code>"actual_expenses"</code> or <code>"forward_estimate"</code>, where the release says;
-otherwise <code>NA</code>), <code>value</code> (AUD thousand, as published), <code>nfp</code>
+otherwise <code>NA</code>), <code>unit</code> (<code>"aud_thousand"</code>), <code>value</code>, <code>nfp</code>
 (<code>TRUE</code> where the release marks the figure "nfp", not for
 publication, which <code>value</code> holds as <code>NA</code>), <code>source_document</code> and
-<code>source_table</code>.</p>
+<code>source_table</code>. A few cells are blank in the source (the 2015-16
+and 2016-17 Budgets and the 2023-24 and 2025-26 Additional
+Estimates); they are <code>NA</code> with <code>nfp</code> <code>FALSE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Program names and outcome statements change between
 budgets as entities restructure, so matching programs across years
-needs care. Values are AUD thousand (the tables' "$'000").
-Footnote markers such as "(a)" are removed from the text columns,
-and <code>expense_type</code> is put in sentence case, because releases
-differ ("Administered Expenses", "Administered expenses").
-Administered expenses that pay another Commonwealth entity also
-appear as that entity's revenue from government, and credits to
-special accounts (for example Treasury's credit to the Medicare
-Guarantee Fund) reappear as the spending entity's expenses. Do not
-sum the line items to get total spending.</p>
+needs care. The 2017-18 release numbers outcomes and programs
+("Outcome 1", "Program 1") without naming them, and the 2016-17
+release does the same for about half its outcomes.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="adding-lines-up">Adding lines up<a class="anchor" aria-label="anchor" href="#adding-lines-up"></a></h2>
+
+
+<p>The lines do not add up to total spending, and some repeat others:</p><ul><li><p>In the 2018-19 to 2024-25 Budgets and the 2019-20 to 2023-24
+Additional Estimates, some programs are also broken into
+components that restate the program's own lines. Leave them out
+with <code>!component</code>: in the 2024-25 Budget they come to AUD 270
+billion for the budget year.</p></li>
+<li><p>Administered expenses that pay another Commonwealth entity
+also appear as that entity's own spending, and credits to special
+accounts (Treasury's credit to the Medicare Guarantee Fund, for
+example) reappear as the spending entity's expenses.</p></li>
+<li><p>Defence's lines mix income ("Revenues from other sources")
+with expenses and with totals ("Total Administered expenses").</p></li>
+<li><p>A few lines are printed twice in the source.</p></li>
+</ul><p>Lines whose program is "Totals for Outcome 1" and the like (2025-26
+Budget) are not repeats: those entities published their running costs
+by outcome only.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="changes-to-the-text">Changes to the text<a class="anchor" aria-label="anchor" href="#changes-to-the-text"></a></h2>
+
+
+<p>Footnote markers such as "(a)" are removed, <code>expense_type</code> is put in
+sentence case because releases differ ("Administered Expenses",
+"Administered expenses"), the word "Portfolio" is dropped from the
+end of portfolio names, and apostrophes, dashes and spaces that a
+change of character set had garbled are repaired. Otherwise labels
+are the departments' own, including "[not published]" for the
+expense type of a few lines in the 2014-15 to 2016-17 Budgets.</p>
     </div>
 
     <div class="section level2">
@@ -117,7 +146,7 @@ sum the line items to get total spending.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Source:    https://data.gov.au/data/dataset/5400a217-82f4-425c-b713-b7ba2ee78e5a/resource/689b0a92-3c46-4f8f-b9cf-a86dd7e384f0/download/2026-27-pbs-4.updated-2026-06-18-w.-corrigenda.xlsx</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:   Creative Commons Attribution 4.0 International</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Updated:   2026-06-22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Columns: 15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 6  Columns: 17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       budget  stage portfolio                                         entity</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2540 2026-27 budget  Treasury                Australian Bureau of Statistics</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2541 2026-27 budget  Treasury                Australian Bureau of Statistics</span>
@@ -139,13 +168,13 @@ sum the line items to get total spending.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2543 Program 1.1: Australian Competition and Consumer Commission</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2544 Program 1.1: Australian Competition and Consumer Commission</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2545 Program 1.1: Australian Competition and Consumer Commission</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               expense_type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2540 Departmental expenses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2541 Departmental expenses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2542 Departmental expenses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2543 Departmental expenses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2544 Departmental expenses</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2545 Departmental expenses</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               expense_type component</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2540 Departmental expenses     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2541 Departmental expenses     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2542 Departmental expenses     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2543 Departmental expenses     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2544 Departmental expenses     FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2545 Departmental expenses     FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                           appropriation_type description</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2540                              Departmental appropriation        &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2541                                    s74 External Revenue        &lt;NA&gt;</span>
@@ -153,13 +182,24 @@ sum the line items to get total spending.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2543                              Departmental appropriation        &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2544                                    s74 External Revenue        &lt;NA&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2545 Expenses not requiring appropriation in the Budget year        &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         year basis  value   nfp  source_document source_table</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2540 2026-27  &lt;NA&gt; 729581 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2541 2026-27  &lt;NA&gt;  50731 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2542 2026-27  &lt;NA&gt;  17592 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2543 2026-27  &lt;NA&gt; 332563 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2544 2026-27  &lt;NA&gt;  14757 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2545 2026-27  &lt;NA&gt;  24491 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         year basis         unit  value   nfp  source_document source_table</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2540 2026-27  &lt;NA&gt; aud_thousand 729581 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2541 2026-27  &lt;NA&gt; aud_thousand  50731 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2542 2026-27  &lt;NA&gt; aud_thousand  17592 FALSE  2026-27 PBS ABS  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2543 2026-27  &lt;NA&gt; aud_thousand 332563 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2544 2026-27  &lt;NA&gt; aud_thousand  14757 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2545 2026-27  &lt;NA&gt; aud_thousand  24491 FALSE 2026-27 PBS ACCC  Table 2.1.1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Lines of one entity by program, without the component rows</span></span></span>
+<span class="r-in"><span><span class="va">ndia</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu">ab_pbs</span><span class="op">(</span><span class="st">"2024-25"</span><span class="op">)</span>, <span class="op">!</span><span class="va">component</span> <span class="op">&amp;</span> <span class="va">year</span> <span class="op">==</span> <span class="st">"2024-25"</span> <span class="op">&amp;</span></span></span>
+<span class="r-in"><span>  <span class="va">entity</span> <span class="op">==</span> <span class="st">"National Disability Insurance Agency"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">value</span> <span class="op">~</span> <span class="va">program</span> <span class="op">+</span> <span class="va">unit</span>, data <span class="op">=</span> <span class="va">ndia</span>, FUN <span class="op">=</span> <span class="va">sum</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                   program</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         Program 1.1 – Reasonable and Necessary Support for Participants</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Program 1.2 – National Disability Insurance Agency and General Supports</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           unit    value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 aud_thousand 46381067</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 aud_thousand  2663163</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

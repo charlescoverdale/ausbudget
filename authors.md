@@ -14,13 +14,13 @@ Source:
 [`DESCRIPTION`](https://github.com/charlescoverdale/ausbudget/blob/main/DESCRIPTION)
 
 Coverdale C (2026). *ausbudget: Australian Commonwealth Budget Tables as
-Tidy Data*. R package version 0.1.0,
+Tidy Data*. R package version 0.1.0.9000,
 <https://charlescoverdale.github.io/ausbudget/>.
 
     @Manual{,
       title = {ausbudget: Australian Commonwealth Budget Tables as Tidy Data},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.1.0.9000},
       url = {https://charlescoverdale.github.io/ausbudget/},
     }

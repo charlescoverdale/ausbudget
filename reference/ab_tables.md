@@ -1,9 +1,9 @@
 # List the historical tables
 
 The historical Australian Government data published with every Budget
-(Budget Paper No. 1 Statement 10 or 11), MYEFO (Appendix E) and Final
-Budget Outcome (Appendix B) has carried the same eleven tables, in the
-same order, since 2017-18. ausbudget names each table by what it
+(Budget Paper No. 1 Statement 10 or 11), MYEFO (Appendix D or E) and
+Final Budget Outcome (Appendix B) has carried the same eleven tables, in
+the same order, since 2017-18. ausbudget names each table by what it
 measures.
 
 ## Usage

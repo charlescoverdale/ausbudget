@@ -13,7 +13,7 @@ each mid-year update expected, next to what later happened."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,8 +104,9 @@ holds the table.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>ab_tbl</code> data frame with columns <code>edition</code>, <code>type</code>,
-<code>released</code> (publication date), <code>year</code>, <code>horizon</code>, <code>value</code> and
-<code>estimate</code>. <code>horizon</code> counts years from the edition's own
+<code>released</code> (publication date), <code>year</code>, <code>horizon</code>, <code>unit</code>, <code>value</code>
+and <code>estimate</code> (and <code>prices</code> for the per-person series: the year
+whose dollars each edition uses). <code>horizon</code> counts years from the edition's own
 financial year: in a Budget, -1 is the year under way, 0 the budget
 year and 1 to 3 the forward estimates; in a MYEFO, 0 is the year
 under way (about half elapsed) and 1 to 3 the years after. Negative
@@ -116,6 +117,8 @@ outcome, so their first estimate is the budget year itself.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other historical:
+<code><a href="ab_financial_statements.html">ab_financial_statements()</a></code>,
+<code><a href="ab_forecast_bands.html">ab_forecast_bands()</a></code>,
 <code><a href="ab_forecast_errors.html">ab_forecast_errors()</a></code>,
 <code><a href="ab_historical.html">ab_historical()</a></code></p></div>
     </div>
@@ -128,18 +131,18 @@ outcome, so their first estimate is the budget year itself.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Source:    https://data.gov.au/data/dataset/863c394c-a26c-4340-896b-a26b18af476d/resource/d17e078c-8e89-4331-90ef-8f5d81b50559/download/budget-paper-no.1-tables.zip and 22 more (see ab_data_info())</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Updated:   2026-12-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 11  Columns: 7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         edition   type   released    year horizon      value estimate</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48      2017-18 budget 2017-05-09 2017-18       0  -1.600000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 151     2018-19 budget 2018-05-08 2018-19       0  -0.800000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 256     2019-20 budget 2019-04-02 2019-20       0   0.400000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 363     2020-21 budget 2020-10-06 2020-21       0 -11.000000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 472     2021-22 budget 2021-05-11 2021-22       0  -4.996113     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 583     2022-23 budget 2022-03-29 2022-23       0  -3.400000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 639 2022-23-oct budget 2022-10-25 2022-23       0  -1.500000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 696     2023-24 budget 2023-05-09 2023-24       0  -0.500000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 811     2024-25 budget 2024-05-14 2024-25       0  -1.000000     TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 928     2025-26 budget 2025-03-25 2025-26       0  -1.500000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Rows: 11  Columns: 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         edition   type   released    year horizon    unit      value estimate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48      2017-18 budget 2017-05-09 2017-18       0 pct_gdp  -1.600000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 151     2018-19 budget 2018-05-08 2018-19       0 pct_gdp  -0.800000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 256     2019-20 budget 2019-04-02 2019-20       0 pct_gdp   0.400000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 363     2020-21 budget 2020-10-06 2020-21       0 pct_gdp -11.000000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 472     2021-22 budget 2021-05-11 2021-22       0 pct_gdp  -4.996113     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 583     2022-23 budget 2022-03-29 2022-23       0 pct_gdp  -3.400000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 639 2022-23-oct budget 2022-10-25 2022-23       0 pct_gdp  -1.500000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 696     2023-24 budget 2023-05-09 2023-24       0 pct_gdp  -0.500000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 811     2024-25 budget 2024-05-14 2024-25       0 pct_gdp  -1.000000     TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 928     2025-26 budget 2025-03-25 2025-26       0 pct_gdp  -1.500000     TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # ... with 1 more rows</span>
 </code></pre></div>
     </div>

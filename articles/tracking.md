@@ -1,11 +1,9 @@
 # Tracking the budget during the year
 
-The Department of Finance publishes the general government accounts
-every month, about eight weeks after the month ends, together with the
-monthly path the budget expected (the profile). Put side by side they
-show whether the year is running ahead of or behind the budget long
-before the Final Budget Outcome. This is the tracker that market
-economists and Treasury’s own fiscal teams build every month.
+The Department of Finance publishes the general government accounts for
+every month but June, together with the monthly path the budget expected
+(the profile). Put side by side they show whether the year is running
+ahead of or behind the budget long before the Final Budget Outcome.
 
 ``` r
 
@@ -48,11 +46,11 @@ heads of revenue are behind the surprise.
 
 ![Line chart of receipts collected year to date as a share of the full
 year, by month, for the previous 10 years and for 2026-27 against its
-budget estimate. By October about 30 per cent of the year's receipts are
+latest estimate. By October about 30 per cent of the year's receipts are
 usually in; 2026-27 stands at 30 per
 cent.](figures/tracking-share-1.png)
 
 A rule of thumb for reading each new statement: after October, about 30
-per cent of a year’s receipts have usually been collected. 2026-27
-stands at 30 per cent of its budget estimate, so it is running ahead of
-the usual pace.
+per cent of a year’s receipts have usually been collected (29.7 on
+average, between 27.9 and 32.6 over the previous 10 years). 2026-27
+stands at 30.2 per cent of the estimate in MYEFO 2026-27.

@@ -43,10 +43,22 @@ An `ab_tbl` data frame with columns `year` (financial year), `month`,
 `period_end` (last day of the month), `ytd` (`TRUE` for year-to-date
 figures), `status` (`"actual"`, or the profile's name, e.g.
 `"budget profile"`, `"myefo profile"`), `section` (the heading the line
-sits under), `series` (snake-case name), `label` (published label) and
-`value` in AUD million. Workbooks reported in AUD billion are converted
-to million. Finance does not publish a June statement; the year's
-outcome is in the Final Budget Outcome.
+sits under), `series` (snake-case name), `label` (published label),
+`unit` (`"aud_m"`) and `value`. Workbooks reported in AUD billion are
+converted to million. Finance does not publish a June statement; the
+year's outcome is in the Final Budget Outcome.
+
+## Details
+
+A line keeps one `series` name over the years where only its wording
+changed; `label` holds the wording of the day. Where the sign or the
+definition changed too, the names differ: `underlying_cash_receipts` and
+`underlying_cash_payments` (2011-12 and 2012-13) are not `receipts` and
+`payments`. Two lines of the 2006-07 operating statement are printed
+twice in the source and appear twice here.
+
+In 2022-23, which had two Budgets, `status` says which one a profile
+belongs to: `"march budget profile"` or `"october budget profile"`.
 
 ## Examples
 
@@ -57,7 +69,7 @@ subset(m, series == "underlying_cash_balance")
 #> # Source:    https://data.gov.au/data/dataset/2b690e28-8239-48c6-a71d-2658f37d51d7/resource/1e1e039e-c54d-4c59-973b-7b15cde2ed63/download/6.-aggregates.xlsx
 #> # Licence:   Creative Commons Attribution 3.0 Australia
 #> # Updated:   2026-11-26
-#> # Rows: 11  Columns: 9
+#> # Rows: 11  Columns: 10
 #>       year     month period_end  ytd status section                  series
 #> 23 2025-26      July 2025-07-31 TRUE actual         underlying_cash_balance
 #> 24 2025-26    August 2025-08-31 TRUE actual         underlying_cash_balance
@@ -69,16 +81,16 @@ subset(m, series == "underlying_cash_balance")
 #> 30 2025-26  February 2026-02-28 TRUE actual         underlying_cash_balance
 #> 31 2025-26     March 2026-03-31 TRUE actual         underlying_cash_balance
 #> 32 2025-26     April 2026-04-30 TRUE actual         underlying_cash_balance
-#>                      label     value
-#> 23 Underlying cash balance -13705.75
-#> 24 Underlying cash balance -11589.08
-#> 25 Underlying cash balance -21487.74
-#> 26 Underlying cash balance -32874.92
-#> 27 Underlying cash balance -24748.39
-#> 28 Underlying cash balance -33818.21
-#> 29 Underlying cash balance -48589.38
-#> 30 Underlying cash balance -46653.42
-#> 31 Underlying cash balance -30398.06
-#> 32 Underlying cash balance -22942.80
+#>                      label  unit     value
+#> 23 Underlying cash balance aud_m -13705.75
+#> 24 Underlying cash balance aud_m -11589.08
+#> 25 Underlying cash balance aud_m -21487.74
+#> 26 Underlying cash balance aud_m -32874.92
+#> 27 Underlying cash balance aud_m -24748.39
+#> 28 Underlying cash balance aud_m -33818.21
+#> 29 Underlying cash balance aud_m -48589.38
+#> 30 Underlying cash balance aud_m -46653.42
+#> 31 Underlying cash balance aud_m -30398.06
+#> 32 Underlying cash balance aud_m -22942.80
 #> # ... with 1 more rows
 ```

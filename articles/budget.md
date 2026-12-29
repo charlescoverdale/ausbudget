@@ -28,10 +28,11 @@ actual <- subset(bal, !estimate)
 the deepest deficit of -6.4 per cent of GDP in
 2020-21.](figures/budget-hero-1.png)
 
-The underlying cash balance is the headline measure of the budget bottom
-line. Of the 56 years from 1970-71 to 2025-26, 20 were in surplus and 34
-in deficit; the other 2 round to zero. The deepest deficit was 6.4 per
-cent of GDP in 2020-21, the first full financial year of the pandemic.
+The underlying cash balance is the measure the budget’s bottom line is
+usually quoted on. Of the 56 years from 1970-71 to 2025-26, 20 were in
+surplus and 34 in deficit; the other 2 round to zero. The deepest
+deficit was 6.4 per cent of GDP in 2020-21, the first full financial
+year of the pandemic.
 
 ## 2. The pandemic budgets were too gloomy
 
@@ -52,9 +53,9 @@ Each budget publishes estimates for the year under way and the four
 years after it, and the Final Budget Outcome reports what happened.
 Stacking them shows how the outlook moved. The 2021-22 Budget expected a
 deficit of 4.6 per cent of GDP in 2022-23; the outcome was a surplus of
-0.9 per cent, a miss of 5.5 points. Mining prices and a faster
-labour-market recovery lifted receipts well above what those budgets
-assumed.
+0.9 per cent, a miss of 5.5 points. The 2023-24 Budget put the stronger
+receipts down to a strong labour market, a pick-up in wage growth and
+high commodity prices.
 
 ## 3. Net debt: from net assets to a fifth of GDP
 

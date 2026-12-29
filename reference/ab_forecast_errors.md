@@ -63,9 +63,9 @@ ab_forecast_errors(
 ## Value
 
 An `ab_tbl` data frame with columns `edition`, `type`, `released`,
-`year`, `horizon`, `forecast`, `outcome`, `outcome_edition` (where the
-outcome comes from) and `error`, for every estimate whose outcome is now
-known.
+`year`, `horizon`, `unit`, `forecast`, `outcome`, `outcome_edition`
+(where the outcome comes from) and `error`, for every estimate whose
+outcome is now known.
 
 ## Details
 
@@ -75,9 +75,16 @@ some of the error is definitional (later reclassification or accounting
 changes) rather than a forecasting miss; `outcome = "first"` removes
 most of that. Shares of GDP also move with revisions to GDP itself.
 
+The per-person series are in the dollars of a year that moves, so each
+forecast is scored only against an outcome in the same prices (`prices`
+says which). Outcomes from 2024-25 on are published only in later
+dollars, so forecasts in 2011-12 dollars for those years have no error.
+
 ## See also
 
 Other historical:
+[`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.md),
+[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md),
 [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md),
 [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md)
 

@@ -4,7 +4,7 @@ Returns one of the eleven historical tables ("Historical Australian
 Government Data") as a tidy long data frame, as published in any Budget,
 Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget Outcome
 (FBO) since 2017-18. The same call works across editions: the tables sit
-in Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E and FBO
+in Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix D or E and FBO
 Appendix B, and are chosen by what they measure. The tables are bundled
 with the package, so no internet connection is needed;
 [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
@@ -69,6 +69,11 @@ An `ab_tbl` data frame, one row per year and series, with columns:
   Numeric value; `NA` where the source marks the figure as not
   available, 0 where it marks it as nil.
 
+- prices:
+
+  In the `"real_per_capita"` table only: the year whose dollars the
+  figures are in.
+
 - estimate:
 
   `TRUE` for years the edition reports as estimates rather than
@@ -77,11 +82,26 @@ An `ab_tbl` data frame, one row per year and series, with columns:
 ## Details
 
 The Final Budget Outcome reports the outcome for the year just ended,
-published each September; use it, or the latest edition, as the ground
-truth for past years. Series are affected by changes in accounting
-standards and classification over time: cash data before 1999-00 are on
-a different basis, and accrual data start in 1996-97. Read the notes to
-the statement before comparing across those breaks.
+published each September; use it, or the latest edition, for past years.
+
+The notes to the tables list breaks that affect comparisons over time.
+Classification changes have been carried back only to 1998-99, and cash
+data up to 1997-98 come from a cash accounting framework, later data
+from an accrual one. Data before 1976-77 may not be fully consistent
+with later years. Debt is valued at historic cost before 1999-2000 and
+at market prices from then on, which affects net debt and net interest
+payments. The leases standard (AASB 16) changes net debt and net
+financial worth from 2019-20. Accrual data start in 1996-97.
+
+The per-person table is in the dollars of the consumer price index's
+reference year, which has moved: 2011-12 in most editions, 2024-25 in
+the 2024-25 Final Budget Outcome, the 2025-26 MYEFO and the 2026-27
+Budget, and 2025-26 since the 2025-26 Final Budget Outcome. `prices`
+says which, so check it before comparing editions.
+
+The figures are as published, misprints included. The 2023-24 Budget
+prints a headline cash balance of -98,904 for 2019-20 where other
+editions have -93,868.
 
 In the cash table, the underlying cash balance excludes net Future Fund
 earnings up to 2019-20 and includes them from 2020-21, in every edition
@@ -97,12 +117,14 @@ document's figure. Tables 6, 9 and 10 are printed on rotated pages in
 most PDF documents before 2022 and are not read from them, so those
 editions hold eight tables unless data.gov.au carries the rest
 ([`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
-gives the count for each). No copy of the 2022-23 MYEFO is on
-budget.gov.au.
+gives the count for each). There was no MYEFO in 2022-23, which had two
+Budgets.
 
 ## See also
 
 Other historical:
+[`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.md),
+[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md),
 [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md),
 [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md)
 

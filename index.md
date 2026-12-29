@@ -1,19 +1,27 @@
 # ausbudget
 
-The Australian Government’s budget numbers, ready for analysis in R.
+**ausbudget** has the Australian Government’s budget figures in tidy
+tables: what each budget forecast, and what happened.
 
-Fiscal analysts in Treasury, Finance, the RBA, the Parliamentary Budget
-Office, line agencies and bank economics teams rebuild the same tables
-every budget: the historical series at the back of Budget Paper No. 1,
-the MYEFO update and the Final Budget Outcome, each forecast against
-what happened, Treasury’s economic forecasts, the monthly accounts
-against the budget profile, and program spending from the Portfolio
-Budget Statements. The government publishes them across data.gov.au and
-budget.gov.au, much of it only in PDF and Word, and every release
-changes file names, statement numbers and layouts. ausbudget does that
-collation once and ships the result with the package, so one line
-returns a tidy table with the same columns for every Budget, MYEFO and
-Final Budget Outcome since 2017-18.
+## A budget is three documents a year, and they don’t line up
+
+The Australian Government reports on its finances again and again. The
+Budget sets out its plans, normally in May. The Mid-Year Economic and
+Fiscal Outlook (MYEFO) updates them around December. The Final Budget
+Outcome says how the year turned out. The Budget and the MYEFO both
+forecast the years ahead, so the same year is forecast many times before
+the result is known.
+
+That makes some simple questions hard to answer. Was the last deficit
+bigger than expected? How good are Treasury’s forecasts? How much of a
+change came from new policy, and how much from the economy? The tables
+are spread over data.gov.au and budget.gov.au, many of them only as PDF
+or Word files, and their names, numbers and layouts change from one
+edition to the next.
+
+`ausbudget` puts the main tables from every Budget, MYEFO and Final
+Budget Outcome since 2017-18 in one place, with the same columns for
+every edition:
 
 ![Each budget’s forecast of the underlying cash balance against the
 outcome](reference/figures/README-hero.png)
@@ -21,43 +29,31 @@ outcome](reference/figures/README-hero.png)
 Each budget’s forecast of the underlying cash balance against the
 outcome
 
+## How is this different from what already exists?
+
+[readabs](https://CRAN.R-project.org/package=readabs) downloads
+statistics from the Australian Bureau of Statistics, and
+[readrba](https://CRAN.R-project.org/package=readrba) from the Reserve
+Bank. Neither covers the budget papers.
+
+`ausbudget` downloads nothing. The figures come with the package, so it
+works offline and gives the same answer on every computer. Each result
+says which file it came from.
+
 ## Installation
 
 ``` r
 
-# install.packages("pak")
-pak::pak("charlescoverdale/ausbudget")
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/ausbudget")
 ```
 
-## One line per question
+## Examples
 
-| You want | Call |
-|----|----|
-| The underlying cash balance since 1970-71, AUD m and % of GDP | `ab_historical("cash")` |
-| Net debt and net interest; AGS on issue; net worth | `ab_historical("net_debt")`, `"ags"`, `"net_worth"` |
-| Tax and non-tax receipts; accrual revenue and expenses | `ab_historical("receipts")`, `"accrual"` |
-| The outcome for the year just ended, from the Final Budget Outcome | `ab_historical("cash", edition = "fbo")` |
-| The same table as published in an earlier Budget or MYEFO | `ab_historical("cash", edition = "myefo-2023-24")` |
-| Every Budget’s and MYEFO’s forecast path for one series | `ab_vintages("net_debt")` |
-| How far forecasts missed, against the Final Budget Outcome | `ab_forecast_errors("receipts", unit = "pct_gdp", outcome = "first")` |
-| Treasury’s GDP, CPI, wages and unemployment forecasts, every vintage | `ab_economy("real_gdp")`, `ab_economy(table = "parameters")` |
-| This year’s result to date against the budget profile | [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md) and `ab_monthly(profile = TRUE)` |
-| Taxation revenue by head, month by month | `ab_monthly("taxation")` |
-| A program’s expenses over the forward estimates | `ab_pbs("2026-27")` |
-| Budget against Additional Estimates | `ab_pbs("2025-26", stage = "additional")` |
-| Which file and edition a number came from | [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md) |
+### 1. Was the budget in surplus or deficit?
 
-[`ab_tables()`](https://charlescoverdale.github.io/ausbudget/reference/ab_tables.md)
-lists the eleven historical tables and their series;
-[`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md)
-lists every Budget, MYEFO and Final Budget Outcome held;
-[`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.md)
-lists the budgets and what each published.
-
-## Example
-
-The underlying cash balance as reported in the latest Final Budget
-Outcome, the ground truth for past years:
+The underlying cash balance is the figure most often quoted. Here it is
+from the latest Final Budget Outcome:
 
 ``` r
 
@@ -82,147 +78,167 @@ subset(fbo, series == "underlying_cash_balance" & year >= "2022-23",
 #> 448 2025-26 pct_gdp     -0.8
 ```
 
-Forecast errors against the first published outcome, in percentage
-points of GDP (outcome minus forecast, so positive means the balance
-came in better). Budgets have been too gloomy about the budget year;
-MYEFOs have been too hopeful about the years after:
+`aud_m` is AUD million, and `pct_gdp` is per cent of GDP. A minus sign
+is a deficit.
+
+### 2. How good are the forecasts?
 
 ``` r
 
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp",
                           outcome = "first")
-aggregate(error ~ type + horizon, data = err, FUN = function(x) round(mean(x), 2))
-#>     type horizon error
-#> 1 budget      -1  0.67
-#> 2 budget       0  1.43
-#> 3  myefo       0  0.58
-#> 4 budget       1  0.71
-#> 5  myefo       1  0.01
-#> 6 budget       2 -0.08
-#> 7  myefo       2 -0.60
-#> 8 budget       3 -0.17
-#> 9  myefo       3 -0.62
+aggregate(error ~ type + horizon, data = err,
+          FUN = function(x) round(c(mean = mean(x), median = median(x), n = length(x)), 2))
+#>     type horizon error.mean error.median error.n
+#> 1 budget      -1       0.67         0.40    9.00
+#> 2 budget       0       1.43         1.05   10.00
+#> 3  myefo       0       0.58         0.60    8.00
+#> 4 budget       1       0.71         1.10    9.00
+#> 5  myefo       1       0.01         0.80    7.00
+#> 6 budget       2      -0.08         1.00    8.00
+#> 7  myefo       2      -0.60        -0.70    6.00
+#> 8 budget       3      -0.17         0.80    7.00
+#> 9  myefo       3      -0.62         0.70    5.00
 ```
 
-## Articles
+An error is the outcome minus the forecast, in percentage points of GDP,
+so a positive number means the budget did better than expected.
+`horizon` counts the years ahead: 0 is the year the document covers, and
+-1 the year before it. With so few budgets, one year can move a mean a
+long way: the 2019-20 Budget, written before the pandemic, missed its
+own year by 4.7 points. The median is worth reading too.
 
-- [The Commonwealth budget in five
-  charts](https://charlescoverdale.github.io/ausbudget/articles/budget.html):
-  deficits since 1970-71, forecast vintages, net debt, the year to date
-  and the largest programs.
-- [How good are budget
-  forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.html):
-  receipts and net debt errors against the Final Budget Outcome, whether
-  receipts or payments drove each miss, how much the MYEFO improves on
-  the Budget, and the inflation and GDP forecasts behind them.
-- [Tracking the budget during the
-  year](https://charlescoverdale.github.io/ausbudget/articles/tracking.html):
-  the monthly result against profile, tax heads, and how much of a
-  year’s receipts are usually in by each month.
-- [Following the
-  money](https://charlescoverdale.github.io/ausbudget/articles/programs.html):
-  one program across budgets, growth over the forward estimates, and how
-  concentrated administered spending is.
-- [Getting
-  started](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html):
-  every function, with the conventions. Also in the package:
-  [`vignette("ausbudget")`](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.md).
+### 3. What moved the budget: new policy, or the economy?
 
-## Why a package
+``` r
 
-- **Same columns, every edition.** The historical tables sit in Budget
-  Paper No. 1 Statement 10 or 11, MYEFO Appendix E and FBO Appendix B,
-  in CSV, Word or PDF, in a layout that has changed many times since
-  2017-18. Tables are matched by what they measure, so code written for
-  this budget runs on the last one.
-- **Outcomes you can ground-truth.** Forecasts are scored against the
-  Final Budget Outcome, not against a later budget’s estimate.
-- **Works offline and behind a firewall.** The data ship with the
-  package: no API keys, no proxies, no network calls, and the same
-  answer on every machine. Pin a package version to pin the numbers.
-- **Provenance on every result.** Each table carries its source file,
-  licence and publication date, and
+r <- ab_reconciliation(editions = "myefo")
+r <- subset(r, series %in% c("policy_total", "parameter_total"))
+tapply(r$value, list(r$series, r$year), sum)
+#>                 2026-27 2027-28 2028-29 2029-30
+#> parameter_total    6179   -4966  -17712  -10133
+#> policy_total        300    1777    5512    5631
+```
+
+These are the changes between the Budget and the latest MYEFO, in AUD
+million. A positive number improves the balance. “Policy” is what the
+government decided. “Parameter” is everything else, such as a stronger
+or weaker economy. Over these four years, new policy added to the
+balance and other changes took away more.
+
+## Functions
+
+### Forecasts and outcomes
+
+| Function | What it gives |
+|----|----|
+| [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md) | The historical tables, the longest from 1970-71: the cash balance, receipts, payments, net debt, net worth |
+| [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md) | Every edition’s forecast of one series, side by side |
+| [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md) | How far each forecast missed |
+| [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md) | A range around the latest forecasts, from past errors |
+| [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md) | Treasury’s forecasts of GDP, prices, wages and unemployment |
+
+### Inside the budget
+
+| Function | What it gives |
+|----|----|
+| [`ab_receipts()`](https://charlescoverdale.github.io/ausbudget/reference/ab_receipts.md) | Each tax and other source of income, and its forecasts |
+| [`ab_expenses()`](https://charlescoverdale.github.io/ausbudget/reference/ab_expenses.md) | Spending by purpose, such as health, defence and welfare |
+| [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md) | Spending on each program, from the Portfolio Budget Statements |
+| [`ab_reconciliation()`](https://charlescoverdale.github.io/ausbudget/reference/ab_reconciliation.md) | What changed since the last edition: policy decisions, or everything else |
+| [`ab_compare()`](https://charlescoverdale.github.io/ausbudget/reference/ab_compare.md) | Any two tables compared, such as a Budget and the MYEFO after it |
+
+### The accounts
+
+| Function | What it gives |
+|----|----|
+| [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md) | The year so far, against the budget’s monthly profile |
+| [`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.md) | The audited accounts since 2007-08 |
+
+### Helpers
+
+| Function | What it gives |
+|----|----|
+| [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md), [`ab_pct_gdp()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pct_gdp.md) | Any amount in constant prices, or as a share of GDP |
+| [`ab_tables()`](https://charlescoverdale.github.io/ausbudget/reference/ab_tables.md), [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.md), [`ab_budgets()`](https://charlescoverdale.github.io/ausbudget/reference/ab_budgets.md) | What is in the package |
+| [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md) | The file, date and licence behind each table |
+
+### Good to know
+
+- **What is covered?** Eleven Budgets, nine MYEFOs and nine Final Budget
+  Outcomes since 2017-18, the monthly totals since 2000-01 (the full
+  monthly statements since 2005-06), and program spending since 2014-15.
+- **The figures are a snapshot.**
   [`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
-  lists every file in the bundle.
-- **Vintages for free.** Stacking a decade of Budgets and MYEFOs to
-  study forecast performance usually means collating PDFs; here it is
-  one call, for the fiscal aggregates and the economic forecasts.
+  gives the date of each source. Update the package for newer ones.
+- **What is missing?** The outlooks published before the 2019, 2022 and
+  2025 elections, three of the historical tables in ten editions before
+  2022, and state budgets.
+- **Units.** Amounts are in AUD million, except program spending
+  ([`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md)),
+  which is in AUD thousand. The `unit` column says which.
+- **The cash balance changed meaning.** It leaves out the Future Fund’s
+  net earnings up to 2019-20, and includes them from 2020-21.
+- **Treasury publishes its own ranges** around the main forecasts, in
+  the budget statement on forecasting performance. Use those where they
+  cover what you need.
+  [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
+  is for the rest, and rests on fewer than ten past forecasts.
+- **Program spending does not add up to total spending.** Some payments
+  appear twice, for example when one department pays another.
+- **More reading:** [the budget in five
+  charts](https://charlescoverdale.github.io/ausbudget/articles/budget.html),
+  [how good are budget
+  forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.html),
+  [what moves the
+  budget](https://charlescoverdale.github.io/ausbudget/articles/statements.html),
+  and [getting
+  started](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html).
 
-## Coverage and freshness
+## Academic references
 
-| Source | Function | Coverage |
-|----|----|----|
-| Historical tables: Budget Paper No. 1, MYEFO Appendix E, FBO Appendix B | [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md), [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md), [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md) | 11 Budgets, 9 MYEFOs and 9 Final Budget Outcomes from 2017-18 (all eleven tables in every edition from the March 2022 Budget, eight in most earlier ones); years from 1970-71 |
-| Economic forecasts: Budget Statements 1 and 2, MYEFO Parts 1 and 2 | [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md) | 11 Budgets and 9 MYEFOs from 2017-18 |
-| Department of Finance, Monthly Financial Statements | [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md) | 2000-01 to the latest month (receipts and payments from 2013-14), with budget profiles |
-| Portfolio Budget Statements, program expense line items | [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md) | Budgets from 2017-18; Additional Estimates for six years |
-
-The bundled data are a snapshot.
-[`ab_data_info()`](https://charlescoverdale.github.io/ausbudget/reference/ab_data_info.md)
-shows the edition and publication date of each source and the latest
-period it covers. The script `data-raw/refresh.R` rebuilds the bundle
-from data.gov.au and budget.gov.au, finds new Budgets, MYEFOs and Final
-Budget Outcomes on its own, and refuses to drop anything already
-bundled; the development version is refreshed when a new monthly
-statement or edition appears. Where Treasury published both a CSV and a
-document, the two agree to the published rounding.
-
-## Conventions
-
-- Results are long data frames. Money is AUD million in the historical
-  and monthly tables (the monthly statements’ AUD billion are converted)
-  and AUD thousand in the Portfolio Budget Statements, as published.
-- `estimate` is `TRUE` for years an edition reports as estimates (a
-  Final Budget Outcome has none). The underlying cash balance excludes
-  net Future Fund earnings up to 2019-20 and includes them from 2020-21.
-  In the historical tables “na” becomes `NA` and “-” (nil) becomes 0.
-  Economic forecasts published as fractions (“2 1/4”) become decimals
-  (2.25).
-- Portfolio Budget Statements figures marked “nfp” (not for publication,
-  for commercial or security reasons) are `NA` with `nfp = TRUE`.
-- Monthly flows are year to date; balance-sheet items are stocks at the
-  end of the month (`ytd = FALSE`).
-- Administered payments to another Commonwealth entity reappear as its
-  revenue, and Treasury’s credit to the Medicare Guarantee Fund
-  reappears as Health’s spending, so do not sum the Portfolio Budget
-  Statements across expense types.
-
-## Not here yet
-
-- **The rest of Budget Paper No. 1.** The reconciliation of policy
-  decisions and parameter variations, tax receipts by head over the
-  forward estimates, and expenses by function are next.
-- **The 2022-23 MYEFO**, which is not on budget.gov.au, and the
-  Pre-Election Economic and Fiscal Outlooks.
-- **Tables 6, 9 and 10 in most editions before 2022**, which the PDFs
-  print on rotated pages, unless data.gov.au carries them.
-- **Parliamentary Budget Office and AOFM data.** Both sites refuse
-  requests that do not come from a web browser.
-- **State and territory budgets.**
+- Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R.
+  and Willard, L. (2014). Estimates of uncertainty around Australian
+  budget forecasts. *OECD Journal on Budgeting*, 13(3), 1-19.
+  [doi:10.1787/budget-13-5jxvd4xlns7j](https://doi.org/10.1787/budget-13-5jxvd4xlns7j).
+  Uses past forecast errors to put a range around budget forecasts, as
+  [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
+  does. The same authors’ [Treasury working
+  paper](https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts)
+  is free to read.
+- Ericsson, N. R. and Martinez, A. B. (2019). Evaluating government
+  budget forecasts. In *The Palgrave Handbook of Government Budget
+  Forecasting*, 37-69.
+  [doi:10.1007/978-3-030-18195-6_3](https://doi.org/10.1007/978-3-030-18195-6_3).
+  How to judge budget forecasts, with examples from the United States.
+- Australian Government. [Budget
+  archive](https://archive.budget.gov.au/). The budget papers
+  themselves.
 
 ## Related packages
 
-- [readabs](https://github.com/MattCowgill/readabs) and
-  [readrba](https://github.com/MattCowgill/readrba) for ABS and RBA
-  data.
-- [ato](https://github.com/charlescoverdale/ato) for ATO taxation
-  statistics.
-- [debtkit](https://github.com/charlescoverdale/debtkit) for debt
-  sustainability analysis.
-- [grattan](https://github.com/HughParsonage/grattan) for personal
-  income tax modelling.
+| Package | What it does |
+|----|----|
+| [readabs](https://CRAN.R-project.org/package=readabs) | Australian Bureau of Statistics data |
+| [readrba](https://CRAN.R-project.org/package=readrba) | Reserve Bank of Australia data |
+| [ato](https://github.com/charlescoverdale/ato) | Australian tax statistics |
+| [debtkit](https://github.com/charlescoverdale/debtkit) | Whether a government’s debt is sustainable |
+| [obr](https://github.com/charlescoverdale/obr) | The same questions for the UK, from the Office for Budget Responsibility |
 
-## Data licence
+## Licence
 
-The data are Commonwealth of Australia copyright, published under
-Creative Commons Attribution licences: 4.0 International for the
-data.gov.au budget tables and Portfolio Budget Statements (some older
-editions 2.5 or 3.0 Australia) and for budget documents from the 2024-25
-Budget on; 3.0 Australia for earlier budget documents and the Monthly
-Financial Statements. Each result records the licence of the file it
-came from, and `inst/COPYRIGHTS` sets out the detail.
+The package is under the MIT licence. The figures are Commonwealth of
+Australia copyright, under Creative Commons Attribution licences. Each
+result records the licence of its file, and `inst/COPYRIGHTS` has the
+detail. Credit the publication when you use a figure, for example
+“Source: Australian Government, Final Budget Outcome 2025-26”. The
+package is not connected with the Australian Government.
 
-The licences require attribution, so cite the publication when you use a
-figure, for example “Source: Australian Government, Final Budget Outcome
-2025-26”. The package code is MIT licensed. ausbudget is not affiliated
-with Treasury, Finance, data.gov.au or budget.gov.au.
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/ausbudget/issues).
+
+## Keywords
+
+Australia, federal budget, MYEFO, Final Budget Outcome, underlying cash
+balance, net debt, budget forecasts, fiscal policy, Treasury, government
+spending, tax receipts

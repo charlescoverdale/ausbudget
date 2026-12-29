@@ -25,6 +25,31 @@
 - [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md)
   : Treasury's economic forecasts, budget by budget
 
+## Budget statements
+
+- [`ab_reconciliation()`](https://charlescoverdale.github.io/ausbudget/reference/ab_reconciliation.md)
+  : What moved the budget balance: policy decisions or parameters
+- [`ab_receipts()`](https://charlescoverdale.github.io/ausbudget/reference/ab_receipts.md)
+  : Receipts by head of revenue
+- [`ab_expenses()`](https://charlescoverdale.github.io/ausbudget/reference/ab_expenses.md)
+  : Expenses by function of government
+
+## Audited outcomes
+
+- [`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.md)
+  : Audited outcomes: the Consolidated Financial Statements
+
+## Analysis helpers
+
+- [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
+  : How uncertain is the latest forecast? Bands from past errors
+- [`ab_compare()`](https://charlescoverdale.github.io/ausbudget/reference/ab_compare.md)
+  : What changed between two editions
+- [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md)
+  : Express AUD figures in real terms
+- [`ab_pct_gdp()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pct_gdp.md)
+  : Express AUD figures as a per cent of GDP
+
 ## In-year and agency data
 
 - [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md)

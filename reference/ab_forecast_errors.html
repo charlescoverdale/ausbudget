@@ -13,7 +13,7 @@ than forecast."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ausbudget</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,7 +110,7 @@ for a subset of editions. Its series is used.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>ab_tbl</code> data frame with columns <code>edition</code>, <code>type</code>,
-<code>released</code>, <code>year</code>, <code>horizon</code>, <code>forecast</code>, <code>outcome</code>,
+<code>released</code>, <code>year</code>, <code>horizon</code>, <code>unit</code>, <code>forecast</code>, <code>outcome</code>,
 <code>outcome_edition</code> (where the outcome comes from) and <code>error</code>, for
 every estimate whose outcome is now known.</p>
     </div>
@@ -122,10 +122,17 @@ Budget Outcomes, so every year from 2016-17 has one. With
 reclassification or accounting changes) rather than a forecasting
 miss; <code>outcome = "first"</code> removes most of that. Shares of GDP also
 move with revisions to GDP itself.</p>
+<p>The per-person series are in the dollars of a year that moves, so
+each forecast is scored only against an outcome in the same
+prices (<code>prices</code> says which). Outcomes from 2024-25 on are
+published only in later dollars, so forecasts in 2011-12 dollars
+for those years have no error.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other historical:
+<code><a href="ab_financial_statements.html">ab_financial_statements()</a></code>,
+<code><a href="ab_forecast_bands.html">ab_forecast_bands()</a></code>,
 <code><a href="ab_historical.html">ab_historical()</a></code>,
 <code><a href="ab_vintages.html">ab_vintages()</a></code></p></div>
     </div>

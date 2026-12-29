@@ -14,6 +14,8 @@
 
 - [How good are budget
   forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.md):
+- [What moves the budget: revisions, revenue, spending and the balance
+  sheet](https://charlescoverdale.github.io/ausbudget/articles/statements.md):
 - [Tracking the budget during the
   year](https://charlescoverdale.github.io/ausbudget/articles/tracking.md):
 - [Following the money: programs in the Portfolio Budget
