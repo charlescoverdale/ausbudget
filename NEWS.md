@@ -16,17 +16,13 @@
   Statements from 2007-08: operating statement, balance sheet and cash
   flow statement, for the general government sector and the whole of
   government.
-* `ab_forecast_bands()` puts ranges around an edition's forecasts from
-  the root mean squared error of past forecasts at each horizon, using
-  only outcomes published by the day the edition came out.
 * `ab_compare()` lines up two editions' results and returns each
   change.
 * `ab_real()` converts AUD figures to one year's prices with the CPI
   deflator Treasury uses for real growth; `ab_pct_gdp()` divides them by
   the nominal GDP each edition used.
 * New article, "What moves the budget", on the reconciliation, receipts
-  by head, expenses by function, the audited balance sheet and forecast
-  ranges.
+  by head, expenses by function and the audited balance sheet.
 
 ## Corrections to the data
 

@@ -24,7 +24,7 @@ The tables are on data.gov.au and budget.gov.au. Many are only in PDF or Word fi
 
 [readabs](https://CRAN.R-project.org/package=readabs) downloads statistics from the Australian Bureau of Statistics, and [readrba](https://CRAN.R-project.org/package=readrba) from the Reserve Bank. Neither covers the budget papers.
 
-`ausbudget` downloads nothing. The figures come with the package, so it works offline and gives the same answer on every computer. Each result says which file it came from.
+We built `ausbudget` to fill that gap. The figures come with the package, so it works offline and gives the same answer on every computer. Each result says which file it came from.
 
 ## Installation
 
@@ -109,7 +109,6 @@ These are the changes between the Budget and the latest MYEFO, in AUD million. A
 | `ab_historical()` | The historical tables, the longest from 1970-71: the cash balance, receipts, payments, net debt, net worth |
 | `ab_vintages()` | Every edition's forecast of one series, side by side |
 | `ab_forecast_errors()` | How far each forecast missed |
-| `ab_forecast_bands()` | A range around the latest forecasts, from past errors |
 | `ab_economy()` | Treasury's forecasts of GDP, prices, wages and unemployment |
 
 ### Inside the budget
@@ -145,13 +144,13 @@ These are the changes between the Budget and the latest MYEFO, in AUD million. A
 - **Units.** Amounts are in AUD million, except program spending (`ab_pbs()`), which is in AUD thousand. The `unit` column says which.
 - **The cash balance changed meaning.** It leaves out the Future Fund's net earnings up to 2019-20, and includes them from 2020-21.
 - **Monthly revenue and expenses leave out the GST up to 2006-07.** Those lines have names ending in `_excl_gst`, so that they are not joined to the later ones.
-- **Treasury publishes its own ranges** around the main forecasts, in the budget statement on forecasting performance. Use those where they cover what you need. `ab_forecast_bands()` is for the rest, and rests on fewer than ten past forecasts.
+- **Treasury publishes its own ranges** around the main forecasts, in the budget statement on forecasting performance.
 - **Program spending does not add up to total spending.** Some payments appear twice, for example when one department pays another.
 - **More reading:** [the budget in five charts](https://charlescoverdale.github.io/ausbudget/articles/budget.html), [how good are budget forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.html), [what moves the budget](https://charlescoverdale.github.io/ausbudget/articles/statements.html), and [getting started](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html).
 
 ## Academic references
 
-- Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R. and Willard, L. (2014). Estimates of uncertainty around Australian budget forecasts. *OECD Journal on Budgeting*, 13(3), 1-19. [doi:10.1787/budget-13-5jxvd4xlns7j](https://doi.org/10.1787/budget-13-5jxvd4xlns7j). Uses past forecast errors to put a range around budget forecasts, as `ab_forecast_bands()` does. The same authors' [Treasury working paper](https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts) is free to read.
+- Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R. and Willard, L. (2014). Estimates of uncertainty around Australian budget forecasts. *OECD Journal on Budgeting*, 13(3), 1-19. [doi:10.1787/budget-13-5jxvd4xlns7j](https://doi.org/10.1787/budget-13-5jxvd4xlns7j). Uses past forecast errors to put a range around budget forecasts. The same authors' [Treasury working paper](https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts) is free to read.
 - Ericsson, N. R. and Martinez, A. B. (2019). Evaluating government budget forecasts. In *The Palgrave Handbook of Government Budget Forecasting*, 37-69. [doi:10.1007/978-3-030-18195-6_3](https://doi.org/10.1007/978-3-030-18195-6_3). How to judge budget forecasts, with examples from the United States.
 - Australian Government. [Budget archive](https://archive.budget.gov.au/). The budget papers themselves.
 

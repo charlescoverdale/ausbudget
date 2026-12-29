@@ -53,7 +53,6 @@ reference:
       - ab_financial_statements
   - title: Analysis helpers
     contents:
-      - ab_forecast_bands
       - ab_compare
       - ab_real
       - ab_pct_gdp

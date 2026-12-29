@@ -15,7 +15,6 @@ Version: 0.1.0.9000. License: MIT.
 - [`ab_editions()`](https://charlescoverdale.github.io/ausbudget/reference/ab_editions.html): List the Budgets, MYEFOs and Final Budget Outcomes held
 - [`ab_expenses()`](https://charlescoverdale.github.io/ausbudget/reference/ab_expenses.html): Expenses by function of government
 - [`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.html): Audited outcomes: the Consolidated Financial Statements
-- [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.html): How uncertain is the latest forecast? Bands from past errors
 - [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.html): Forecast errors for a fiscal series
 - [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.html): Historical Australian Government fiscal data
 - [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.html): Monthly Financial Statements of the Australian Government

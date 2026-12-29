@@ -63,7 +63,6 @@ tail(bs)
 }
 \seealso{
 Other historical:
-\code{\link[=ab_forecast_bands]{ab_forecast_bands()}},
 \code{\link[=ab_forecast_errors]{ab_forecast_errors()}},
 \code{\link[=ab_historical]{ab_historical()}},
 \code{\link[=ab_vintages]{ab_vintages()}}

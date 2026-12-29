@@ -87,7 +87,6 @@ test_that("a per-person forecast is never scored in other prices", {
     # payments per person do not jump by half from one year to the next
     expect_lt(max(abs(e$error / e$outcome)), 0.35)
   }
-  expect_error(ab_forecast_bands("payments", unit = "aud_real_per_capita"), "not available")
   expect_error(
     ab_compare(
       ab_historical("real_per_capita", "fbo-2023-24"),
@@ -95,34 +94,6 @@ test_that("a per-person forecast is never scored in other prices", {
     ),
     "prices"
   )
-})
-
-# Ranges -----------------------------------------------------------------
-
-test_that("ranges use only what was known when the edition came out", {
-  b <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp", edition = "2023-24")
-  now <- b[b$level == 0.7 & b$horizon == 0L, ]
-  # Budgets 2017-18 to 2021-22 against outcomes published by 9 May 2023;
-  # 2022-23 had no outcome yet
-  ed <- ab_editions()
-  fc <- vapply(c("2017-18", "2018-19", "2019-20", "2020-21", "2021-22"), function(e) {
-    h <- ab_historical("cash", e)
-    h$value[h$series == "underlying_cash_balance" & h$unit == "pct_gdp" & h$year == e]
-  }, numeric(1))
-  # the October 2022 Budget is the last edition before that date with
-  # outcomes for all five years
-  h <- ab_historical("cash", "2022-23-oct")
-  h <- h[h$series == "underlying_cash_balance" & h$unit == "pct_gdp", ]
-  out <- h$value[match(names(fc), h$year)]
-  expect_lt(max(ed$released[ed$edition == "2022-23-oct"]), as.Date("2023-05-09"))
-  expect_equal(now$errors, 5L)
-  expect_equal(now$rmse, sqrt(mean((out - fc)^2)))
-  expect_equal(now$bias, mean(out - fc))
-  expect_equal(now$upper - now$forecast, stats::qnorm(0.85) * now$rmse, tolerance = 1e-6)
-  # nothing was known when the first edition came out
-  first <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp", edition = "2017-18")
-  expect_equal(unique(first$errors), 0L)
-  expect_true(all(is.na(first$upper)))
 })
 
 # Monthly statements -----------------------------------------------------

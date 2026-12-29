@@ -183,18 +183,17 @@ ab_forecast_errors <- function(series = "underlying_cash_balance",
   )
 }
 
-#' Match forecasts with the outcomes published by a given date
+#' Match forecasts with published outcomes
 #'
 #' @param v Output of `ab_vintages()`.
 #' @param s Its series, unit, table and sector.
 #' @param outcome `"latest"` or `"first"` published outcome.
-#' @param as_of Use only outcomes released on or before this date.
 #'
 #' The per-person table is in the dollars of a year that moves from one
 #' edition to the next, so a forecast is scored only against outcomes in
 #' the prices of the same year.
 #' @noRd
-ab_score <- function(v, s, outcome, as_of = NULL) {
+ab_score <- function(v, s, outcome) {
   spec <- ab_match_series(s$series, s$unit, s$table, s$sector)
   ed <- ab_bundle_get("editions")
   all <- ab_series_rows(spec, s$series, s$unit, s$sector)
@@ -203,7 +202,6 @@ ab_score <- function(v, s, outcome, as_of = NULL) {
   j <- match(act$edition, ed$edition)
   act$released <- ed$released[j]
   act$prices <- if (real) ed$prices[j] else rep("", nrow(act))
-  if (!is.null(as_of)) act <- act[act$released <= as_of, , drop = FALSE]
   ord <- as.numeric(act$released) * if (outcome == "latest") -1 else 1
   act <- act[order(act$year, act$prices, ord), , drop = FALSE]
   act <- act[!duplicated(act[, c("year", "prices")]), c("year", "prices", "value", "edition")]

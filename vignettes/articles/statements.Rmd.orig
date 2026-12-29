@@ -12,8 +12,7 @@ statements say why it moved and what is in it: each Budget and MYEFO
 reconciles its balance with the previous update, sets out receipts by
 head of revenue and, in a Budget, expenses by function. Each year the
 Department of Finance then publishes the audited accounts for the year
-just ended. This article uses all four, and ends with ranges around the
-latest forecasts.
+just ended. This article uses all four.
 
 ```{r data}
 library(ausbudget)
@@ -21,7 +20,6 @@ library(ausbudget)
 recon <- ab_reconciliation()
 latest_budget <- ab_expenses(editions = "budget")
 balance <- ab_financial_statements("balance", sector = "general_government")
-bands <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp")
 ```
 
 ## 1. Parameter changes give, policy decisions take
@@ -333,87 +331,4 @@ government, including the public corporations:
 nob <- ab_financial_statements("income", sector = "australian_government",
                                series = "net_operating_balance")
 tail(nob[, c("year", "value")], 4)
-```
-
-## 5. How wide the forecasts are
-
-```{r band-facts, include = FALSE}
-bd <- as.data.frame(bands)
-b_ed <- bd$edition[1]
-b_lab2 <- ed$label[ed$edition == b_ed]
-hist_ucb <- ab_historical("cash", edition = b_ed)
-hist_ucb <- as.data.frame(hist_ucb[hist_ucb$series == "underlying_cash_balance" &
-                                     hist_ucb$unit == "pct_gdp" & !hist_ucb$estimate &
-                                     hist_ucb$year >= "2006-07", c("year", "value")])
-first_fc <- min(bd$year)
-anchor <- hist_ucb[nrow(hist_ucb), ]
-fan <- function(l) {
-  x <- bd[bd$level == l, c("year", "lower", "upper")]
-  rbind(data.frame(year = anchor$year, lower = anchor$value, upper = anchor$value), x)
-}
-f70 <- fan(0.7)
-f90 <- fan(0.9)
-fc_line <- rbind(data.frame(year = anchor$year, value = anchor$value),
-                 data.frame(year = bd$year[bd$level == 0.9], value = bd$forecast[bd$level == 0.9]))
-all_years <- c(hist_ucb$year, bd$year[bd$level == 0.9])
-pos <- function(y) match(y, all_years)
-last <- bd[bd$level == 0.9 & bd$year == max(bd$year), ]
-# the same errors the bands use
-err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp", type = "myefo",
-                          outcome = "first")
-err <- err[err$released < ed$released[ed$edition == b_ed], ]
-stopifnot(all.equal(
-  as.vector(sqrt(tapply(err$error^2, err$horizon, mean))),
-  bd$rmse[bd$level == 0.9]
-))
-calm <- err[!err$year %in% c("2019-20", "2020-21"), ]
-rmse <- function(x) sqrt(mean(x^2))
-rm_all <- tapply(err$error, err$horizon, rmse)
-rm_calm <- tapply(calm$error, calm$horizon, rmse)
-h_max <- max(bd$horizon)
-```
-
-```{r bands, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Fan chart of the underlying cash balance in per cent of GDP: outcomes from 2006-07, then the %s forecasts with 70 and 90 per cent ranges from past MYEFO errors. For %s the 90 per cent range runs from %.1f to %.1f per cent of GDP.", b_lab2, last$year, last$lower, last$upper)}
-ggplot() +
-  geom_hline(yintercept = 0, colour = muted, linewidth = 0.3) +
-  geom_ribbon(data = f90, aes(pos(year), ymin = lower, ymax = upper), fill = accent, alpha = 0.15) +
-  geom_ribbon(data = f70, aes(pos(year), ymin = lower, ymax = upper), fill = accent, alpha = 0.25) +
-  geom_line(data = hist_ucb, aes(pos(year), value), colour = ink, linewidth = 1) +
-  geom_line(data = fc_line, aes(pos(year), value), colour = accent, linewidth = 1, linetype = "22") +
-  annotate("text", x = pos(last$year) + 0.3, y = c(last$upper, last$lower), hjust = 0, family = "Lato",
-           size = 3.1, colour = accent, label = minus(sprintf("%+.1f%%", c(last$upper, last$lower)))) +
-  annotate("text", x = pos(last$year) + 0.3, y = last$forecast, hjust = 0, family = "Lato",
-           size = 3.1, colour = accent, fontface = "bold", label = minus(sprintf("%+.1f%%", last$forecast))) +
-  scale_x_continuous(breaks = seq_along(all_years), labels = fy_axis(4)(all_years),
-                     expand = expansion(add = c(0.4, 2))) +
-  scale_y_continuous(labels = function(x) minus(paste0(x, "%"))) +
-  labs(
-    title = sprintf("For %s, a 90%% range runs from %s to %s of GDP", last$year,
-                    minus(sprintf("%.1f%%", last$lower)), minus(sprintf("%+.1f%%", last$upper))),
-    subtitle = wrap(sprintf(
-      "Underlying cash balance, per cent of GDP: outcomes (black) and the %s's forecasts (dashed), with 70 and 90 per cent ranges sized from the errors of earlier MYEFOs at each horizon.",
-      b_lab2)),
-    x = NULL, y = NULL,
-    caption = "Source: MYEFO historical tables and Final Budget Outcomes. ausbudget::ab_forecast_bands(\"underlying_cash_balance\", unit = \"pct_gdp\")."
-  ) +
-  theme_showcase() +
-  theme(panel.grid.major.x = element_blank())
-```
-
-`ab_forecast_bands()` takes the root mean squared error of past
-forecasts of the same kind at each horizon and assumes the errors are
-normal. Treasury publishes its own ranges for the balance, receipts,
-payments and GDP in each Budget, from the errors of Budgets back to the
-late 1990s; use those where you can. This record is short and includes
-the pandemic: leaving out the misses on
-2019-20 and 2020-21, the root mean squared error `r h_max` years out
-shrinks from
-`r sprintf("%.1f", rm_all[[as.character(h_max)]])` to
-`r sprintf("%.1f", rm_calm[[as.character(h_max)]])` points of GDP.
-Either way, a forecast deficit of
-`r sprintf("%.1f", -last$forecast)` per cent of GDP is consistent with
-a wide range of outcomes.
-
-```{r bands-table}
-bands[bands$level == 0.9, c("year", "horizon", "forecast", "errors", "rmse", "lower", "upper")]
 ```

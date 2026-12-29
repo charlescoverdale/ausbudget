@@ -10,8 +10,7 @@
 #' - [ab_historical()]: the eleven historical fiscal tables, from
 #'   1970-71, as published in any Budget, MYEFO or Final Budget Outcome
 #'   since 2017-18.
-#' - [ab_vintages()], [ab_forecast_errors()], [ab_forecast_bands()]: one
-#'   series as forecast by successive editions, and how far off each
+#' - [ab_vintages()], [ab_forecast_errors()]: one series as forecast by successive editions, and how far off each
 #'   forecast was.
 #' - [ab_economy()]: Treasury's economic forecasts.
 #' - [ab_reconciliation()], [ab_receipts()], [ab_expenses()]: what moved

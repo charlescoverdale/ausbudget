@@ -18,8 +18,7 @@ maintainer. \code{\link[=ab_data_info]{ab_data_info()}} shows what is held and h
 \item \code{\link[=ab_historical]{ab_historical()}}: the eleven historical fiscal tables, from
 1970-71, as published in any Budget, MYEFO or Final Budget Outcome
 since 2017-18.
-\item \code{\link[=ab_vintages]{ab_vintages()}}, \code{\link[=ab_forecast_errors]{ab_forecast_errors()}}, \code{\link[=ab_forecast_bands]{ab_forecast_bands()}}: one
-series as forecast by successive editions, and how far off each
+\item \code{\link[=ab_vintages]{ab_vintages()}}, \code{\link[=ab_forecast_errors]{ab_forecast_errors()}}: one series as forecast by successive editions, and how far off each
 forecast was.
 \item \code{\link[=ab_economy]{ab_economy()}}: Treasury's economic forecasts.
 \item \code{\link[=ab_reconciliation]{ab_reconciliation()}}, \code{\link[=ab_receipts]{ab_receipts()}}, \code{\link[=ab_expenses]{ab_expenses()}}: what moved

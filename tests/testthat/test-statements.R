@@ -207,16 +207,6 @@ test_that("ab_compare lines up two editions", {
   expect_error(ab_compare(ab_receipts("gst"), m), "more than one row")
 })
 
-test_that("ab_forecast_bands widen with the past errors", {
-  b <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp", edition = "budget")
-  expect_s3_class(b, "ab_tbl")
-  expect_setequal(unique(b$level), c(0.7, 0.9))
-  w <- b$upper - b$lower
-  expect_true(all(w[b$level == 0.9] > w[b$level == 0.7], na.rm = TRUE))
-  expect_true(all(b$errors >= 0))
-  expect_error(ab_forecast_bands(level = 1.5), "between 0 and 1")
-})
-
 test_that("the Consolidated Financial Statements are bundled", {
   fs <- ab_financial_statements("income", series = "net_operating_balance")
   expect_equal(min(fs$year), "2007-08")

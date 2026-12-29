@@ -133,16 +133,10 @@ ab_pct_gdp(health)[, c("year", "value", "unit")]
 ab_real(health)[, c("year", "value", "prices")]
 ```
 
-`ab_compare()` shows what changed between two editions, and
-`ab_forecast_bands()` puts ranges around the latest forecasts from the
-size of past misses. Treasury publishes its own ranges for the main
-aggregates in each Budget, from a record going back to the late 1990s;
-prefer those where they exist.
-
-```{r}
-ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp",
-                  level = 0.9)[, c("year", "forecast", "errors", "lower", "upper")]
-```
+`ab_compare()` shows what changed between two editions. For the range
+around a forecast, use the confidence intervals that Treasury publishes in
+each Budget, from a record of past errors that goes back to the late
+1990s.
 
 ## Audited outcomes
 
