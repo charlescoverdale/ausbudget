@@ -5,18 +5,18 @@
 # ausbudget
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/charlescoverdale/ausbudget/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ausbudget/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![R-CMD-check](https://github.com/charlescoverdale/ausbudget/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ausbudget/actions/workflows/R-CMD-check.yaml) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-**ausbudget** has the Australian Government's budget figures in tidy tables: what each budget forecast, and what happened.
+**This package is experimental.** The tables are checked against the budget papers, but the functions may still change.
 
-## A budget is three documents a year, and they don't line up
+The Australian Government's budget figures as data frames: what each budget forecast, and what happened.
 
-The Australian Government reports on its finances again and again. The Budget sets out its plans, normally in May. The Mid-Year Economic and Fiscal Outlook (MYEFO) updates them around December. The Final Budget Outcome says how the year turned out. The Budget and the MYEFO both forecast the years ahead, so the same year is forecast many times before the result is known.
+## About the data
 
-That makes some simple questions hard to answer. Was the last deficit bigger than expected? How good are Treasury's forecasts? How much of a change came from new policy, and how much from the economy? The tables are spread over data.gov.au and budget.gov.au, many of them only as PDF or Word files, and their names, numbers and layouts change from one edition to the next.
+The Australian Government publishes three main reports on its finances each year. The Budget sets out its plans, normally in May. The Mid-Year Economic and Fiscal Outlook (MYEFO) updates them around December. The Final Budget Outcome gives the results for the year. The Budget and the MYEFO both forecast several years ahead, so each year is forecast many times.
 
-`ausbudget` puts the main tables from every Budget, MYEFO and Final Budget Outcome since 2017-18 in one place, with the same columns for every edition:
+The tables are on data.gov.au and budget.gov.au. Many are only in PDF or Word files, and the layout changes between editions. `ausbudget` has the main tables from every Budget, MYEFO and Final Budget Outcome since 2017-18, with the same columns for each. You can use it to compare forecasts with results, or one budget with the next.
 
 ![Each budget's forecast of the underlying cash balance against the outcome](man/figures/README-hero.png)
 
