@@ -71,7 +71,6 @@ the budget year itself.
 
 Other historical:
 [`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.md),
-[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md),
 [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md),
 [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md)
 

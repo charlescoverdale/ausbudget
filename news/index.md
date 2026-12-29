@@ -21,10 +21,6 @@
   returns the audited Consolidated Financial Statements from 2007-08:
   operating statement, balance sheet and cash flow statement, for the
   general government sector and the whole of government.
-- [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
-  puts ranges around an edition’s forecasts from the root mean squared
-  error of past forecasts at each horizon, using only outcomes published
-  by the day the edition came out.
 - [`ab_compare()`](https://charlescoverdale.github.io/ausbudget/reference/ab_compare.md)
   lines up two editions’ results and returns each change.
 - [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md)
@@ -33,8 +29,7 @@
   [`ab_pct_gdp()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pct_gdp.md)
   divides them by the nominal GDP each edition used.
 - New article, “What moves the budget”, on the reconciliation, receipts
-  by head, expenses by function, the audited balance sheet and forecast
-  ranges.
+  by head, expenses by function and the audited balance sheet.
 
 ### Corrections to the data
 

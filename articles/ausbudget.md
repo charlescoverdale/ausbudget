@@ -290,28 +290,9 @@ ab_real(health)[, c("year", "value", "prices")]
 ```
 
 [`ab_compare()`](https://charlescoverdale.github.io/ausbudget/reference/ab_compare.md)
-shows what changed between two editions, and
-[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
-puts ranges around the latest forecasts from the size of past misses.
-Treasury publishes its own ranges for the main aggregates in each
-Budget, from a record going back to the late 1990s; prefer those where
-they exist.
-
-``` r
-
-ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp",
-                  level = 0.9)[, c("year", "forecast", "errors", "lower", "upper")]
-#> # ausbudget: Forecast bands: underlying_cash_balance (pct_gdp), MYEFO 2026-27, from past myefo errors
-#> # Source:    https://data.gov.au/data/dataset/863c394c-a26c-4340-896b-a26b18af476d/resource/d17e078c-8e89-4331-90ef-8f5d81b50559/download/budget-paper-no.1-tables.zip and 22 more (see ab_data_info())
-#> # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International
-#> # Updated:   2026-12-11
-#> # Rows: 4  Columns: 5
-#>      year forecast errors     lower    upper
-#> 1 2026-27     -0.8      8 -4.652260 3.052260
-#> 2 2027-28     -1.1      7 -7.671479 5.471479
-#> 3 2028-29     -1.4      6 -8.541393 5.741393
-#> 4 2029-30     -0.9      5 -7.113542 5.313542
-```
+shows what changed between two editions. For the range around a
+forecast, use the confidence intervals that Treasury publishes in each
+Budget, from a record of past errors that goes back to the late 1990s.
 
 ## Audited outcomes
 

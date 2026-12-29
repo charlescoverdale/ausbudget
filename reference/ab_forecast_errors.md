@@ -95,7 +95,6 @@ They are no more exact.
 
 Other historical:
 [`ab_financial_statements()`](https://charlescoverdale.github.io/ausbudget/reference/ab_financial_statements.md),
-[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md),
 [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md),
 [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md)
 

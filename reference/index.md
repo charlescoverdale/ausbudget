@@ -41,8 +41,6 @@
 
 ## Analysis helpers
 
-- [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
-  : How uncertain is the latest forecast? Bands from past errors
 - [`ab_compare()`](https://charlescoverdale.github.io/ausbudget/reference/ab_compare.md)
   : What changed between two editions
 - [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md)

@@ -1,27 +1,25 @@
 # ausbudget
 
-**ausbudget** has the Australian Government’s budget figures in tidy
-tables: what each budget forecast, and what happened.
+**This package is experimental.** The tables are checked against the
+budget papers, but the functions may still change.
 
-## A budget is three documents a year, and they don’t line up
+The Australian Government’s budget figures as data frames: what each
+budget forecast, and what happened.
 
-The Australian Government reports on its finances again and again. The
-Budget sets out its plans, normally in May. The Mid-Year Economic and
-Fiscal Outlook (MYEFO) updates them around December. The Final Budget
-Outcome says how the year turned out. The Budget and the MYEFO both
-forecast the years ahead, so the same year is forecast many times before
-the result is known.
+## About the data
 
-That makes some simple questions hard to answer. Was the last deficit
-bigger than expected? How good are Treasury’s forecasts? How much of a
-change came from new policy, and how much from the economy? The tables
-are spread over data.gov.au and budget.gov.au, many of them only as PDF
-or Word files, and their names, numbers and layouts change from one
-edition to the next.
+The Australian Government publishes three main reports on its finances
+each year. The Budget sets out its plans, normally in May. The Mid-Year
+Economic and Fiscal Outlook (MYEFO) updates them around December. The
+Final Budget Outcome gives the results for the year. The Budget and the
+MYEFO both forecast several years ahead, so each year is forecast many
+times.
 
-`ausbudget` puts the main tables from every Budget, MYEFO and Final
-Budget Outcome since 2017-18 in one place, with the same columns for
-every edition:
+The tables are on data.gov.au and budget.gov.au. Many are only in PDF or
+Word files, and the layout changes between editions. `ausbudget` has the
+main tables from every Budget, MYEFO and Final Budget Outcome since
+2017-18, with the same columns for each. You can use it to compare
+forecasts with results, or one budget with the next.
 
 ![Each budget’s forecast of the underlying cash balance against the
 outcome](reference/figures/README-hero.png)
@@ -36,9 +34,9 @@ statistics from the Australian Bureau of Statistics, and
 [readrba](https://CRAN.R-project.org/package=readrba) from the Reserve
 Bank. Neither covers the budget papers.
 
-`ausbudget` downloads nothing. The figures come with the package, so it
-works offline and gives the same answer on every computer. Each result
-says which file it came from.
+We built `ausbudget` to fill that gap. The figures come with the
+package, so it works offline and gives the same answer on every
+computer. Each result says which file it came from.
 
 ## Installation
 
@@ -135,7 +133,6 @@ balance and other changes took away more.
 | [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md) | The historical tables, the longest from 1970-71: the cash balance, receipts, payments, net debt, net worth |
 | [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md) | Every edition’s forecast of one series, side by side |
 | [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md) | How far each forecast missed |
-| [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md) | A range around the latest forecasts, from past errors |
 | [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md) | Treasury’s forecasts of GDP, prices, wages and unemployment |
 
 ### Inside the budget
@@ -183,10 +180,7 @@ balance and other changes took away more.
   Those lines have names ending in `_excl_gst`, so that they are not
   joined to the later ones.
 - **Treasury publishes its own ranges** around the main forecasts, in
-  the budget statement on forecasting performance. Use those where they
-  cover what you need.
-  [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
-  is for the rest, and rests on fewer than ten past forecasts.
+  the budget statement on forecasting performance.
 - **Program spending does not add up to total spending.** Some payments
   appear twice, for example when one department pays another.
 - **More reading:** [the budget in five
@@ -204,9 +198,8 @@ balance and other changes took away more.
   and Willard, L. (2014). Estimates of uncertainty around Australian
   budget forecasts. *OECD Journal on Budgeting*, 13(3), 1-19.
   [doi:10.1787/budget-13-5jxvd4xlns7j](https://doi.org/10.1787/budget-13-5jxvd4xlns7j).
-  Uses past forecast errors to put a range around budget forecasts, as
-  [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
-  does. The same authors’ [Treasury working
+  Uses past forecast errors to put a range around budget forecasts. The
+  same authors’ [Treasury working
   paper](https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts)
   is free to read.
 - Ericsson, N. R. and Martinez, A. B. (2019). Evaluating government

@@ -18,8 +18,7 @@ shows what is held and how recent it is.
   Budget, MYEFO or Final Budget Outcome since 2017-18.
 
 - [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md),
-  [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md),
-  [`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md):
+  [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md):
   one series as forecast by successive editions, and how far off each
   forecast was.
 

@@ -58,13 +58,13 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><strong>ausbudget</strong> has the Australian Government’s budget figures in tidy tables: what each budget forecast, and what happened.</p>
+<p><strong>This package is experimental.</strong> The tables are checked against the budget papers, but the functions may still change.</p>
+<p>The Australian Government’s budget figures as data frames: what each budget forecast, and what happened.</p>
 <div class="section level2">
-<h2 id="a-budget-is-three-documents-a-year-and-they-dont-line-up">A budget is three documents a year, and they don’t line up<a class="anchor" aria-label="anchor" href="#a-budget-is-three-documents-a-year-and-they-dont-line-up"></a>
+<h2 id="about-the-data">About the data<a class="anchor" aria-label="anchor" href="#about-the-data"></a>
 </h2>
-<p>The Australian Government reports on its finances again and again. The Budget sets out its plans, normally in May. The Mid-Year Economic and Fiscal Outlook (MYEFO) updates them around December. The Final Budget Outcome says how the year turned out. The Budget and the MYEFO both forecast the years ahead, so the same year is forecast many times before the result is known.</p>
-<p>That makes some simple questions hard to answer. Was the last deficit bigger than expected? How good are Treasury’s forecasts? How much of a change came from new policy, and how much from the economy? The tables are spread over data.gov.au and budget.gov.au, many of them only as PDF or Word files, and their names, numbers and layouts change from one edition to the next.</p>
-<p><code>ausbudget</code> puts the main tables from every Budget, MYEFO and Final Budget Outcome since 2017-18 in one place, with the same columns for every edition:</p>
+<p>The Australian Government publishes three main reports on its finances each year. The Budget sets out its plans, normally in May. The Mid-Year Economic and Fiscal Outlook (MYEFO) updates them around December. The Final Budget Outcome gives the results for the year. The Budget and the MYEFO both forecast several years ahead, so each year is forecast many times.</p>
+<p>The tables are on data.gov.au and budget.gov.au. Many are only in PDF or Word files, and the layout changes between editions. <code>ausbudget</code> has the main tables from every Budget, MYEFO and Final Budget Outcome since 2017-18, with the same columns for each. You can use it to compare forecasts with results, or one budget with the next.</p>
 <div class="float">
 <img src="reference/figures/README-hero.png" alt="Each budget’s forecast of the underlying cash balance against the outcome"><div class="figcaption">Each budget’s forecast of the underlying cash balance against the outcome</div>
 </div>
@@ -73,7 +73,7 @@
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
 </h2>
 <p><a href="https://CRAN.R-project.org/package=readabs" class="external-link">readabs</a> downloads statistics from the Australian Bureau of Statistics, and <a href="https://CRAN.R-project.org/package=readrba" class="external-link">readrba</a> from the Reserve Bank. Neither covers the budget papers.</p>
-<p><code>ausbudget</code> downloads nothing. The figures come with the package, so it works offline and gives the same answer on every computer. Each result says which file it came from.</p>
+<p>We built <code>ausbudget</code> to fill that gap. The figures come with the package, so it works offline and gives the same answer on every computer. Each result says which file it came from.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -171,10 +171,6 @@
 <tr>
 <td><code><a href="reference/ab_forecast_errors.html">ab_forecast_errors()</a></code></td>
 <td>How far each forecast missed</td>
-</tr>
-<tr>
-<td><code><a href="reference/ab_forecast_bands.html">ab_forecast_bands()</a></code></td>
-<td>A range around the latest forecasts, from past errors</td>
 </tr>
 <tr>
 <td><code><a href="reference/ab_economy.html">ab_economy()</a></code></td>
@@ -292,7 +288,7 @@
 <li>
 <strong>Monthly revenue and expenses leave out the GST up to 2006-07.</strong> Those lines have names ending in <code>_excl_gst</code>, so that they are not joined to the later ones.</li>
 <li>
-<strong>Treasury publishes its own ranges</strong> around the main forecasts, in the budget statement on forecasting performance. Use those where they cover what you need. <code><a href="reference/ab_forecast_bands.html">ab_forecast_bands()</a></code> is for the rest, and rests on fewer than ten past forecasts.</li>
+<strong>Treasury publishes its own ranges</strong> around the main forecasts, in the budget statement on forecasting performance.</li>
 <li>
 <strong>Program spending does not add up to total spending.</strong> Some payments appear twice, for example when one department pays another.</li>
 <li>
@@ -304,7 +300,7 @@
 <h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
 <ul>
-<li>Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R. and Willard, L. (2014). Estimates of uncertainty around Australian budget forecasts. <em>OECD Journal on Budgeting</em>, 13(3), 1-19. <a href="https://doi.org/10.1787/budget-13-5jxvd4xlns7j" class="external-link">doi:10.1787/budget-13-5jxvd4xlns7j</a>. Uses past forecast errors to put a range around budget forecasts, as <code><a href="reference/ab_forecast_bands.html">ab_forecast_bands()</a></code> does. The same authors’ <a href="https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts" class="external-link">Treasury working paper</a> is free to read.</li>
+<li>Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R. and Willard, L. (2014). Estimates of uncertainty around Australian budget forecasts. <em>OECD Journal on Budgeting</em>, 13(3), 1-19. <a href="https://doi.org/10.1787/budget-13-5jxvd4xlns7j" class="external-link">doi:10.1787/budget-13-5jxvd4xlns7j</a>. Uses past forecast errors to put a range around budget forecasts. The same authors’ <a href="https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts" class="external-link">Treasury working paper</a> is free to read.</li>
 <li>Ericsson, N. R. and Martinez, A. B. (2019). Evaluating government budget forecasts. In <em>The Palgrave Handbook of Government Budget Forecasting</em>, 37-69. <a href="https://doi.org/10.1007/978-3-030-18195-6_3" class="external-link">doi:10.1007/978-3-030-18195-6_3</a>. How to judge budget forecasts, with examples from the United States.</li>
 <li>Australian Government. <a href="https://archive.budget.gov.au/" class="external-link">Budget archive</a>. The budget papers themselves.</li>
 </ul>
@@ -393,6 +389,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/charlescoverdale/ausbudget/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/ausbudget/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
 </ul>
 </div>

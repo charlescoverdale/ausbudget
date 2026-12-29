@@ -62,7 +62,6 @@ example leases replace other borrowings from 2019-20.
 ## See also
 
 Other historical:
-[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md),
 [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md),
 [`ab_historical()`](https://charlescoverdale.github.io/ausbudget/reference/ab_historical.md),
 [`ab_vintages()`](https://charlescoverdale.github.io/ausbudget/reference/ab_vintages.md)

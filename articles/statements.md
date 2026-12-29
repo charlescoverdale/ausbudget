@@ -5,8 +5,7 @@ statements say why it moved and what is in it: each Budget and MYEFO
 reconciles its balance with the previous update, sets out receipts by
 head of revenue and, in a Budget, expenses by function. Each year the
 Department of Finance then publishes the audited accounts for the year
-just ended. This article uses all four, and ends with ranges around the
-latest forecasts.
+just ended. This article uses all four.
 
 ``` r
 
@@ -15,7 +14,6 @@ library(ausbudget)
 recon <- ab_reconciliation()
 latest_budget <- ab_expenses(editions = "budget")
 balance <- ab_financial_statements("balance", sector = "general_government")
-bands <- ab_forecast_bands("underlying_cash_balance", unit = "pct_gdp")
 ```
 
 ## 1. Parameter changes give, policy decisions take
@@ -159,36 +157,4 @@ tail(nob[, c("year", "value")], 4)
 #> 17 2023-24  10076
 #> 18 2024-25 -40924
 #> 19 2025-26 -38492
-```
-
-## 5. How wide the forecasts are
-
-![Fan chart of the underlying cash balance in per cent of GDP: outcomes
-from 2006-07, then the 2026-27 MYEFO forecasts with 70 and 90 per cent
-ranges from past MYEFO errors. For 2029-30 the 90 per cent range runs
-from -7.1 to 5.3 per cent of GDP.](figures/statements-bands-1.png)
-
-[`ab_forecast_bands()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_bands.md)
-takes the root mean squared error of past forecasts of the same kind at
-each horizon and assumes the errors are normal. Treasury publishes its
-own ranges for the balance, receipts, payments and GDP in each Budget,
-from the errors of Budgets back to the late 1990s; use those where you
-can. This record is short and includes the pandemic: leaving out the
-misses on 2019-20 and 2020-21, the root mean squared error 3 years out
-shrinks from 3.8 to 2.4 points of GDP. Either way, a forecast deficit of
-0.9 per cent of GDP is consistent with a wide range of outcomes.
-
-``` r
-
-bands[bands$level == 0.9, c("year", "horizon", "forecast", "errors", "rmse", "lower", "upper")]
-#> # ausbudget: Forecast bands: underlying_cash_balance (pct_gdp), MYEFO 2026-27, from past myefo errors
-#> # Source:    https://data.gov.au/data/dataset/863c394c-a26c-4340-896b-a26b18af476d/resource/d17e078c-8e89-4331-90ef-8f5d81b50559/download/budget-paper-no.1-tables.zip and 22 more (see ab_data_info())
-#> # Licence:   Creative Commons Attribution 3.0 Australia; Creative Commons Attribution 4.0 International
-#> # Updated:   2026-12-11
-#> # Rows: 4  Columns: 7
-#>      year horizon forecast errors     rmse     lower    upper
-#> 2 2026-27       0     -0.8      8 2.342008 -4.652260 3.052260
-#> 4 2027-28       1     -1.1      7 3.995176 -7.671479 5.471479
-#> 6 2028-29       2     -1.4      6 4.341659 -8.541393 5.741393
-#> 8 2029-30       3     -0.9      5 3.777565 -7.113542 5.313542
 ```
