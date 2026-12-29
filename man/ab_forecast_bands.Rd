@@ -31,7 +31,7 @@ from \code{\link[=ab_editions]{ab_editions()}}, a year, or \code{"latest"} (defa
 or \code{"myefo"} for the most recent of that kind. Its past errors come
 from editions of the same kind.}
 
-\item{level}{Coverage of each band, between 0 and 1. Default
+\item{level}{Nominal coverage of each band, between 0 and 1. Default
 \code{c(0.7, 0.9)}.}
 
 \item{outcome}{\code{"first"} (default) scores past forecasts against the
@@ -66,8 +66,11 @@ It has far less to go on: the package holds Budgets and MYEFOs from
 2017-18, so each horizon rests on fewer than ten past forecasts,
 and the longest horizons on the fewest. The pandemic years produced
 the largest misses and dominate the errors. Read the bands as a
-guide to the size of past misses, not as probabilities. Bands are
-\code{NA} where fewer than two past errors exist.
+guide to the size of past misses, not as probabilities. So few
+errors also make the bands too narrow: even if the errors were
+normal, a 90 per cent band would hold the outcome about 84 per cent
+of the time with five past errors, and 87 per cent with nine. Bands
+are \code{NA} where fewer than two past errors exist.
 
 The per-person series are in the dollars of a year that moves, so
 past errors and the forecast are often in different prices; they

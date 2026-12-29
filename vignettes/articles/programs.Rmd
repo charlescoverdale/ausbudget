@@ -36,15 +36,18 @@ admin <- subset(pbs, expense_type == "Administered expenses" &
 
 
 
-<img src="figures/programs-ndis-1.png" alt="Line chart of each budget&#39;s estimates of NDIS program expenses, AUD billion. The 2025-26 Budget expected AUD 45.0 billion for 2027-28; the 2026-27 Budget expects AUD 41.1 billion." width="100%" />
+<img src="figures/programs-ndis-1.png" alt="Line chart of each budget&#39;s estimates of Commonwealth payments to the NDIS, AUD billion. The 2025-26 Budget expected AUD 45.0 billion for 2027-28; the 2026-27 Budget expects AUD 41.1 billion." width="100%" />
 
-Each line is one budget's view of the scheme. Before 2026-27,
+Each line is what one budget expected the Commonwealth to pay into the
+scheme. The states and territories pay in too: Budget Paper No. 1 for
+2026-27, which counts their share, puts the whole program at AUD 56.1
+billion that year (Table 6.9.2). Before 2026-27,
 6 of 8 budgets raised the estimates they inherited.
 The 2026-27 Budget puts 2027-28 at AUD 41.1 billion, AUD
 3.9 billion below what the 2025-26 Budget
-expected, and has the scheme growing by
-−1 per cent across its estimates
-against 24 per cent a year earlier. The
+expected. From its own year to the last of its estimates it has the
+payments change by −1 per cent, where
+the 2025-26 Budget had +24 per cent. The
 2025-26 Budget lists the program under Social Services and the 2026-27
 Budget under Health, Disability and Ageing, so matching on the program
 name, not the entity, keeps the series whole.

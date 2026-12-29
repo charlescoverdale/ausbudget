@@ -263,7 +263,7 @@ ab_forecast_bands(
 - `table`: Table key holding the series. Default `NULL` finds it: the cash table (table 1) if it holds the series in that unit, otherwise the one table that does.
 - `sector`: Institutional sector. Default `"general_government"`.
 - `edition`: The edition whose forecasts to band: an identifier from `ab_editions()`, a year, or `"latest"` (default), `"budget"` or `"myefo"` for the most recent of that kind. Its past errors come from editions of the same kind.
-- `level`: Coverage of each band, between 0 and 1. Default `c(0.7, 0.9)`.
+- `level`: Nominal coverage of each band, between 0 and 1. Default `c(0.7, 0.9)`.
 - `outcome`: `"first"` (default) scores past forecasts against the first published outcome, normally the Final Budget Outcome, which leaves out later reclassifications; `"latest"` against the latest.
 
 **Returns**
@@ -333,7 +333,7 @@ first <- ab_forecast_errors("receipts", unit = "aud_m", outcome = "first")
 
 **Historical Australian Government fiscal data**
 
-Returns one of the eleven historical tables ("Historical Australian Government Data") as a tidy long data frame, as published in any Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget Outcome (FBO) since 2017-18. The same call works across editions: the tables sit in Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E and FBO Appendix B, and are chosen by what they measure. The tables are bundled with the package, so no internet connection is needed; `ab_data_info()` shows where each came from.
+Returns one of the eleven historical tables ("Historical Australian Government Data") as a tidy long data frame, as published in any Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget Outcome (FBO) since 2017-18. The same call works across editions: the tables sit in Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix D or E and FBO Appendix B, and are chosen by what they measure. The tables are bundled with the package, so no internet connection is needed; `ab_data_info()` shows where each came from.
 
 **Usage**
 
@@ -575,7 +575,7 @@ An `ab_tbl` data frame, in AUD million, with columns `edition`, `type` (`"budget
 - `policy_receipts, policy_payments`: The effect of policy decisions on receipts and on payments.
 - `policy_total`: Their effect on the underlying cash balance.
 - `parameter_receipts, parameter_payments`: The effect of parameter and other variations on receipts and on payments.
-- `parameter_net_future_fund_earnings`: The effect on net Future Fund earnings, which the balance excluded until 2020-21 (editions to the 2019-20 Budget only).
+- `parameter_net_future_fund_earnings`: The effect on net Future Fund earnings, which the balance excluded until 2020-21 (editions to the 2019-20 MYEFO only).
 - `parameter_total`: Their effect on the underlying cash balance.
 - `end_balance`: The edition's own estimate of the underlying cash balance.
 
@@ -597,7 +597,7 @@ tapply(x$value, list(x$edition, x$series), sum)
 
 **List the historical tables**
 
-The historical Australian Government data published with every Budget (Budget Paper No. 1 Statement 10 or 11), MYEFO (Appendix E) and Final Budget Outcome (Appendix B) has carried the same eleven tables, in the same order, since 2017-18. ausbudget names each table by what it measures.
+The historical Australian Government data published with every Budget (Budget Paper No. 1 Statement 10 or 11), MYEFO (Appendix D or E) and Final Budget Outcome (Appendix B) has carried the same eleven tables, in the same order, since 2017-18. ausbudget names each table by what it measures.
 
 **Usage**
 

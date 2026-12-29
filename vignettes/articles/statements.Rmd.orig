@@ -55,6 +55,7 @@ s21 <- r[r$released >= ed$released[ed$edition == "2021-22"], ]
 par_rec <- sum(s21$value[s21$series == "parameter_receipts"]) / 1000
 par_pay <- sum(s21$value[s21$series == "parameter_payments"]) / 1000
 pol_pay <- sum(s21$value[s21$series == "policy_payments"]) / 1000
+pol_rec <- sum(s21$value[s21$series == "policy_receipts"]) / 1000
 missing_from <- unique(r$from[grepl("PEFO", r$from)])
 lab_pos <- data.frame(
   released = max(path$released) + 40, cum = v_end,
@@ -106,8 +107,9 @@ AUD `r bn(par_since, 0)` billion: receipts upgrades of
 AUD `r bn(par_rec, 0)` billion less AUD `r bn(par_pay, 0)` billion of
 higher payments. Policy decisions used
 AUD `r bn(-pol_since, 0)` billion of it, or
-`r sprintf("%.0f", 100 * -pol_since / par_since)` per cent, nearly all
-on the payments side (AUD `r bn(pol_pay, 0)` billion).
+`r sprintf("%.0f", 100 * -pol_since / par_since)` per cent: they added
+AUD `r bn(pol_pay, 0)` billion to payments and
+AUD `r bn(pol_rec, 0)` billion to receipts.
 
 ```{r recon-table}
 r <- ab_reconciliation(editions = "latest")

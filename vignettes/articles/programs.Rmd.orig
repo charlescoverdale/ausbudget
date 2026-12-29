@@ -72,15 +72,15 @@ ends <- ends[ends$role != "other", ]
 dots <- ndis[ndis$role != "other" & ndis$year == target, ]
 flat <- abs(g_path) < 5
 title_ndis <- if (flat) {
-  sprintf("The %s Budget holds NDIS spending at about AUD %.0f billion a year",
+  sprintf("The %s Budget holds Commonwealth NDIS payments at about AUD %.0f billion",
           budget, mean(path$value))
 } else {
-  sprintf("The %s Budget has NDIS spending growing %.0f%% by %s",
+  sprintf("The %s Budget has Commonwealth NDIS payments growing %.0f%% by %s",
           budget, g_path, path$year[nrow(path)])
 }
 ```
 
-```{r ndis, echo = FALSE, fig.height = 5, fig.alt = sprintf("Line chart of each budget's estimates of NDIS program expenses, AUD billion. The %s Budget expected AUD %.1f billion for %s; the %s Budget expects AUD %.1f billion.", prev, prev_v, target, budget, now_v)}
+```{r ndis, echo = FALSE, fig.height = 5, fig.alt = sprintf("Line chart of each budget's estimates of Commonwealth payments to the NDIS, AUD billion. The %s Budget expected AUD %.1f billion for %s; the %s Budget expects AUD %.1f billion.", prev, prev_v, target, budget, now_v)}
 ggplot(ndis, aes(year, value, group = budget)) +
   geom_line(aes(colour = role, linewidth = role)) +
   geom_point(data = dots, aes(colour = role), size = 2.2) +
@@ -93,7 +93,7 @@ ggplot(ndis, aes(year, value, group = budget)) +
   labs(
     title = title_ndis,
     subtitle = wrap(sprintf(
-      "National Disability Insurance Scheme program expenses, AUD billion, one line per budget since %s. For %s, the %s Budget expected AUD %.1f billion; the %s Budget expects AUD %.1f billion.",
+      "Commonwealth payments to the National Disability Insurance Scheme, AUD billion, one line per budget since %s; the states' share is not included. For %s, the %s Budget expected AUD %.1f billion; the %s Budget expects AUD %.1f billion.",
       min(ndis$budget), target, prev, prev_v, budget, now_v)),
     x = NULL, y = NULL,
     caption = "Source: Portfolio Budget Statements program expense line items via data.gov.au. ausbudget::ab_pbs()."
@@ -101,13 +101,16 @@ ggplot(ndis, aes(year, value, group = budget)) +
   theme_showcase()
 ```
 
-Each line is one budget's view of the scheme. Before `r budget`,
+Each line is what one budget expected the Commonwealth to pay into the
+scheme. The states and territories pay in too: Budget Paper No. 1 for
+2026-27, which counts their share, puts the whole program at AUD 56.1
+billion that year (Table 6.9.2). Before `r budget`,
 `r n_up` of `r n_pairs` budgets raised the estimates they inherited.
 The `r budget` Budget puts `r target` at AUD `r bn(now_v)` billion, AUD
 `r bn(prev_v - now_v)` billion below what the `r prev` Budget
-expected, and has the scheme growing by
-`r minus(sprintf("%+.0f", g_path))` per cent across its estimates
-against `r sprintf("%.0f", g_prev)` per cent a year earlier. The
+expected. From its own year to the last of its estimates it has the
+payments change by `r minus(sprintf("%+.0f", g_path))` per cent, where
+the `r prev` Budget had `r sprintf("%+.0f", g_prev)` per cent. The
 2025-26 Budget lists the program under Social Services and the 2026-27
 Budget under Health, Disability and Ageing, so matching on the program
 name, not the entity, keeps the series whole.

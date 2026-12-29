@@ -252,7 +252,7 @@ test_that("Portfolio Budget Statements line items reach back to 2014-15", {
   p <- ab_pbs(2014)
   expect_equal(unique(p$budget), "2014-15")
   expect_gt(nrow(p), 1000)
-  expect_error(ab_pbs("2013-14"), "Unknown budget")
+  expect_error(ab_pbs("2013-14"), "2014-15", class = "ab_not_published")
 })
 
 test_that("conversions take the unit from the data, never from a guess", {

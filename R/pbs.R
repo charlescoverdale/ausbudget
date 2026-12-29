@@ -84,8 +84,7 @@ ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
   if (stage == "budget") {
     id <- as.character(budget)
     if (length(id) == 1L && !is.na(id)) id <- ab_year_edition(id)
-    # Budgets before 2017-18 are held for their line items alone
-    if (!(length(id) == 1L && id %in% setdiff(have, ab_runtime_registry()$budget))) {
+    if (length(id) != 1L || is.na(id) || identical(tolower(id), "latest")) {
       id <- ab_match_budget(budget)$budget
     }
     label <- paste("Portfolio Budget Statements", id)

@@ -150,8 +150,8 @@ ggplot() +
 Net debt is a stock, so a run of better-than-expected deficits
 accumulates. The pandemic budgets braced for net debt as high as
 `r sprintf("%.1f", max(paths$value[paths$group == "pandemic"]))` per
-cent of GDP; it peaked at
-`r sprintf("%.1f", max(outcome$value))` per cent.
+cent of GDP; it peaked at `r sprintf("%.1f", max(outcome$value))` per
+cent, as the latest Final Budget Outcome measures it.
 
 ## 3. Where the budget-year miss came from
 
@@ -246,7 +246,7 @@ ggplot(mm) +
       "Error on the underlying cash balance for the year a Budget is delivered for, at the Budget and at the MYEFO that December, percentage points of GDP (outcome minus forecast). The MYEFO was at least as close in %d of %d years. There was no MYEFO in 2022-23, which had two Budgets.",
       n_better, nrow(mm))),
     x = NULL, y = NULL,
-    caption = "Source: Budget Paper No. 1, MYEFO Appendix E and Final Budget Outcomes. ausbudget::ab_forecast_errors(type = \"myefo\")."
+    caption = "Source: Budget Paper No. 1, MYEFO Appendix D or E and Final Budget Outcomes. ausbudget::ab_forecast_errors(type = \"myefo\")."
   ) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())

@@ -29,7 +29,7 @@ decisions on receipts and on payments.}
 parameter and other variations on receipts and on payments.}
 \item{parameter_net_future_fund_earnings}{The effect on net
 Future Fund earnings, which the balance excluded until
-2020-21 (editions to the 2019-20 Budget only).}
+2020-21 (editions to the 2019-20 MYEFO only).}
 \item{parameter_total}{Their effect on the underlying cash
 balance.}
 \item{end_balance}{The edition's own estimate of the underlying

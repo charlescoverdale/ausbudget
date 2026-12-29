@@ -44,7 +44,8 @@ Government Data") as a tidy long data frame, as published in any
 Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) or Final Budget
 Outcome (FBO) since 2017-18. The same call works across editions:
 the tables sit in Budget Paper No. 1 Statement 10 or 11, MYEFO
-Appendix E and FBO Appendix B, and are chosen by what they measure.
+Appendix D or E and FBO Appendix B, and are chosen by what they
+measure.
 The tables are bundled with the package, so no internet connection
 is needed; \code{\link[=ab_data_info]{ab_data_info()}} shows where each came from.
 }

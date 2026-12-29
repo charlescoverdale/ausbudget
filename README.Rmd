@@ -23,7 +23,7 @@ The Australian Government reports on its finances again and again. The Budget se
 
 That makes some simple questions hard to answer. Was the last deficit bigger than expected? How good are Treasury's forecasts? How much of a change came from new policy, and how much from the economy? The tables are spread over data.gov.au and budget.gov.au, many of them only as PDF or Word files, and their names, numbers and layouts change from one edition to the next.
 
-`ausbudget` has collected them all since 2017-18, with the same columns for every edition:
+`ausbudget` puts the main tables from every Budget, MYEFO and Final Budget Outcome since 2017-18 in one place, with the same columns for every edition:
 
 ![Each budget's forecast of the underlying cash balance against the outcome](man/figures/README-hero.png)
 
@@ -65,7 +65,7 @@ aggregate(error ~ type + horizon, data = err,
           FUN = function(x) round(c(mean = mean(x), median = median(x), n = length(x)), 2))
 ```
 
-An error is the outcome minus the forecast, in percentage points of GDP, so a positive number means the budget did better than expected. `horizon` counts the years ahead: 0 is the year the document covers, and -1 the year before it. With so few budgets, one year can move a mean a long way: the pandemic took 4.7 points off the 2019-20 Budget's forecast for its own year. The median is worth reading too.
+An error is the outcome minus the forecast, in percentage points of GDP, so a positive number means the budget did better than expected. `horizon` counts the years ahead: 0 is the year the document covers, and -1 the year before it. With so few budgets, one year can move a mean a long way: the 2019-20 Budget, written before the pandemic, missed its own year by 4.7 points. The median is worth reading too.
 
 ### 3. What moved the budget: new policy, or the economy?
 
@@ -83,7 +83,7 @@ These are the changes between the Budget and the latest MYEFO, in AUD million. A
 
 | Function | What it gives |
 |---|---|
-| `ab_historical()` | The historical tables since 1970-71: the cash balance, receipts, payments, net debt, net worth |
+| `ab_historical()` | The historical tables, the longest from 1970-71: the cash balance, receipts, payments, net debt, net worth |
 | `ab_vintages()` | Every edition's forecast of one series, side by side |
 | `ab_forecast_errors()` | How far each forecast missed |
 | `ab_forecast_bands()` | A range around the latest forecasts, from past errors |
@@ -116,7 +116,7 @@ These are the changes between the Budget and the latest MYEFO, in AUD million. A
 
 ### Good to know
 
-- **What is covered?** Eleven Budgets, nine MYEFOs and nine Final Budget Outcomes since 2017-18, the monthly statements since 2000-01, and program spending since 2014-15.
+- **What is covered?** Eleven Budgets, nine MYEFOs and nine Final Budget Outcomes since 2017-18, the monthly totals since 2000-01 (the full monthly statements since 2005-06), and program spending since 2014-15.
 - **The figures are a snapshot.** `ab_data_info()` gives the date of each source. Update the package for newer ones.
 - **What is missing?** The outlooks published before the 2019, 2022 and 2025 elections, three of the historical tables in ten editions before 2022, and state budgets.
 - **Units.** Amounts are in AUD million, except program spending (`ab_pbs()`), which is in AUD thousand. The `unit` column says which.
@@ -127,8 +127,8 @@ These are the changes between the Budget and the latest MYEFO, in AUD million. A
 
 ## Academic references
 
-- Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R. and Willard, L. (2014). Estimates of uncertainty around Australian budget forecasts. *OECD Journal on Budgeting*, 13(3), 1-19. [doi:10.1787/budget-13-5jxvd4xlns7j](https://doi.org/10.1787/budget-13-5jxvd4xlns7j). Uses past forecast errors to put a range around budget forecasts, as `ab_forecast_bands()` does.
-- Ericsson, N. R. and Martinez, A. B. (2019). Evaluating government budget forecasts. In *The Palgrave Handbook of Government Budget Forecasting*, 37-69. [doi:10.1007/978-3-030-18195-6_3](https://doi.org/10.1007/978-3-030-18195-6_3). How to judge forecasts like these.
+- Clark, J., Gibbons, C., Morrissey, S., Pooley, J., Pye, E., Wilcox, R. and Willard, L. (2014). Estimates of uncertainty around Australian budget forecasts. *OECD Journal on Budgeting*, 13(3), 1-19. [doi:10.1787/budget-13-5jxvd4xlns7j](https://doi.org/10.1787/budget-13-5jxvd4xlns7j). Uses past forecast errors to put a range around budget forecasts, as `ab_forecast_bands()` does. The same authors' [Treasury working paper](https://treasury.gov.au/publication/estimates-of-uncertainty-around-budget-forecasts) is free to read.
+- Ericsson, N. R. and Martinez, A. B. (2019). Evaluating government budget forecasts. In *The Palgrave Handbook of Government Budget Forecasting*, 37-69. [doi:10.1007/978-3-030-18195-6_3](https://doi.org/10.1007/978-3-030-18195-6_3). How to judge budget forecasts, with examples from the United States.
 - Australian Government. [Budget archive](https://archive.budget.gov.au/). The budget papers themselves.
 
 ## Related packages

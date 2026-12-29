@@ -9,7 +9,7 @@
 
 ## Notes for the reviewer
 
-* The data are bundled in `R/sysdata.rda` (about 0.7 MB, xz-compressed),
+* The data are bundled in `R/sysdata.rda` (about 0.8 MB, xz-compressed),
   so examples, tests and the vignette run offline and make no network
   calls. The data are rebuilt by a script in the GitHub repository
   (`data-raw/`, excluded from the build), not at runtime.

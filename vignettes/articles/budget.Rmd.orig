@@ -68,7 +68,7 @@ ggplot(bal, aes(year, value, fill = sign, alpha = estimate)) +
       "Underlying cash balance, per cent of GDP, 1970-71 to %s. %d years were in surplus, the last in %s. Faded bars from %s are estimates, as in %s.",
       last_est, n_surplus, last_surplus, first_est, latest)),
     x = NULL, y = NULL,
-    caption = sprintf("Source: %s, historical table 1. Fetched with ausbudget::ab_historical(\"cash\").", latest)
+    caption = sprintf("Source: %s, historical table 1. ausbudget::ab_historical(\"cash\").", latest)
   ) +
   theme_showcase()
 ```
@@ -122,7 +122,7 @@ ggplot() +
       "Underlying cash balance, per cent of GDP: each Budget's estimates against the outcome in the latest Final Budget Outcome (black). The %s, %s and %s Budgets, all delivered before the pandemic, expected a surplus in 2020-21. The first published outcome was %s per cent.",
       pre$edition[1], pre$edition[2], pre$edition[3], minus(sprintf("%.1f", pre$outcome[1])))),
     x = NULL, y = NULL,
-    caption = "Source: Budget Paper No. 1 historical tables, Budgets 2017-18 to 2026-27, and Final Budget Outcomes. Fetched with ausbudget::ab_vintages()."
+    caption = "Source: Budget Paper No. 1 historical tables, Budgets 2017-18 to 2026-27, and Final Budget Outcomes. ausbudget::ab_vintages()."
   ) +
   theme_showcase()
 ```
@@ -174,7 +174,7 @@ ggplot(nd, aes(year, value, group = 1)) +
       "General government net debt, per cent of GDP. Negative values mean financial assets exceeded debt. The dashed line is the estimate in %s, reaching %.1f per cent in %s.",
       latest, end$value, end$year)),
     x = NULL, y = NULL,
-    caption = sprintf("Source: %s, historical table 4. Fetched with ausbudget::ab_historical(\"net_debt\").", latest)
+    caption = sprintf("Source: %s, historical table 4. ausbudget::ab_historical(\"net_debt\").", latest)
   ) +
   theme_showcase()
 ```
@@ -231,7 +231,7 @@ ggplot(long, aes(period_end, value, colour = what)) +
       "Year-to-date underlying cash balance, AUD billion, against the monthly profile published with the budget and revised at MYEFO. Months without a published profile are left out. By %s the deficit was AUD %.1f billion, against a profile of AUD %.1f billion.",
       last$month, -last$value_actual / 1000, -last$value_profile / 1000)),
     x = NULL, y = NULL,
-    caption = "Source: Department of Finance, Monthly Financial Statements and monthly profiles, via data.gov.au. Fetched with ausbudget::ab_monthly()."
+    caption = "Source: Department of Finance, Monthly Financial Statements and monthly profiles, via data.gov.au. ausbudget::ab_monthly()."
   ) +
   theme_showcase()
 ```
@@ -285,7 +285,7 @@ ggplot(top, aes(bn, label)) +
       "The ten largest administered programs in the 2026-27 Budget, AUD billion in 2026-27, with the department that runs each. Together they are %.0f per cent of administered expenses. Treasury's AUD %.0f billion credit to the Medicare Guarantee Fund, which Health spends, is left out to avoid counting it twice.",
       100 * share, mgf_bn)),
     x = NULL, y = NULL,
-    caption = "Source: Department of Finance, 2026-27 Portfolio Budget Statements program expense line items, via data.gov.au. Fetched with ausbudget::ab_pbs()."
+    caption = "Source: Department of Finance, 2026-27 Portfolio Budget Statements program expense line items, via data.gov.au. ausbudget::ab_pbs()."
   ) +
   theme_showcase() +
   theme(panel.grid.major.y = element_blank(),

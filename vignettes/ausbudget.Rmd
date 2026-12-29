@@ -13,10 +13,11 @@ old_options <- options(width = 80)
 ```
 
 ausbudget holds the Australian Government's budget tables as tidy long
-data frames: the historical fiscal tables and economic forecasts of
-every Budget, Mid-Year Economic and Fiscal Outlook (MYEFO) and Final
-Budget Outcome (FBO) since 2017-18, with each one's reconciliation of
-the budget balance, receipts by head and expenses by function; the
+data frames. From every Budget, Mid-Year Economic and Fiscal Outlook
+(MYEFO) and Final Budget Outcome (FBO) since 2017-18, it has the
+historical fiscal tables. From each Budget and MYEFO it also has the
+economic forecasts, the reconciliation of the budget balance and
+receipts by head, and from each Budget expenses by function. It adds the
 audited Consolidated Financial Statements; the Monthly Financial
 Statements; and the Portfolio Budget Statements line items. The data
 are bundled with the package, so everything below runs offline.
@@ -34,8 +35,8 @@ ab_tables()[, c("table", "number", "start")]
 A Budget sets the forecasts; the MYEFO, each December, revises them;
 the Final Budget Outcome, each September, reports the outcome for the
 year just ended. All three publish the same eleven historical tables
-(Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix E, FBO Appendix
-B). ausbudget names each table by what it measures, so the same call
+(Budget Paper No. 1 Statement 10 or 11, MYEFO Appendix D or E, FBO
+Appendix B). ausbudget names each table by what it measures, so the same call
 works for any edition.
 
 ## Long-run fiscal aggregates
@@ -55,7 +56,7 @@ it is in, which moves from one edition to the next (2011-12 dollars for
 most, 2025-26 dollars in the latest), so do not compare those figures
 across editions without checking it.
 
-The Final Budget Outcome is the ground truth for the year just ended:
+The Final Budget Outcome gives the result for the year just ended:
 
 ```{r}
 fbo <- ab_historical("cash", edition = "fbo")

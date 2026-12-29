@@ -71,14 +71,14 @@ These change results from 0.1.0.
   `ab_monthly()` checks `profile` and `years`.
 * `ab_pbs()` now holds the Portfolio Budget Statements line items from
   the 2014-15 Budget, three more years, and `ab_budgets()` lists those
-  Budgets.
+  Budgets, as does the error for a budget that is not held.
 * The help pages list the breaks in the historical series as the budget
   papers give them (0.1.0 put the change of basis in the cash data a year
   late), and which line items repeat others.
 
 # ausbudget 0.1.0
 
-* Initial CRAN release.
+* First release.
 * The data ship with the package. Every exported function reads the
   bundled tables and makes no network calls, so results work offline and
   behind a firewall and give the same answer on every machine.
@@ -87,7 +87,7 @@ These change results from 0.1.0.
   refuses to drop anything already bundled.
 * `ab_historical()` covers the eleven historical fiscal tables of every
   Budget (Budget Paper No. 1 Statement 10 or 11), Mid-Year Economic and
-  Fiscal Outlook (Appendix E) and Final Budget Outcome (Appendix B)
+  Fiscal Outlook (Appendix D or E) and Final Budget Outcome (Appendix B)
   since 2017-18: 29 editions, years from 1970-71. Tables come from the
   data.gov.au CSVs where Treasury published them and from the Word or
   PDF documents otherwise; where both exist they agree to the published
