@@ -291,3 +291,33 @@ test_that("ab_compare asks for one row a key, and for some match", {
     "No row"
   )
 })
+
+test_that("ab_compare refuses real terms against current prices", {
+  b <- ab_receipts("gst", editions = "2025-26")
+  a <- ab_receipts("gst", editions = "2026-27")
+  real <- function(x, y = "2020-21") ab_real(x, base_year = y)
+  expect_error(ab_compare(real(b), a), "2020-21 prices and `after` in each year's own prices")
+  expect_error(ab_compare(b, real(a)), "same `base_year`")
+  expect_error(ab_compare(real(b), real(a, "2021-22")), "2021-22 prices")
+  x <- ab_compare(real(b), real(a))
+  expect_equal(unique(x$prices), "2020-21")
+  x <- ab_compare(b, a)
+  expect_equal(x$change[x$year == "2025-26"], 96341 - 94234)
+})
+
+test_that("ab_compare refuses a unit on one side only", {
+  p <- subset(ab_pbs("2026-27"), !component & year == "2026-27")
+  bare <- aggregate(value ~ entity + year, data = p, FUN = sum)
+  full <- aggregate(value ~ entity + unit + year, data = p, FUN = sum)
+  expect_error(ab_compare(bare, full), "unit")
+  expect_equal(unique(ab_compare(bare, bare)$change), 0)
+})
+
+test_that("ab_forecast_errors refuses vintages that were converted", {
+  v <- ab_vintages("receipts", unit = "aud_m")
+  expect_error(ab_forecast_errors(vintages = ab_real(v)), "unit and prices")
+  expect_error(ab_forecast_errors(vintages = ab_pct_gdp(v)), "unit and prices")
+  expect_equal(nrow(ab_forecast_errors(vintages = v)), nrow(ab_forecast_errors("receipts", "aud_m")))
+  p <- ab_vintages("payments", unit = "aud_real_per_capita")
+  expect_gt(nrow(ab_forecast_errors(vintages = p)), 0L)
+})

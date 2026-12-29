@@ -37,7 +37,9 @@ outcome, normally the Final Budget Outcome for that year, which is
 closest to the data the forecasters were aiming at.}
 
 \item{vintages}{Optional output of \code{\link[=ab_vintages]{ab_vintages()}}, to compute errors
-for a subset of editions. Its series is used.}
+for a subset of editions. Its series is used. Do not convert it
+with \code{\link[=ab_real]{ab_real()}} or \code{\link[=ab_pct_gdp]{ab_pct_gdp()}} first: outcomes are in the unit
+and prices the series was published in.}
 }
 \value{
 An \code{ab_tbl} data frame with columns \code{edition}, \code{type},
@@ -64,6 +66,10 @@ each forecast is scored only against an outcome in the same
 prices (\code{prices} says which). Outcomes from 2024-25 on are
 published only in later dollars, so forecasts in 2011-12 dollars
 for those years have no error.
+
+Errors of the 2021-22 Budget have more decimals than the rest,
+because its data file is unrounded (see \code{\link[=ab_historical]{ab_historical()}}). They
+are no more exact.
 }
 \examples{
 err <- ab_forecast_errors("underlying_cash_balance", unit = "pct_gdp")

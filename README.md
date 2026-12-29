@@ -141,9 +141,10 @@ These are the changes between the Budget and the latest MYEFO, in AUD million. A
 
 - **What is covered?** Eleven Budgets, nine MYEFOs and nine Final Budget Outcomes since 2017-18, the monthly totals since 2000-01 (the full monthly statements since 2005-06), and program spending since 2014-15.
 - **The figures are a snapshot.** `ab_data_info()` gives the date of each source. Update the package for newer ones.
-- **What is missing?** The outlooks published before the 2019, 2022 and 2025 elections, three of the historical tables in ten editions before 2022, and state budgets.
+- **What is missing?** The outlooks published before the 2019, 2022 and 2025 elections, the July 2020 Economic and Fiscal Update, three of the historical tables in ten editions before 2022, and state budgets.
 - **Units.** Amounts are in AUD million, except program spending (`ab_pbs()`), which is in AUD thousand. The `unit` column says which.
 - **The cash balance changed meaning.** It leaves out the Future Fund's net earnings up to 2019-20, and includes them from 2020-21.
+- **Monthly revenue and expenses leave out the GST up to 2006-07.** Those lines have names ending in `_excl_gst`, so that they are not joined to the later ones.
 - **Treasury publishes its own ranges** around the main forecasts, in the budget statement on forecasting performance. Use those where they cover what you need. `ab_forecast_bands()` is for the rest, and rests on fewer than ten past forecasts.
 - **Program spending does not add up to total spending.** Some payments appear twice, for example when one department pays another.
 - **More reading:** [the budget in five charts](https://charlescoverdale.github.io/ausbudget/articles/budget.html), [how good are budget forecasts?](https://charlescoverdale.github.io/ausbudget/articles/forecasts.html), [what moves the budget](https://charlescoverdale.github.io/ausbudget/articles/statements.html), and [getting started](https://charlescoverdale.github.io/ausbudget/articles/ausbudget.html).

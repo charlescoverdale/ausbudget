@@ -49,8 +49,8 @@
 #'   Fiscal Outlook) forecast next to the MYEFO one; only the MYEFO
 #'   column is kept, since the Budget's own forecasts come from the
 #'   Budget. There was no MYEFO in 2022-23, which had two Budgets. The
-#'   Pre-Election Economic and Fiscal Outlooks (2019, 2022 and 2025) are
-#'   not held.
+#'   Pre-Election Economic and Fiscal Outlooks (2019, 2022 and 2025) and
+#'   the July 2020 Economic and Fiscal Update are not held.
 #'
 #' @family economy
 #' @export

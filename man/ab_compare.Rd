@@ -16,8 +16,9 @@ An \code{ab_tbl} data frame with the identifying columns (such as
 \code{table}, \code{series}, \code{unit} and \code{year}), then \code{before}, \code{after} and
 \code{change} (after less before). A figure published in only one of
 the two has \code{NA} for the other. It is an error if no row of one
-matches a row of the other, or if the two are in the prices of
-different years.
+matches a row of the other, if the two are in different prices (one
+from \code{\link[=ab_real]{ab_real()}} and one not, say), or if only one has a \code{unit}
+column.
 }
 \description{
 Lines up two ausbudget results for different editions, such as a

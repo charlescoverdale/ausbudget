@@ -124,8 +124,9 @@ ab_forecast_bands <- function(series = "underlying_cash_balance",
 #'   `table`, `series`, `unit` and `year`), then `before`, `after` and
 #'   `change` (after less before). A figure published in only one of
 #'   the two has `NA` for the other. It is an error if no row of one
-#'   matches a row of the other, or if the two are in the prices of
-#'   different years.
+#'   matches a row of the other, if the two are in different prices (one
+#'   from [ab_real()] and one not, say), or if only one has a `unit`
+#'   column.
 #'
 #' @family helpers
 #' @export
@@ -156,11 +157,25 @@ ab_compare <- function(before, after) {
     "from", "status", "outcome_edition", "source_document", "source_table",
     "budget", "stage", "basis", "nfp"
   )
-  pr <- list(unique(before[["prices"]]), unique(after[["prices"]]))
-  if (!is.null(pr[[1L]]) && !is.null(pr[[2L]]) && !setequal(pr[[1L]], pr[[2L]])) {
+  # A table with no `prices` column is in the prices of each year.
+  pr <- lapply(list(before[["prices"]], after[["prices"]]), function(p) {
+    if (is.null(p)) "each year's own" else unique(as.character(p))
+  })
+  if (!setequal(pr[[1L]], pr[[2L]])) {
+    per_person <- "aud_real_per_capita" %in% c(before[["unit"]], after[["unit"]])
     cli::cli_abort(c(
-      "{.arg before} is in {.val {pr[[1L]]}} prices and {.arg after} in {.val {pr[[2L]]}} prices.",
-      "i" = "The per-person table moves to the prices of a later year from time to time."
+      "{.arg before} is in {pr[[1L]]} prices and {.arg after} in {pr[[2L]]} prices.",
+      "i" = if (per_person) {
+        "The per-person table moves to the prices of a later year from time to time."
+      } else {
+        "Give both to {.fn ab_real} with the same {.arg base_year}, or neither."
+      }
+    ))
+  }
+  if (is.null(before[["unit"]]) != is.null(after[["unit"]])) {
+    cli::cli_abort(c(
+      "Only one of {.arg before} and {.arg after} says what unit its figures are in.",
+      "i" = "Keep the {.field unit} column in both, for example when adding rows up."
     ))
   }
   keys <- setdiff(intersect(names(before), names(after)), meta)

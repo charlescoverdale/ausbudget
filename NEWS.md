@@ -40,6 +40,14 @@ These change results from 0.1.0.
   statement for May 2017 were missing. Lines whose wording changed over
   the years now keep one `series` name throughout; `label` holds the
   published wording.
+* `ab_monthly()`: the statements to 2006-07 leave the GST out of revenue
+  and expenses, and later ones count it. The two were joined under one
+  name, so `expenses` leapt 24 per cent in 2007-08. The earlier lines now
+  end in `_excl_gst` (`revenue_excl_gst`, `expenses_excl_gst`, and the
+  matching lines of the operating, taxation and functions statements),
+  and `revenue` and `expenses` start in 2007-08. The figures are the
+  same. The help page also gives the change of accounting basis in that
+  year.
 * `ab_economy()`: the major economic parameters of the 2026-27 MYEFO were
   missing, because their caption has no colon.
 * `ab_forecast_errors()`: the per-person series compared forecasts in
@@ -66,12 +74,23 @@ These change results from 0.1.0.
   to the June quarter or the year on the year before.
 * `component` in `ab_pbs()`: lines that restate other lines of the same
   program (AUD 270 billion in the 2024-25 Budget).
+* `ab_compare()` stops when one table is in real terms and the other is
+  not, or when only one has a `unit` column. It used to compare them: the
+  2025-26 Budget's GST in 2020-21 prices against the 2026-27 Budget's in
+  current prices came out as a AUD 20.2 billion upgrade, where the real
+  change is AUD 2.1 billion.
+* `ab_forecast_errors()` stops when the `vintages` it is given have been
+  through `ab_real()` or `ab_pct_gdp()`, which it used to score against
+  outcomes in AUD of the day.
 * 2022 on its own is an error, naming the March and October 2022
   Budgets, where it used to mean March. Table numbers must be whole, and
   `ab_monthly()` checks `profile` and `years`.
 * `ab_pbs()` now holds the Portfolio Budget Statements line items from
   the 2014-15 Budget, three more years, and `ab_budgets()` lists those
   Budgets, as does the error for a budget that is not held.
+* The README and help name one more update that is not held, the July 2020
+  Economic and Fiscal Update, and say that the data file of the 2021-22
+  Budget is unrounded.
 * The help pages list the breaks in the historical series as the budget
   papers give them (0.1.0 put the change of basis in the cash data a year
   late), and which line items repeat others.

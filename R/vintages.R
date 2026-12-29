@@ -106,7 +106,9 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #'   outcome, normally the Final Budget Outcome for that year, which is
 #'   closest to the data the forecasters were aiming at.
 #' @param vintages Optional output of [ab_vintages()], to compute errors
-#'   for a subset of editions. Its series is used.
+#'   for a subset of editions. Its series is used. Do not convert it
+#'   with [ab_real()] or [ab_pct_gdp()] first: outcomes are in the unit
+#'   and prices the series was published in.
 #'
 #' @return An `ab_tbl` data frame with columns `edition`, `type`,
 #'   `released`, `year`, `horizon`, `unit`, `forecast`, `outcome`,
@@ -125,6 +127,10 @@ ab_vintages <- function(series = "underlying_cash_balance",
 #'   prices (`prices` says which). Outcomes from 2024-25 on are
 #'   published only in later dollars, so forecasts in 2011-12 dollars
 #'   for those years have no error.
+#'
+#'   Errors of the 2021-22 Budget have more decimals than the rest,
+#'   because its data file is unrounded (see [ab_historical()]). They
+#'   are no more exact.
 #'
 #' @family historical
 #' @export
@@ -151,6 +157,13 @@ ab_forecast_errors <- function(series = "underlying_cash_balance",
     table <- a$table
     sector <- a$sector
     v <- vintages
+    # Outcomes are in the unit and prices the series was published in.
+    if (!all(v$unit == unit) || (!is.null(v[["prices"]]) && unit != "aud_real_per_capita")) {
+      cli::cli_abort(c(
+        "{.arg vintages} must be in the unit and prices {.fn ab_vintages} gave them.",
+        "i" = "Work out the errors first, or ask {.fn ab_vintages} for {.code unit = \"pct_gdp\"}."
+      ))
+    }
   } else {
     v <- ab_vintages(
       series = series, unit = unit, table = table,
