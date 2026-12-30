@@ -12,14 +12,17 @@ the Treasury’s own document.
   were AUD -658 billion). Four taxes for July to September 2015 stood
   under each other’s names. Petroleum resource rent tax for September
   2013 held the minerals tax too. They now have the figures in Finance’s
-  monthly statements.
+  monthly statements. In July and August 2013 that line also held both
+  taxes. The statements do not split them, so the line is now called
+  `resource_rent_taxes`.
 - [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md)
   marked net overseas migration for the latest year in the last two
   MYEFOs as `"outcome"`: 2024-25 in MYEFO 2025-26 and 2025-26 in MYEFO
   2026-27. The notes under both tables say that it “remains a forecast”.
 - [`rbind()`](https://rdrr.io/r/base/cbind.html) of two tables kept only
   the first one’s heading, so figures from two documents were labelled
-  with one. The heading now names both.
+  with one. The heading now names both, or the first and how many
+  others.
 
 ### New functions
 
