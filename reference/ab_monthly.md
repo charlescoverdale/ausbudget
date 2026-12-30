@@ -29,8 +29,8 @@ ab_monthly(statement = "aggregates", profile = FALSE, years = NULL)
   If `TRUE`, return the budget's monthly profiles (the path the budget
   expected) instead of actuals. Profiles are published for the
   aggregates, operating, cash flow and taxation statements. Months whose
-  profile was not published carry the actual, as the source does;
-  `status` says which is which.
+  profile was not published carry the actual; `status` says which is
+  which.
 
 - years:
 
@@ -79,6 +79,16 @@ source and appear twice here.
 
 In 2022-23, which had two Budgets, `status` says which one a profile
 belongs to: `"march budget profile"` or `"october budget profile"`.
+
+Three slips in Finance's profile workbooks are put right here. The
+aggregates for July 2025, marked actual, are the month less the whole of
+2024-25: receipts of minus AUD 658 billion. In the 2015-16 tax profile,
+July to September, company, superannuation fund, resource rent and
+fringe benefits tax stand under each other's names. The petroleum
+resource rent tax for September 2013 includes the minerals one. Months
+marked actual now hold the figure in the actual statement, and August
+and September 2015 the profile that Finance printed in its statements of
+the time.
 
 ## Examples
 

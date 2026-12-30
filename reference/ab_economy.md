@@ -68,6 +68,13 @@ MYEFO in 2022-23, which had two Budgets. The Pre-Election Economic and
 Fiscal Outlooks (2019, 2022 and 2025) and the July 2020 Economic and
 Fiscal Update are not held.
 
+Net overseas migration is known late. The MYEFOs of 2025-26 and 2026-27
+print the year before under "Outcomes" and say in a note that it
+"remains a forecast": `status` is `"forecast"` for those two. In the
+MYEFOs of 2021-22 and 2023-24 and the October 2022 Budget it is three
+quarters of preliminary figures and one of forecasts, and stays an
+`"outcome"`.
+
 ## Examples
 
 ``` r
