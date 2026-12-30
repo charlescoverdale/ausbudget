@@ -59,19 +59,15 @@
 <div class="section level3">
 <h3 id="corrections-to-the-data-development-version">Corrections to the data<a class="anchor" aria-label="anchor" href="#corrections-to-the-data-development-version"></a></h3>
 <p>These change results from 0.1.0.</p>
-<ul><li>
-<code>ab_monthly(profile = TRUE)</code>: the 2022-23 profiles gave every month as October or March, taken from the name of the budget (“October Budget Profile, year to date November”). They now carry the right month, and <code>status</code> tells the two budgets’ profiles apart.</li>
-<li>
-<code><a href="../reference/ab_monthly.html">ab_monthly()</a></code>: income tax by head for 2011-12 and the cash flow statement for May 2017 were missing. Lines whose wording changed over the years now keep one <code>series</code> name throughout; <code>label</code> holds the published wording.</li>
-<li>
-<code><a href="../reference/ab_monthly.html">ab_monthly()</a></code>: the statements to 2006-07 leave the GST out of revenue and expenses, and later ones count it. The two were joined under one name, so <code>expenses</code> leapt 24 per cent in 2007-08. The earlier lines now end in <code>_excl_gst</code> (<code>revenue_excl_gst</code>, <code>expenses_excl_gst</code>, and the matching lines of the operating, taxation and functions statements), and <code>revenue</code> and <code>expenses</code> start in 2007-08. The figures are the same. The help page also gives the change of accounting basis in that year.</li>
-<li>
-<code><a href="../reference/ab_economy.html">ab_economy()</a></code>: the major economic parameters of the 2026-27 MYEFO were missing, because their caption has no colon.</li>
-<li>
-<code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code>: the per-person series compared forecasts in 2011-12 dollars with outcomes in 2025-26 dollars, which made the 2025-26 Budget’s estimate of payments look AUD 9,000 a head too low. Only figures in the same prices are compared now.</li>
-<li>
-<code><a href="../reference/ab_pbs.html">ab_pbs()</a></code>: garbled spaces in the 2025-26 Budget’s outcome statements, and doubled, trailing and non-breaking spaces and line breaks in most releases, are cleaned up, so that a program or outcome matches when typed. The 2017-18 portfolio names no longer end in “Portfolio” when other years’ do not.</li>
-<li>The figures in every other table are unchanged.</li>
+<ul><li><p><code><a href="../reference/ab_real.html">ab_real()</a></code> and <code><a href="../reference/ab_pct_gdp.html">ab_pct_gdp()</a></code> gave wrong figures when <code>year</code> was a factor, as it is after <code><a href="https://rdrr.io/r/stats/xtabs.html" class="external-link">xtabs()</a></code> or <code>read.csv(stringsAsFactors = TRUE)</code>: company tax came out at 367 per cent of GDP in place of 5. They now read the years as text, <code>base_year</code> too.</p></li>
+<li><p>The help for <code><a href="../reference/ab_pbs.html">ab_pbs()</a></code> says that four Budgets between 2017-18 and 2021-22 label the payments to the states “Departmental expenses”, where the others say “Administered”.</p></li>
+<li><p><code>ab_monthly(profile = TRUE)</code>: the 2022-23 profiles gave every month as October or March, taken from the name of the budget (“October Budget Profile, year to date November”). They now carry the right month, and <code>status</code> tells the two budgets’ profiles apart.</p></li>
+<li><p><code><a href="../reference/ab_monthly.html">ab_monthly()</a></code>: income tax by head for 2011-12 and the cash flow statement for May 2017 were missing. Lines whose wording changed over the years now keep one <code>series</code> name throughout; <code>label</code> holds the published wording.</p></li>
+<li><p><code><a href="../reference/ab_monthly.html">ab_monthly()</a></code>: the statements to 2006-07 leave the GST out of revenue and expenses, and later ones count it. The two were joined under one name, so <code>expenses</code> leapt 24 per cent in 2007-08. The earlier lines now end in <code>_excl_gst</code> (<code>revenue_excl_gst</code>, <code>expenses_excl_gst</code>, and the matching lines of the operating, taxation and functions statements), and <code>revenue</code> and <code>expenses</code> start in 2007-08. The figures are the same. The help page also gives the change of accounting basis in that year.</p></li>
+<li><p><code><a href="../reference/ab_economy.html">ab_economy()</a></code>: the major economic parameters of the 2026-27 MYEFO were missing, because their caption has no colon.</p></li>
+<li><p><code><a href="../reference/ab_forecast_errors.html">ab_forecast_errors()</a></code>: the per-person series compared forecasts in 2011-12 dollars with outcomes in 2025-26 dollars, which made the 2025-26 Budget’s estimate of payments look AUD 9,000 a head too low. Only figures in the same prices are compared now.</p></li>
+<li><p><code><a href="../reference/ab_pbs.html">ab_pbs()</a></code>: garbled spaces in the 2025-26 Budget’s outcome statements, and doubled, trailing and non-breaking spaces and line breaks in most releases, are cleaned up, so that a program or outcome matches when typed. The 2017-18 portfolio names no longer end in “Portfolio” when other years’ do not.</p></li>
+<li><p>The figures in every other table are unchanged.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-columns-and-checks-development-version">New columns and checks<a class="anchor" aria-label="anchor" href="#new-columns-and-checks-development-version"></a></h3>

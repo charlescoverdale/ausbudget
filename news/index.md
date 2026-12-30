@@ -35,14 +35,31 @@
 
 These change results from 0.1.0.
 
+- [`ab_real()`](https://charlescoverdale.github.io/ausbudget/reference/ab_real.md)
+  and
+  [`ab_pct_gdp()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pct_gdp.md)
+  gave wrong figures when `year` was a factor, as it is after
+  [`xtabs()`](https://rdrr.io/r/stats/xtabs.html) or
+  `read.csv(stringsAsFactors = TRUE)`: company tax came out at 367 per
+  cent of GDP in place of 5. They now read the years as text,
+  `base_year` too.
+
+- The help for
+  [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md)
+  says that four Budgets between 2017-18 and 2021-22 label the payments
+  to the states “Departmental expenses”, where the others say
+  “Administered”.
+
 - `ab_monthly(profile = TRUE)`: the 2022-23 profiles gave every month as
   October or March, taken from the name of the budget (“October Budget
   Profile, year to date November”). They now carry the right month, and
   `status` tells the two budgets’ profiles apart.
+
 - [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md):
   income tax by head for 2011-12 and the cash flow statement for May
   2017 were missing. Lines whose wording changed over the years now keep
   one `series` name throughout; `label` holds the published wording.
+
 - [`ab_monthly()`](https://charlescoverdale.github.io/ausbudget/reference/ab_monthly.md):
   the statements to 2006-07 leave the GST out of revenue and expenses,
   and later ones count it. The two were joined under one name, so
@@ -51,20 +68,24 @@ These change results from 0.1.0.
   lines of the operating, taxation and functions statements), and
   `revenue` and `expenses` start in 2007-08. The figures are the same.
   The help page also gives the change of accounting basis in that year.
+
 - [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md):
   the major economic parameters of the 2026-27 MYEFO were missing,
   because their caption has no colon.
+
 - [`ab_forecast_errors()`](https://charlescoverdale.github.io/ausbudget/reference/ab_forecast_errors.md):
   the per-person series compared forecasts in 2011-12 dollars with
   outcomes in 2025-26 dollars, which made the 2025-26 Budget’s estimate
   of payments look AUD 9,000 a head too low. Only figures in the same
   prices are compared now.
+
 - [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md):
   garbled spaces in the 2025-26 Budget’s outcome statements, and
   doubled, trailing and non-breaking spaces and line breaks in most
   releases, are cleaned up, so that a program or outcome matches when
   typed. The 2017-18 portfolio names no longer end in “Portfolio” when
   other years’ do not.
+
 - The figures in every other table are unchanged.
 
 ### New columns and checks

@@ -67,6 +67,12 @@ The lines do not add up to total spending, and some repeat others:
   (Treasury's credit to the Medicare Guarantee Fund, for example)
   reappear as the spending entity's expenses.
 
+- In the 2017-18, 2019-20, 2020-21 and 2021-22 Budgets, Treasury's
+  payments to the states (the GST and others) are labelled "Departmental
+  expenses". In the other Budgets they are "Administered expenses". They
+  come to AUD 99 billion to 121 billion a year, so do not compare either
+  type across those Budgets.
+
 - Defence's lines mix income ("Revenues from other sources") with
   expenses and with totals ("Total Administered expenses").
 
