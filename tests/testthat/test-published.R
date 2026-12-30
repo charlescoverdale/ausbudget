@@ -256,6 +256,12 @@ test_that("a month marked actual in a profile agrees with the actual statement",
   july <- m$value[m$profile & m$statement == "aggregates" & m$period_end == as.Date("2025-07-31") &
     m$series == "receipts" & m$ytd]
   expect_equal(july, 58654.822, tolerance = 1e-6)
+  rent <- m[m$profile & m$status == "actual" & m$year == "2013-14" & grepl("resource_rent", m$series) &
+    !is.na(m$value), ]
+  expect_identical(rent$series[order(rent$period_end, rent$series)], c(
+    "resource_rent_taxes", "resource_rent_taxes", "minerals_resource_rent_tax", "petroleum_resource_rent_tax"
+  ))
+  expect_equal(rent$value[rent$series == "resource_rent_taxes"], c(198, 601))
   # Doing it again changes nothing
   expect_identical(ab_correct_profiles(m), m)
   expect_null(ab_correct_profiles(NULL))

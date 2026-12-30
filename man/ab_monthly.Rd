@@ -72,7 +72,7 @@ the source and appear twice here.
 In 2022-23, which had two Budgets, \code{status} says which one a
 profile belongs to: \code{"march budget profile"} or \code{"october budget profile"}.
 
-Three slips in Finance's profile workbooks are put right here. The
+Four slips in Finance's profile workbooks are put right here. The
 aggregates for July 2025, marked actual, are the month less the
 whole of 2024-25: receipts of minus AUD 658 billion. In the 2015-16
 tax profile, July to September, company, superannuation fund,
@@ -80,7 +80,11 @@ resource rent and fringe benefits tax stand under each other's
 names. The petroleum resource rent tax for September 2013 includes
 the minerals one. Months marked actual now hold the figure in the
 actual statement, and August and September 2015 the profile that
-Finance printed in its statements of the time.
+Finance printed in its statements of the time. For July and August
+2013 the petroleum line holds both resource rent taxes, and is named
+\code{resource_rent_taxes} here as in the actual statement. The budget
+profile for October 2013 seems to do the same (AUD 1,552 million,
+against 1,152 million for November), and is left as it is.
 }
 \examples{
 m <- ab_monthly("aggregates", years = "2025-26")

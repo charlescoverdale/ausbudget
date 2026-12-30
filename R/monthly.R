@@ -97,7 +97,7 @@ ab_mfs_resources <- function() {
 #'   profile belongs to: `"march budget profile"` or `"october budget
 #'   profile"`.
 #'
-#'   Three slips in Finance's profile workbooks are put right here. The
+#'   Four slips in Finance's profile workbooks are put right here. The
 #'   aggregates for July 2025, marked actual, are the month less the
 #'   whole of 2024-25: receipts of minus AUD 658 billion. In the 2015-16
 #'   tax profile, July to September, company, superannuation fund,
@@ -105,7 +105,11 @@ ab_mfs_resources <- function() {
 #'   names. The petroleum resource rent tax for September 2013 includes
 #'   the minerals one. Months marked actual now hold the figure in the
 #'   actual statement, and August and September 2015 the profile that
-#'   Finance printed in its statements of the time.
+#'   Finance printed in its statements of the time. For July and August
+#'   2013 the petroleum line holds both resource rent taxes, and is named
+#'   `resource_rent_taxes` here as in the actual statement. The budget
+#'   profile for October 2013 seems to do the same (AUD 1,552 million,
+#'   against 1,152 million for November), and is left as it is.
 #'
 #' @family monthly
 #' @export
@@ -187,7 +191,9 @@ ab_fetch_monthly <- function(statement, profile = FALSE, cache = TRUE) {
 #' the statements for July and August 2015 and for September 2015
 #' (finance.gov.au). A month marked actual takes the figure in the actual
 #' statement where the two differ by more than AUD 100 million, which is
-#' more than rounding, or where the profile leaves it blank.
+#' more than rounding, or where the profile leaves it blank. In July and
+#' August 2013 the petroleum line holds the minerals tax too, and the
+#' actual statement has only the two together, so the line takes that name.
 #' @param m The monthly statements, profiles and actuals together.
 #' @noRd
 ab_correct_profiles <- function(m) {
@@ -215,6 +221,21 @@ ab_correct_profiles <- function(m) {
   true <- m$value[actual][match(key[i], key[actual])]
   wrong <- !is.na(true) & (is.na(m$value[i]) | abs(m$value[i] - true) > 100)
   m$value[i[wrong]] <- true[wrong]
+  if (any(wrong)) {
+    cli::cli_inform(c(
+      "i" = "Replaced {sum(wrong)} figure{?s} marked actual in the monthly profiles, for {unique(paste(m$month[i[wrong]], m$year[i[wrong]]))}.",
+      "!" = "Check any month that is new: a profile whose heading lacks the word would be replaced too."
+    ))
+  }
+
+  one <- "petroleum_resource_rent_tax"
+  two <- "resource_rent_taxes"
+  i <- which(m$profile & m$status == "actual" & m$series == one & !is.na(m$value))
+  alone <- m$value[actual][match(key[i], key[actual])]
+  total <- actual[match(sub(one, two, key[i], fixed = TRUE), key[actual])]
+  both <- which(is.na(alone) & abs(m$value[i] - m$value[total]) <= 1)
+  m$series[i[both]] <- two
+  m$label[i[both]] <- m$label[total[both]]
   m
 }
 
