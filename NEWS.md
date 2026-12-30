@@ -28,6 +28,12 @@
 
 These change results from 0.1.0.
 
+* `ab_real()` and `ab_pct_gdp()` gave wrong figures when `year` was a factor, as it is
+  after `xtabs()` or `read.csv(stringsAsFactors = TRUE)`: company tax came out at 367 per
+  cent of GDP in place of 5. They now read the years as text.
+* The help for `ab_pbs()` says that four Budgets between 2017-18 and 2021-22 label the
+  payments to the states "Departmental expenses", where the others say "Administered".
+
 * `ab_monthly(profile = TRUE)`: the 2022-23 profiles gave every month as
   October or March, taken from the name of the budget ("October Budget
   Profile, year to date November"). They now carry the right month, and

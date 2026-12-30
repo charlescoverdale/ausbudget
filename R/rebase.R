@@ -167,17 +167,18 @@ ab_pct_gdp <- function(x, edition = NULL, unit = NULL) {
     eds <- rep(ab_rebase_edition("latest"), nrow(x))
   }
   gdp <- rep(NA_real_, nrow(x))
+  years <- as.character(x$year) # a factor would look up its codes, not its years
   for (e in unique(eds)) {
     k <- eds == e
     g <- tryCatch(ab_gdp_by_year(e), error = function(err) numeric(0))
-    gdp[k] <- g[x$year[k]]
+    gdp[k] <- g[years[k]]
   }
   value <- x$value / ifelse(units == "aud_thousand", 1000, 1) / gdp * 100
   miss <- is.na(gdp) & !is.na(x$value)
   if (any(miss)) {
     cli::cli_warn(c(
       "No GDP held for {sum(miss)} row{?s}; set to {.val NA}.",
-      "i" = "Years: {.val {sort(unique(x$year[miss]))}}."
+      "i" = "Years: {.val {sort(unique(years[miss]))}}."
     ))
   }
   x$value <- value
@@ -240,12 +241,13 @@ ab_real <- function(x, base_year = NULL, edition = "latest") {
       "i" = "The {e} index runs from {.val {names(idx)[1]}} to {.val {names(idx)[length(idx)]}}."
     ))
   }
-  f <- unname(idx[base_year] / idx[x$year])
+  years <- as.character(x$year) # a factor would look up its codes, not its years
+  f <- unname(idx[base_year] / idx[years])
   miss <- is.na(f) & !is.na(x$value)
   if (any(miss)) {
     cli::cli_warn(c(
       "No price index for {sum(miss)} row{?s}; set to {.val NA}.",
-      "i" = "Years: {.val {sort(unique(x$year[miss]))}}."
+      "i" = "Years: {.val {sort(unique(years[miss]))}}."
     ))
   }
   x$value <- x$value * f

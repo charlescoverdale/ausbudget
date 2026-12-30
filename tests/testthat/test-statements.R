@@ -311,3 +311,11 @@ test_that("ab_forecast_errors refuses vintages that were converted", {
   p <- ab_vintages("payments", unit = "aud_real_per_capita")
   expect_gt(nrow(ab_forecast_errors(vintages = p)), 0L)
 })
+
+test_that("years held as a factor give the same figures as years held as text", {
+  d <- data.frame(year = c("2024-25", "2025-26"), value = c(100, 100), unit = "aud_m")
+  f <- transform(d, year = factor(year))
+  expect_equal(ab_real(f, base_year = "2025-26")$value, ab_real(d, base_year = "2025-26")$value)
+  expect_equal(ab_real(f, base_year = "2025-26")$value[2], 100)
+  expect_equal(ab_pct_gdp(f)$value, ab_pct_gdp(d)$value)
+})
