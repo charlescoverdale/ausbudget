@@ -78,3 +78,39 @@ print.ab_tbl <- function(x, n = 10L, ...) {
   }
   out
 }
+
+# rbind() would leave the first table's title and source on top of all the
+# rows. The header of a stack names every table and has all the sources.
+#' @export
+rbind.ab_tbl <- function(..., deparse.level = 1, make.row.names = TRUE,
+                         stringsAsFactors = FALSE, factor.exclude = TRUE) {
+  out <- rbind.data.frame(..., make.row.names = make.row.names,
+                          stringsAsFactors = stringsAsFactors,
+                          factor.exclude = factor.exclude)
+  tables <- Filter(length, list(...))
+  of <- function(a) lapply(tables, attr, a)
+  titles <- of("ab_title")
+  marks <- c("ab_title", "ab_source", "ab_licence", "ab_updated", "ab_series")
+  if (any(vapply(titles, is.null, NA))) {
+    # Rows that did not come from this package
+    attributes(out)[marks] <- NULL
+    class(out) <- setdiff(class(out), "ab_tbl")
+    return(out)
+  }
+  titles <- unique(unlist(titles))
+  attr(out, "ab_title") <- if (length(titles) > 2L) {
+    paste0(titles[1L], " and ", length(titles) - 1L, " other tables")
+  } else {
+    paste(titles, collapse = " + ")
+  }
+  join <- function(a, sep) {
+    v <- unlist(of(a))
+    if (length(v)) paste(unique(unlist(strsplit(v, sep, fixed = TRUE))), collapse = sep)
+  }
+  attr(out, "ab_source") <- join("ab_source", " ; ")
+  attr(out, "ab_licence") <- join("ab_licence", "; ")
+  for (a in c("ab_updated", "ab_series")) {
+    if (length(unique(of(a))) > 1L) attr(out, a) <- NULL
+  }
+  out
+}

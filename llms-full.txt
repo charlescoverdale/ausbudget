@@ -344,7 +344,7 @@ ab_monthly(statement = "aggregates", profile = FALSE, years = NULL)
 **Arguments**
 
 - `statement`: Which statement: `"aggregates"` (default; receipts, payments, cash and fiscal balances, net debt), `"operating"`, `"balance_sheet"`, `"cash_flow"`, `"taxation"` (taxation revenue and receipts by head) or `"functions"` (expenses by function).
-- `profile`: If `TRUE`, return the budget's monthly profiles (the path the budget expected) instead of actuals. Profiles are published for the aggregates, operating, cash flow and taxation statements. Months whose profile was not published carry the actual, as the source does; `status` says which is which.
+- `profile`: If `TRUE`, return the budget's monthly profiles (the path the budget expected) instead of actuals. Profiles are published for the aggregates, operating, cash flow and taxation statements. Months whose profile was not published carry the actual; `status` says which is which.
 - `years`: Financial years to return, e.g. `c("2024-25", "2025-26")` or `2025`. Default `NULL` returns every year (from 2000-01 for the aggregates).
 
 **Returns**

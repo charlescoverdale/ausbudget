@@ -233,3 +233,40 @@ test_that("letter spacing inside words is undone", {
   l <- unique(ab_receipts()$label)
   expect_equal(anyDuplicated(ab_label_key(l)), 0L)
 })
+
+test_that("the monthly profiles have Finance's printed figures where its workbook slips", {
+  # Commonwealth Monthly Financial Statements, July and August 2015 and September 2015,
+  # Note 1, column "Budget profile"
+  taxes <- c("company_tax", "superannuation_fund_taxes", "resource_rent_taxes", "fringe_benefits_tax")
+  m <- ab_bundle$mfs[ab_bundle$mfs$statement == "taxation" & ab_bundle$mfs$year == "2015-16" &
+    ab_bundle$mfs$profile, ]
+  at <- function(month) m$value[m$month == month][match(taxes, m$series[m$month == month])]
+  expect_equal(at("August"), c(9979, 2127, 401, 1061))
+  expect_equal(at("September"), c(13516, 2113, 401, 1056))
+})
+
+test_that("a month marked actual in a profile agrees with the actual statement", {
+  m <- ab_bundle$mfs
+  key <- paste(m$statement, m$period_end, m$ytd, m$section, m$series)
+  real <- !m$profile & m$status == "actual"
+  real <- real & !key %in% key[real][duplicated(key[real])]
+  i <- which(m$profile & m$status == "actual" & key %in% key[real])
+  expect_gt(length(i), 1000)
+  expect_lte(max(abs(m$value[i] - m$value[real][match(key[i], key[real])]), na.rm = TRUE), 100)
+  july <- m$value[m$profile & m$statement == "aggregates" & m$period_end == as.Date("2025-07-31") &
+    m$series == "receipts" & m$ytd]
+  expect_equal(july, 58654.822, tolerance = 1e-6)
+  # Doing it again changes nothing
+  expect_identical(ab_correct_profiles(m), m)
+  expect_null(ab_correct_profiles(NULL))
+})
+
+test_that("net overseas migration that the notes call a forecast is one", {
+  note <- "Net overseas migration (NOM) in\n 2025\u201126 remains a forecast."
+  expect_identical(ab_nom_forecast_year(note), "2025-26")
+  expect_identical(ab_nom_forecast_year("Net overseas migration is an outcome."), character(0))
+  e <- ab_bundle$economy[ab_bundle$economy$series == "net_overseas_migration", ]
+  of <- function(edition, year) e$status[e$edition == edition & e$year == year]
+  expect_identical(of("myefo-2025-26", "2024-25"), "forecast")
+  expect_identical(of("myefo-2026-27", "2025-26"), "forecast")
+})

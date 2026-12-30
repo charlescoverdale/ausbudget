@@ -16,7 +16,7 @@ and receipts by head) or \code{"functions"} (expenses by function).}
 (the path the budget expected) instead of actuals. Profiles are
 published for the aggregates, operating, cash flow and taxation
 statements. Months whose profile was not published carry the
-actual, as the source does; \code{status} says which is which.}
+actual; \code{status} says which is which.}
 
 \item{years}{Financial years to return, e.g. \code{c("2024-25", "2025-26")} or \code{2025}. Default \code{NULL} returns every year (from
 2000-01 for the aggregates).}
@@ -71,6 +71,16 @@ the source and appear twice here.
 
 In 2022-23, which had two Budgets, \code{status} says which one a
 profile belongs to: \code{"march budget profile"} or \code{"october budget profile"}.
+
+Three slips in Finance's profile workbooks are put right here. The
+aggregates for July 2025, marked actual, are the month less the
+whole of 2024-25: receipts of minus AUD 658 billion. In the 2015-16
+tax profile, July to September, company, superannuation fund,
+resource rent and fringe benefits tax stand under each other's
+names. The petroleum resource rent tax for September 2013 includes
+the minerals one. Months marked actual now hold the figure in the
+actual statement, and August and September 2015 the profile that
+Finance printed in its statements of the time.
 }
 \examples{
 m <- ab_monthly("aggregates", years = "2025-26")

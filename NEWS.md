@@ -1,5 +1,21 @@
 # ausbudget (development version)
 
+## Wrong figures and labels
+
+Every figure below was checked against the Department of Finance's or the Treasury's own
+document.
+
+* 21 values of the monthly profiles were wrong, because Finance's workbook is. Nine totals
+  for July 2025 were not that month's (receipts were AUD -658 billion). Four taxes for
+  July to September 2015 stood under each other's names. Petroleum resource rent tax for
+  September 2013 held the minerals tax too. They now have the figures in Finance's monthly
+  statements.
+* `ab_economy()` marked net overseas migration for the latest year in the last two MYEFOs
+  as `"outcome"`: 2024-25 in MYEFO 2025-26 and 2025-26 in MYEFO 2026-27. The notes under
+  both tables say that it "remains a forecast".
+* `rbind()` of two tables kept only the first one's heading, so figures from two documents
+  were labelled with one. The heading now names both.
+
 ## New functions
 
 * `ab_reconciliation()` returns the reconciliation of underlying cash

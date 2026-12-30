@@ -51,7 +51,7 @@ ab_mfs_resources <- function() {
 #'   (the path the budget expected) instead of actuals. Profiles are
 #'   published for the aggregates, operating, cash flow and taxation
 #'   statements. Months whose profile was not published carry the
-#'   actual, as the source does; `status` says which is which.
+#'   actual; `status` says which is which.
 #' @param years Financial years to return, e.g. `c("2024-25",
 #'   "2025-26")` or `2025`. Default `NULL` returns every year (from
 #'   2000-01 for the aggregates).
@@ -96,6 +96,16 @@ ab_mfs_resources <- function() {
 #'   In 2022-23, which had two Budgets, `status` says which one a
 #'   profile belongs to: `"march budget profile"` or `"october budget
 #'   profile"`.
+#'
+#'   Three slips in Finance's profile workbooks are put right here. The
+#'   aggregates for July 2025, marked actual, are the month less the
+#'   whole of 2024-25: receipts of minus AUD 658 billion. In the 2015-16
+#'   tax profile, July to September, company, superannuation fund,
+#'   resource rent and fringe benefits tax stand under each other's
+#'   names. The petroleum resource rent tax for September 2013 includes
+#'   the minerals one. Months marked actual now hold the figure in the
+#'   actual statement, and August and September 2015 the profile that
+#'   Finance printed in its statements of the time.
 #'
 #' @family monthly
 #' @export
@@ -168,6 +178,44 @@ ab_fetch_monthly <- function(statement, profile = FALSE, cache = TRUE) {
     res, pkg
   )
   df
+}
+
+#' Put right the slips in Finance's profile workbooks
+#'
+#' In August and September 2015 four tax lines stand under each other's
+#' names. The figures below are the "Budget profile" column of Note 1 in
+#' the statements for July and August 2015 and for September 2015
+#' (finance.gov.au). A month marked actual takes the figure in the actual
+#' statement where the two differ by more than AUD 100 million, which is
+#' more than rounding, or where the profile leaves it blank.
+#' @param m The monthly statements, profiles and actuals together.
+#' @noRd
+ab_correct_profiles <- function(m) {
+  if (is.null(m)) {
+    return(m)
+  }
+  taxes <- c(
+    "company_tax", "superannuation_fund_taxes", "resource_rent_taxes",
+    "fringe_benefits_tax"
+  )
+  printed <- list(
+    August = c(9979, 2127, 401, 1061), September = c(13516, 2113, 401, 1056)
+  )
+  for (month in names(printed)) {
+    i <- which(m$statement == "taxation" & m$profile & m$year == "2015-16" &
+      m$month == month & m$status != "actual" & m$series %in% taxes)
+    m$value[i] <- printed[[month]][match(m$series[i], taxes)]
+  }
+
+  key <- paste(m$statement, m$period_end, m$ytd, m$section, m$series, sep = "|")
+  actual <- which(!m$profile & m$status == "actual")
+  # Two lines printed twice in 2006-07 cannot be told apart.
+  actual <- actual[!key[actual] %in% key[actual][duplicated(key[actual])]]
+  i <- which(m$profile & m$status == "actual" & key %in% key[actual])
+  true <- m$value[actual][match(key[i], key[actual])]
+  wrong <- !is.na(true) & (is.na(m$value[i]) | abs(m$value[i] - true) > 100)
+  m$value[i[wrong]] <- true[wrong]
+  m
 }
 
 #' Read every sheet of a Monthly Financial Statements workbook

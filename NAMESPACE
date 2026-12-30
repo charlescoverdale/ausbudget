@@ -2,6 +2,7 @@
 
 S3method("[",ab_tbl)
 S3method(print,ab_tbl)
+S3method(rbind,ab_tbl)
 export(ab_budgets)
 export(ab_compare)
 export(ab_data_info)

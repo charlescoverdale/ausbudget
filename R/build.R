@@ -409,7 +409,7 @@ ab_build_data <- function(cache = TRUE, old = NULL) {
     economy = bind(econ),
     statements = bind(stat),
     cfs = cfs,
-    mfs = bind(mfs),
+    mfs = ab_correct_profiles(bind(mfs)),
     pbs = bind(pbs),
     sources = bind(src),
     built = Sys.Date()

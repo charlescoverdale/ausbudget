@@ -52,6 +52,13 @@
 #'   Pre-Election Economic and Fiscal Outlooks (2019, 2022 and 2025) and
 #'   the July 2020 Economic and Fiscal Update are not held.
 #'
+#'   Net overseas migration is known late. The MYEFOs of 2025-26 and
+#'   2026-27 print the year before under "Outcomes" and say in a note
+#'   that it "remains a forecast": `status` is `"forecast"` for those
+#'   two. In the MYEFOs of 2021-22 and 2023-24 and the October 2022
+#'   Budget it is three quarters of preliminary figures and one of
+#'   forecasts, and stays an `"outcome"`.
+#'
 #' @family economy
 #' @export
 #' @examples
@@ -245,6 +252,21 @@ ab_econ_measure <- function(series, year, notes) {
   out
 }
 
+#' The year of net overseas migration that the notes call a forecast
+#'
+#' The statistics come out late, so the last year in the "Outcomes"
+#' column can still be a forecast: "Net overseas migration (NOM) in
+#' 2025-26 remains a forecast."
+#' @param notes The text under the table.
+#' @noRd
+ab_nom_forecast_year <- function(notes) {
+  notes <- gsub("\u2011|\u2013", "-", gsub("\\s+", " ", paste(notes, collapse = " ")))
+  m <- regmatches(notes, regexec(
+    "Net overseas migration( \\(NOM\\))? in (\\d{4}-\\d{2}) remains a forecast", notes
+  ))[[1L]]
+  if (length(m)) m[3L] else character(0)
+}
+
 #' Parse one forecast table from a PDF document's lines
 #'
 #' @param tab A table from `ab_doc_tables()` (with `lines`).
@@ -346,7 +368,10 @@ ab_parse_econ <- function(tab, edition, type, year, first_estimate, key) {
     stringsAsFactors = FALSE
   )
   out <- out[!duplicated(out[, c("series", "year")]), , drop = FALSE]
-  out$measure <- ab_econ_measure(out$series, out$year, ln[stop_at:length(ln)])
+  notes <- ln[stop_at:length(ln)]
+  out$measure <- ab_econ_measure(out$series, out$year, notes)
+  out$status[out$series == "net_overseas_migration" &
+    out$year %in% ab_nom_forecast_year(notes)] <- "forecast"
   rownames(out) <- NULL
   out
 }
