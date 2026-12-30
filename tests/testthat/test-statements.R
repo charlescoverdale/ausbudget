@@ -317,5 +317,6 @@ test_that("years held as a factor give the same figures as years held as text", 
   f <- transform(d, year = factor(year))
   expect_equal(ab_real(f, base_year = "2025-26")$value, ab_real(d, base_year = "2025-26")$value)
   expect_equal(ab_real(f, base_year = "2025-26")$value[2], 100)
+  expect_equal(ab_real(f, base_year = f$year[2]), ab_real(f, base_year = "2025-26"))
   expect_equal(ab_pct_gdp(f)$value, ab_pct_gdp(d)$value)
 })

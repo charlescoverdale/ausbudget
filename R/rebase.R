@@ -235,6 +235,7 @@ ab_real <- function(x, base_year = NULL, edition = "latest") {
     ed <- ab_bundle_get("editions")
     base_year <- ab_fy_label(ab_fy_start(ed$first_estimate[ed$edition == e]) - 1L)
   }
+  base_year <- as.character(base_year) # a factor too would look up its code
   if (length(base_year) != 1L || !base_year %in% names(idx)) {
     cli::cli_abort(c(
       "{.arg base_year} must be one financial year the price index covers.",
