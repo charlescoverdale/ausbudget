@@ -217,6 +217,30 @@ test_that("component lines are marked, and leaving them out avoids counting twic
   expect_equal(one[["TRUE"]], one[["FALSE"]], tolerance = 0.02)
 })
 
+test_that("component lines are marked where only the program's name says so", {
+  # CSIRO has one program in the 2021-22 Budget, and four lines that break it down
+  p <- subset(ab_pbs("2021-22"), grepl("Commonwealth Scientific", entity) & year == "2021-22")
+  expect_equal(sum(p$component), 4L)
+  expect_equal(sum(p$value[p$component]), sum(p$value[!p$component]), tolerance = 1e-3)
+  # Program 1.1 of the Industry department in the 2020-21 Budget
+  p <- subset(ab_pbs("2020-21"), grepl("^Department of Industry", entity) & grepl("Program 1.1", program, fixed = TRUE))
+  parts <- tapply(p$value[p$component], p$year[p$component], sum)
+  expect_equal(as.vector(parts), c(193543, 367117, 332345, 307871, 315407))
+  administered <- !p$component & grepl("Administered", p$expense_type)
+  expect_equal(tapply(p$value[administered], p$year[administered], sum), parts)
+})
+
+test_that("a footnote is not taken for part of the line above it", {
+  # Finance's sheet for 2024-25 has a footnote that starts "a)"
+  m <- ab_monthly("operating")
+  expect_lt(max(nchar(m$series)), 100)
+  may <- subset(m, series == "fiscal_balance" & month == "May" & year >= "2021-22")
+  expect_equal(may$year, c("2021-22", "2022-23", "2023-24", "2024-25", "2025-26"))
+  expect_equal(may$value[may$year == "2024-25"], 4372.809)
+  a <- subset(ab_monthly("aggregates"), series == "fiscal_balance" & month == "May" & year == "2024-25")
+  expect_equal(a$value, 4372.809)
+})
+
 # Receipts ---------------------------------------------------------------
 
 test_that("letter spacing inside words is undone", {

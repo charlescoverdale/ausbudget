@@ -110,7 +110,9 @@ ab_pbs <- function(budget = "latest", stage = c("budget", "additional")) {
     ), class = "ab_not_published")
   }
   rownames(d) <- NULL
-  d <- ab_add_before(d, "component", d$expense_type == "Program component", "appropriation_type")
+  # The Industry department in 2020-21 and CSIRO in 2021-22 say so in the program's name
+  part <- d$expense_type == "Program component" | grepl("^Component (of )?Program", d$program)
+  d <- ab_add_before(d, "component", part, "appropriation_type")
   d <- ab_add_before(d, "unit", "aud_thousand", "value")
   src <- ab_source_row("pbs", paste(id, stage))
   new_ab_tbl(

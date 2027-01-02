@@ -359,7 +359,8 @@ ab_parse_mfs_sheet <- function(m, year) {
       next
     }
     lab <- lab[length(lab)]
-    if (grepl("^(\\([a-z]\\)|\\*|note\\b|source)", lab, ignore.case = TRUE) && all(is.na(v))) next
+    # A footnote. One starts "a)", without the first bracket.
+    if (grepl("^(\\(?[a-z]\\)|\\*|note\\b|source)", lab, ignore.case = TRUE) && all(is.na(v))) next
     # A long label wraps onto the row below, which then starts in lower
     # case, with a dash or with a bracket
     if (nzchar(pending) && ab_mfs_continues(lab)) lab <- paste(pending, lab)

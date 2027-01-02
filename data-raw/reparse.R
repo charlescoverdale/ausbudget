@@ -38,11 +38,11 @@ new$pbs <- bind(lapply(which(src$source == "pbs"), function(i) {
 }))
 
 # Monthly Financial Statements
-new$mfs <- bind(lapply(which(src$source == "monthly"), function(i) {
+new$mfs <- ns$ab_correct_profiles(bind(lapply(which(src$source == "monthly"), function(i) {
   st <- sub(" \\(profile\\)$", "", src$edition[i])
   d <- ns$ab_read_monthly(cached(src$url[i]), st)
   cbind(statement = st, profile = grepl("profile", src$edition[i]), d, stringsAsFactors = FALSE)
-}))
+})))
 
 # Budget, MYEFO and Final Budget Outcome documents
 docs <- ns$ab_doc_registry()
