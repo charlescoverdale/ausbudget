@@ -15,6 +15,14 @@ the Treasury’s own document.
   monthly statements. In July and August 2013 that line also held both
   taxes. The statements do not split them, so the line is now called
   `resource_rent_taxes`.
+- `ab_monthly("operating")` had the fiscal balance for 2024-25 under a
+  name of 441 characters, because a footnote was joined to it. It is
+  `fiscal_balance` now, as in every other year.
+- [`ab_pbs()`](https://charlescoverdale.github.io/ausbudget/reference/ab_pbs.md)
+  did not mark 71 lines as components, in the Industry department for
+  2020-21 and in CSIRO for 2021-22. Leaving components out still counted
+  them twice: AUD 1.0 billion for the department in 2020-21, and all of
+  CSIRO’s AUD 1.4 billion in 2021-22.
 - [`ab_economy()`](https://charlescoverdale.github.io/ausbudget/reference/ab_economy.md)
   marked net overseas migration for the latest year in the last two
   MYEFOs as `"outcome"`: 2024-25 in MYEFO 2025-26 and 2025-26 in MYEFO
